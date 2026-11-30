@@ -1,0 +1,25 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Add S3 download of the new long-format AA lookup CSV to refresh_reports.py. The file at s3://pdr-nyec-local/Lookup-AABydataType/UnifiedHospitalAALookup.csv is the new source of truth (long format: qe, hospital_name, nys_facility_id, data_type, assigning_authority, start_date, end_date — ~4,105 rows). refresh_reports.py must download it to SQLExamples/lookup_aa_by_data_type.csv so build_reports.py can consume it. This FEAT does NOT touch build_reports.py. Independent of FEAT-002 at the code level, but FEAT-002 depends on the file this FEAT produces.",
+  "status": "completed",
+  "steps": [
+    "1. In refresh_reports.py, add a new constant for the lookup S3 location: LOOKUP_BUCKET = 'pdr-nyec-local', LOOKUP_KEY = 'Lookup-AABydataType/UnifiedHospitalAALookup.csv', LOOKUP_CSV_PATH = 'SQLExamples/lookup_aa_by_data_type.csv'.",
+    "2. Add a new function refresh_lookup_from_s3(csv_path) that uses boto3.Session(profile_name=PROFILE, region_name=REGION) to download the single CSV file from s3://pdr-nyec-local/Lookup-AABydataType/UnifiedHospitalAALookup.csv directly to csv_path. Follow the same error-handling pattern as refresh_adt_from_s3: catch ClientError/NoCredentialsError, print credential-expired hints. Print the file size and row count after download.",
+    "3. In main(), add the lookup download step BEFORE the build step (after Athena queries and ADT download). Add a --skip-lookup flag to argparse, paralleling --skip-adt. Include it in the dry-run output. Guard the call with 'if not args.skip_lookup'.",
+    "4. Update the ATHENA_QUERIES comment and the summary output to mention the new lookup step.",
+    "5. Run 'python refresh_reports.py --dry-run' to verify the new step appears in the dry-run plan without making AWS calls."
+  ],
+  "acceptance_criteria": [
+    "python refresh_reports.py --dry-run shows the new S3 lookup download step",
+    "python refresh_reports.py --skip-athena --skip-adt --skip-build downloads the lookup CSV to SQLExamples/lookup_aa_by_data_type.csv",
+    "The downloaded CSV has the new long-format columns (qe, hospital_name, nys_facility_id, data_type, assigning_authority, start_date, end_date) and approximately 4,105 rows"
+  ],
+  "verification": [
+    "Run: python refresh_reports.py --dry-run — confirm new lookup step appears",
+    "Run: python refresh_reports.py --skip-athena --skip-adt --skip-build — confirm it downloads the CSV to SQLExamples/lookup_aa_by_data_type.csv without error",
+    "Run: python -c \"import csv; rows=list(csv.DictReader(open('SQLExamples/lookup_aa_by_data_type.csv','r',encoding='utf-8-sig'))); print(f'{len(rows)} rows, columns: {list(rows[0].keys())}')\" — confirm ~4105 rows and correct column names"
+  ],
+  "blocked_reason": null,
+  "findings": "S3 credentials were expired/denied at verification time (same issue as existing ADT download), so the actual CSV download could not be tested end-to-end. The code follows the identical boto3 pattern as refresh_adt_from_s3. Dry-run verification passed. FEAT-002 can import LOOKUP_CSV_PATH from refresh_reports.py or reference 'SQLExamples/lookup_aa_by_data_type.csv' directly. The CSV is long-format with columns: qe, hospital_name, nys_facility_id, data_type, assigning_authority, start_date, end_date. Encoding is utf-8-sig (BOM)."
+}

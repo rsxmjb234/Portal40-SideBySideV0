@@ -1,15 +1,16 @@
 """
 refresh_reports.py — master orchestration script for the portal auto-refresh pipeline.
 
-Runs three Athena SQL queries and downloads the latest ADT CSV from S3,
-saves all four JSON data files, then invokes build_reports.py and
-build_home.py to regenerate the portal.
+Runs three Athena SQL queries, downloads the latest ADT CSV from S3,
+downloads the AA lookup CSV from S3, saves all data files, then invokes
+build_reports.py and build_home.py to regenerate the portal.
 
 Usage:
-  python refresh_reports.py                 # full refresh (Athena + ADT + build)
+  python refresh_reports.py                 # full refresh (Athena + ADT + lookup + build)
   python refresh_reports.py --dry-run       # show plan, no AWS calls
-  python refresh_reports.py --skip-athena   # only refresh ADT + rebuild
-  python refresh_reports.py --skip-adt      # only refresh Athena + rebuild
+  python refresh_reports.py --skip-athena   # only refresh ADT + lookup + rebuild
+  python refresh_reports.py --skip-adt      # only refresh Athena + lookup + rebuild
+  python refresh_reports.py --skip-lookup   # skip the AA lookup CSV download
   python refresh_reports.py --skip-build    # refresh data but don't rebuild portal
 """
 
@@ -58,6 +59,10 @@ ATHENA_QUERIES = [
 ]
 
 ADT_JSON_PATH = "SQLExamples/reportonadt.json"
+
+LOOKUP_BUCKET = "pdr-nyec-local"
+LOOKUP_KEY = "Lookup-AABydataType/UnifiedHospitalAALookup.csv"
+LOOKUP_CSV_PATH = "SQLExamples/lookup_aa_by_data_type.csv"
 # --------------------------------------------------------------------------
 
 
@@ -166,6 +171,25 @@ def refresh_adt_from_s3(json_path):
             os.remove(tmp_path)
 
 
+def refresh_lookup_from_s3(csv_path):
+    """Download the AA lookup CSV from S3 directly to csv_path."""
+    print(f"\n--- Refreshing AA lookup from s3://{LOOKUP_BUCKET}/{LOOKUP_KEY}")
+
+    session = boto3.Session(profile_name=PROFILE, region_name=REGION)
+    s3 = session.client("s3")
+
+    os.makedirs(os.path.dirname(csv_path) or ".", exist_ok=True)
+    s3.download_file(LOOKUP_BUCKET, LOOKUP_KEY, csv_path)
+
+    file_size = os.path.getsize(csv_path)
+    with open(csv_path, "r", encoding="utf-8-sig") as f:
+        row_count = sum(1 for _ in csv.reader(f)) - 1  # subtract header
+
+    print(f"    File size: {file_size} bytes")
+    print(f"    Rows     : {row_count}")
+    print(f"    Written  : {csv_path}")
+
+
 def main():
     ap = argparse.ArgumentParser(
         description="Refresh portal data from Athena/S3 and rebuild the site."
@@ -176,6 +200,8 @@ def main():
                     help="Skip the three Athena queries (only refresh ADT + rebuild)")
     ap.add_argument("--skip-adt", action="store_true",
                     help="Skip the S3 ADT download (only refresh Athena + rebuild)")
+    ap.add_argument("--skip-lookup", action="store_true",
+                    help="Skip the S3 AA lookup CSV download")
     ap.add_argument("--skip-build", action="store_true",
                     help="Skip the build_reports/build_home rebuild step")
     args = ap.parse_args()
@@ -193,6 +219,10 @@ def main():
             print(f"  [S3 ADT] s3://{ADT_BUCKET}/{ADT_PREFIX} -> {ADT_JSON_PATH}")
         else:
             print("  [S3 ADT] SKIPPED (--skip-adt)")
+        if not args.skip_lookup:
+            print(f"  [S3 Lookup] s3://{LOOKUP_BUCKET}/{LOOKUP_KEY} -> {LOOKUP_CSV_PATH}")
+        else:
+            print("  [S3 Lookup] SKIPPED (--skip-lookup)")
         print("\nBuild steps:")
         if not args.skip_build:
             print(f"  [Build] {sys.executable} build_reports.py")
@@ -245,6 +275,26 @@ def main():
             results["ADT (S3)"] = f"FAILED: {e}"
     else:
         print("\n--- Skipping ADT refresh (--skip-adt)")
+
+    # AA Lookup from S3
+    if not args.skip_lookup:
+        try:
+            refresh_lookup_from_s3(LOOKUP_CSV_PATH)
+            results["AA Lookup (S3)"] = "OK"
+        except (ClientError, NoCredentialsError) as e:
+            msg = str(e)
+            if "ExpiredToken" in msg or "expired" in msg.lower():
+                print(f"    ERROR: AWS credentials expired — refresh your login")
+            elif "NoCredentialsError" in type(e).__name__:
+                print(f"    ERROR: No AWS credentials found — refresh your login")
+            else:
+                print(f"    ERROR: {e}")
+            results["AA Lookup (S3)"] = f"FAILED: {e}"
+        except Exception as e:
+            print(f"    ERROR: {e}")
+            results["AA Lookup (S3)"] = f"FAILED: {e}"
+    else:
+        print("\n--- Skipping AA lookup refresh (--skip-lookup)")
 
     # Build step
     if not args.skip_build:
