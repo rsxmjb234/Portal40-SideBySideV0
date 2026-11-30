@@ -62,7 +62,7 @@ ADT_JSON_PATH = "SQLExamples/reportonadt.json"
 
 LOOKUP_BUCKET = "pdr-nyec-local"
 LOOKUP_KEY = "Lookup-AABydataType/UnifiedHospitalAALookup.csv"
-LOOKUP_CSV_PATH = "SQLExamples/lookup_aa_by_data_type.csv"
+LOOKUP_CSV_PATH = "lookups/lookup_aa_by_data_type.csv"
 # --------------------------------------------------------------------------
 
 
