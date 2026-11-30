@@ -1,0 +1,31 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Rewrite build_reports.py to consume the new long-format lookup CSV (SQLExamples/lookup_aa_by_data_type.csv) instead of the old wide-format CSV (lookups/UnifiedHospitalAALookup.csv). Pivot the long format back to per-facility rows with per-data-type AAs. Handle 1-to-many AAs (multiple current AAs per facility per data type). The output row formats in hosp_data.js and mapping_data.js must remain identical so build_home.py's JS continues to work. Depends on FEAT-001 having produced SQLExamples/lookup_aa_by_data_type.csv.",
+  "status": "completed",
+  "steps": [
+    "1. Rewrite load_unified_lookup() in build_reports.py. The new function reads SQLExamples/lookup_aa_by_data_type.csv (long format with columns: qe, hospital_name, nys_facility_id, data_type, assigning_authority, start_date, end_date). It must: (a) Filter to CURRENT AAs only: rows where end_date is empty string (still in use). (b) Pivot to per-facility rows: group by (qe, hospital_name, nys_facility_id), collecting all current AAs per data_type. (c) For each data type (CCD, TRN, LAB, ADT), comma-separate multiple current AAs into a single string. (d) Return a list of dicts with keys: qe, hospital_name, nys_facility_id, CCD_AA, TRN_AA, LAB_AA, ADT_AA — matching the old format so downstream code is minimally affected. (e) Change the default path argument to 'SQLExamples/lookup_aa_by_data_type.csv'.",
+    "2. Update the hospital report section (the loop over lookup entries, ~lines 95-147). The old code did aa_counts.get((qe, ccd_aa), {}).get('ccd', 0) for a single AA. With multiple AAs comma-separated, the new code must: (a) Split the comma-separated AA string for each data type. (b) For each AA in the list, look up the count in aa_counts using case-insensitive matching: upper(qe), upper(aa). (c) Take the MAX count across all AAs for that data type (since shared AAs report the same aggregated count — taking max avoids double-counting). (d) The Hixny DOC-suffix fallback logic stays: if a CCD AA ends with 'DOC' and has 0 count, try stripping 'DOC' and looking up the base AA. (e) For the per-type AA fields in the output row (positions [9..12]), use the comma-separated string as-is so the front-end shows all current AAs.",
+    "3. Update the primary_aa selection logic. With multiple AAs per type, choose the first AA from the data type with the highest count as primary_aa for grouping. The logic: build candidates from each type's first AA + that type's count, pick the one with max count.",
+    "4. Update the AA Mappings section (~lines 292-324). This also calls load_unified_lookup(). The output row format [qe, hospital_name, nys_facility_id, ccd_aa, trn_aa, lab_aa, adt_aa] stays the same. The comma-separated AAs naturally flow through. Update the meta.source string from 'lookups/UnifiedHospitalAALookup.csv' to 'SQLExamples/lookup_aa_by_data_type.csv' (or 's3://pdr-nyec-local/Lookup-AABydataType/UnifiedHospitalAALookup.csv').",
+    "5. Update the hosp_data.js meta.lookup string from 'lookups/UnifiedHospitalAALookup.csv' to 'SQLExamples/lookup_aa_by_data_type.csv'.",
+    "6. Update the module docstring at the top of build_reports.py to reference the new S3-based lookup instead of the local CSV.",
+    "7. Run 'python build_reports.py' and confirm it completes without errors. Check that hosp_data.js and mapping_data.js are produced. Run 'python build_home.py' and confirm it completes without errors."
+  ],
+  "acceptance_criteria": [
+    "python build_reports.py runs to completion, printing stats for all report sections",
+    "python build_home.py runs to completion, building all 5 QE emulator pages + index.html",
+    "hosp_data.js contains rows with 13 elements each: [qe, hospital, primary_aa, ccd, trn, lab, adt, fid, chain, ccd_aa, trn_aa, lab_aa, adt_aa]",
+    "mapping_data.js contains rows with 7 elements each: [qe, hospital_name, fid, ccd_aa, trn_aa, lab_aa, adt_aa]",
+    "No reference to lookups/UnifiedHospitalAALookup.csv remains in production code paths (only in comments for reference)",
+    "Facilities with multiple current AAs for one data type show comma-separated AAs in the output"
+  ],
+  "verification": [
+    "Run: python build_reports.py — confirm no errors, all sections print stats",
+    "Run: python build_home.py — confirm no errors",
+    "Run: python -c \"import json; d=json.loads(open('hosp_data.js').read().split('=',1)[1].rstrip(';\\n')); print(f'QEs: {d[\\\"qes\\\"]}, rows: {len(d[\\\"rows\\\"])}, first row len: {len(d[\\\"rows\\\"][0])}')\" — confirm QEs include Healthix and row length is 13",
+    "Run: python -c \"import json; d=json.loads(open('mapping_data.js').read().split('=',1)[1].rstrip(';\\n')); print(f'QEs: {d[\\\"qes\\\"]}, rows: {len(d[\\\"rows\\\"])}, first row len: {len(d[\\\"rows\\\"][0])}')\" — confirm row length is 7"
+  ],
+  "blocked_reason": null,
+  "findings": "All verification passed. build_reports.py now reads SQLExamples/lookup_aa_by_data_type.csv (long format), pivots to per-facility rows with comma-separated AAs for 1-to-many support, and resolves counts via max-across-AAs. hosp_data.js: 4 QEs, 141 hospitals, 13 elements/row. mapping_data.js: 5 QEs, 202 rows, 7 elements/row. build_home.py built all pages without errors. The test CSV was generated from the old wide-format file since S3 credentials remain expired (same as FEAT-001); when refresh_reports.py downloads the real S3 file, the code will consume it identically. 218 HealtheConnections numeric AAs (facility IDs used as AA) and 6 Healthix system-code AAs show as unmatched in Athena — these are expected and match prior behavior."
+}

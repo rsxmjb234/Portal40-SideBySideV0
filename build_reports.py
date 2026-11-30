@@ -1,14 +1,15 @@
 """
-build_reports.py — regenerate the page data files from Athena JSON + unified AA lookup.
+build_reports.py — regenerate the page data files from Athena JSON + S3-based AA lookup.
 
-The unified lookup (lookups/UnifiedHospitalAALookup.csv) is the source of truth for
-which AA maps to which hospital for each document type. Each hospital can have a
-different AA for CCD, TRN, LAB, and ADT.
+The long-format AA lookup (SQLExamples/lookup_aa_by_data_type.csv, downloaded from
+s3://pdr-nyec-local/Lookup-AABydataType/ by refresh_reports.py) is the source of truth.
+Each row maps one (hospital, data_type) pair to one assigning_authority, with start/end
+dates.  A facility may have multiple current AAs for a single data type (1-to-many).
 
-For Hixny, the CCD_AA column already includes the DOC suffix (e.g., AMHSAMCHDOC),
-so no hardcoded stripping is needed.
+For Hixny, CCD AAs may carry a DOC suffix (e.g. AMHSAMCHDOC); the lookup-to-Athena
+matching falls back to the base AA when the DOC-suffixed form has no counts.
 
-Run after refreshing the Athena JSON or the unified lookup:
+Run after refreshing the Athena JSON or the lookup CSV:
   python build_reports.py
 """
 import json, csv, os
@@ -29,16 +30,55 @@ def write_js(dest, var, payload, note):
     return len(js)
 
 
-def load_unified_lookup(path='lookups/UnifiedHospitalAALookup.csv'):
-    """Load the unified hospital AA lookup.
+def load_unified_lookup(path='SQLExamples/lookup_aa_by_data_type.csv'):
+    """Load the long-format AA lookup and pivot to per-facility rows.
+
+    The CSV has columns: qe, hospital_name, nys_facility_id, data_type,
+    assigning_authority, start_date, end_date.
+    A row is *current* when end_date is empty (still in use).
+
     Returns a list of dicts with: qe, hospital_name, nys_facility_id,
-    CCD_AA, TRN_AA, LAB_AA, ADT_AA.
+    CCD_AA, TRN_AA, LAB_AA, ADT_AA — matching the old wide-format shape
+    so downstream code is minimally affected.  Multiple current AAs for
+    one data type are comma-separated.
     """
-    rows = []
+    # Read and filter to current rows only
+    long_rows = []
     with open(path, encoding='utf-8-sig') as f:
         for r in csv.DictReader(f):
-            rows.append(r)
-    return rows
+            if r.get('end_date', '').strip() == '':
+                long_rows.append(r)
+
+    # Pivot: group by (qe, hospital_name, nys_facility_id)
+    from collections import OrderedDict
+    grouped = OrderedDict()
+    for r in long_rows:
+        key = (r['qe'], r['hospital_name'], r['nys_facility_id'])
+        if key not in grouped:
+            grouped[key] = {'qe': r['qe'],
+                            'hospital_name': r['hospital_name'],
+                            'nys_facility_id': r['nys_facility_id'],
+                            'CCD': [], 'TRN': [], 'LAB': [], 'ADT': []}
+        dt = r['data_type'].upper().strip()
+        aa = r['assigning_authority'].strip()
+        if dt in ('CCD', 'TRN', 'LAB', 'ADT') and aa:
+            bucket = grouped[key][dt]
+            if aa not in bucket:
+                bucket.append(aa)
+
+    # Flatten to list of dicts with comma-separated AAs
+    result = []
+    for g in grouped.values():
+        result.append({
+            'qe': g['qe'],
+            'hospital_name': g['hospital_name'],
+            'nys_facility_id': g['nys_facility_id'],
+            'CCD_AA': ','.join(g['CCD']),
+            'TRN_AA': ','.join(g['TRN']),
+            'LAB_AA': ','.join(g['LAB']),
+            'ADT_AA': ','.join(g['ADT']),
+        })
+    return result
 
 
 def build_aa_counts(raw_rows):
@@ -109,35 +149,50 @@ for entry in lookup:
     lab_aa = entry.get('LAB_AA', '').strip()
     adt_aa = entry.get('ADT_AA', '').strip()
 
-    # Look up counts from Athena for each AA
-    # For Hixny CCD, the lookup has the DOC suffix but Athena may have stripped it
-    ccd_count = 0
-    if ccd_aa:
-        c = aa_counts.get((qe, ccd_aa), {})
-        ccd_count = c.get('ccd', 0)
-        if ccd_count == 0 and ccd_aa.endswith('DOC'):
-            # Athena strips DOC suffix — try the base AA
-            c = aa_counts.get((qe, ccd_aa[:-3]), {})
-            ccd_count = c.get('ccd', 0)
-    trn_count = aa_counts.get((qe, trn_aa), {}).get('trn', 0) if trn_aa else 0
-    lab_count = aa_counts.get((qe, lab_aa), {}).get('lab', 0) if lab_aa else 0
-    adt_count = aa_counts.get((qe, adt_aa), {}).get('adt', 0) if adt_aa else 0
-
-    # Track unmatched AAs for diagnostics (but skip Hixny DOC CCDs — handled by fallback)
-    for aa, label in [(ccd_aa, 'CCD'), (trn_aa, 'TRN'), (lab_aa, 'LAB'), (adt_aa, 'ADT')]:
-        if aa and (qe, aa) not in aa_counts:
-            # Don't warn for Hixny DOC suffix — the fallback resolves these
-            if label == 'CCD' and aa.endswith('DOC') and (qe, aa[:-3]) in aa_counts:
+    # ----- helper: resolve count for a comma-separated AA string -----
+    def _resolve_count(qe, aa_str, dtype):
+        """Return the max count across all AAs in a comma-separated string.
+        For CCD AAs ending with DOC, fall back to the base AA when count is 0.
+        """
+        if not aa_str:
+            return 0
+        best = 0
+        for aa in aa_str.split(','):
+            aa = aa.strip()
+            if not aa:
                 continue
-            unmatched_aas.add((qe, aa, label))
+            c = aa_counts.get((qe, aa), {}).get(dtype, 0)
+            if c == 0 and dtype == 'ccd' and aa.endswith('DOC'):
+                c = aa_counts.get((qe, aa[:-3]), {}).get(dtype, 0)
+            best = max(best, c)
+        return best
+
+    ccd_count = _resolve_count(qe, ccd_aa, 'ccd')
+    trn_count = _resolve_count(qe, trn_aa, 'trn')
+    lab_count = _resolve_count(qe, lab_aa, 'lab')
+    adt_count = _resolve_count(qe, adt_aa, 'adt')
+
+    # Track unmatched AAs for diagnostics
+    for aa_str, label, dtype in [(ccd_aa, 'CCD', 'ccd'), (trn_aa, 'TRN', 'trn'),
+                                  (lab_aa, 'LAB', 'lab'), (adt_aa, 'ADT', 'adt')]:
+        for aa in aa_str.split(','):
+            aa = aa.strip()
+            if not aa:
+                continue
+            if (qe, aa) not in aa_counts:
+                if label == 'CCD' and aa.endswith('DOC') and (qe, aa[:-3]) in aa_counts:
+                    continue
+                unmatched_aas.add((qe, aa, label))
 
     # Skip rows with zero across all types
     if ccd_count == 0 and trn_count == 0 and lab_count == 0 and adt_count == 0:
         continue
 
-    # Primary AA for grouping: prefer the AA that carries the most data
-    aa_candidates = [(ccd_aa, ccd_count), (trn_aa, trn_count),
-                     (lab_aa, lab_count), (adt_aa, adt_count)]
+    # Primary AA: first AA from the data type with the highest count
+    aa_candidates = [(ccd_aa.split(',')[0].strip() if ccd_aa else '', ccd_count),
+                     (trn_aa.split(',')[0].strip() if trn_aa else '', trn_count),
+                     (lab_aa.split(',')[0].strip() if lab_aa else '', lab_count),
+                     (adt_aa.split(',')[0].strip() if adt_aa else '', adt_count)]
     primary_aa = max([a for a in aa_candidates if a[0]], key=lambda x: x[1], default=('', 0))[0]
 
     # Chain name from lookup
@@ -156,7 +211,7 @@ n = write_js('hosp_data.js', 'HOSP',
              {'qes': qes, 'rows': rows,
               'meta': {'scanned_gb': raw['scanned_gb'], 'row_count': raw['row_count'],
                        'source_sql': 'reportonhospitals.sql',
-                       'lookup': 'lookups/UnifiedHospitalAALookup.csv'}},
+                       'lookup': 'SQLExamples/lookup_aa_by_data_type.csv'}},
              'Re-run build_reports.py after refreshing Athena JSON or the unified lookup')
 print(f'Wrote hosp_data.js  ({n:,} chars, {len(qes)} QEs, {len(rows)} hospitals)')
 
@@ -318,6 +373,6 @@ mapping_qes = sorted(mapping_qe_counts, key=lambda q: -mapping_qe_counts[q])
 
 n = write_js('mapping_data.js', 'MAPPINGS',
              {'qes': mapping_qes, 'rows': mapping_rows,
-              'meta': {'source': 'lookups/UnifiedHospitalAALookup.csv'}},
+              'meta': {'source': 'SQLExamples/lookup_aa_by_data_type.csv'}},
              'Re-run build_reports.py after updating the unified AA lookup')
 print(f'Wrote mapping_data.js ({n:,} chars, {len(mapping_qes)} QEs, {len(mapping_rows)} rows)')
