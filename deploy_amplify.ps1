@@ -12,7 +12,7 @@ $ProgressPreference = 'SilentlyContinue'   # quiet the Compress-Archive / web pr
 python build_home.py | Out-Null
 Remove-Item _site, site.zip -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory _site | Out-Null
-Copy-Item index.html, HixnyEmulator.html, HEALTHeLINKEmulator.html, HealthixEmulator.html, HealtheConnectionsEmulator.html, BronxEmulator.html, hosp_data.js, nonhosp_data.js, adt_data.js _site\
+Copy-Item index.html, HixnyEmulator.html, HEALTHeLINKEmulator.html, HealthixEmulator.html, HealtheConnectionsEmulator.html, BronxEmulator.html, hosp_data.js, nonhosp_data.js, adt_data.js, mapping_data.js _site\
 Compress-Archive -Path _site\* -DestinationPath site.zip -Force
 
 $dep = aws amplify create-deployment --app-id $AppId --branch-name main --profile $ProfileName --output json | ConvertFrom-Json

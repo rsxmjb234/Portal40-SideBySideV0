@@ -284,3 +284,40 @@ n = write_js('vol_data.js', 'VOL', vol_payload,
 grand = sum(r['ccd'] + r['trn'] + r['lab'] + r['adt'] for r in vol_rows)
 print(f'Wrote vol_data.js ({n:,} chars, {len(vol_rows)} QEs, {grand:,} total messages)')
 print(f'  Date range: {date_range}  |  Scanned: {vol_raw["scanned_gb"]:.2f} GB')
+
+
+# ============================================================
+# AA Mappings — from unified lookup CSV
+# ============================================================
+print('\n--- AA Mappings ---')
+mapping_lookup = load_unified_lookup()
+# rows: [qe, hospital_name, nys_facility_id, ccd_aa, trn_aa, lab_aa, adt_aa]
+mapping_rows = []
+for entry in mapping_lookup:
+    qe = entry['qe']
+    if qe in EXCLUDE_QES:
+        continue
+    mapping_rows.append([
+        qe,
+        entry['hospital_name'],
+        entry.get('nys_facility_id', ''),
+        entry.get('CCD_AA', '').strip(),
+        entry.get('TRN_AA', '').strip(),
+        entry.get('LAB_AA', '').strip(),
+        entry.get('ADT_AA', '').strip(),
+    ])
+
+# Sort by QE then hospital name
+mapping_rows.sort(key=lambda r: (r[0], r[1].lower()))
+
+# QE list sorted by count descending
+mapping_qe_counts = defaultdict(int)
+for r in mapping_rows:
+    mapping_qe_counts[r[0]] += 1
+mapping_qes = sorted(mapping_qe_counts, key=lambda q: -mapping_qe_counts[q])
+
+n = write_js('mapping_data.js', 'MAPPINGS',
+             {'qes': mapping_qes, 'rows': mapping_rows,
+              'meta': {'source': 'lookups/UnifiedHospitalAALookup.csv'}},
+             'Re-run build_reports.py after updating the unified AA lookup')
+print(f'Wrote mapping_data.js ({n:,} chars, {len(mapping_qes)} QEs, {len(mapping_rows)} rows)')

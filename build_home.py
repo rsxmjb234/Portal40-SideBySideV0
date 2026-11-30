@@ -228,7 +228,14 @@ EXTRA_CSS = """
     overflow-y:auto; border:none; box-shadow:none; }
   .report-card.fullscreen .hosp-wrap { max-height:calc(100vh - 200px); }
   .report-card.fullscreen .expand-btn { top:18px; right:24px; }
-  body.has-fullscreen { overflow:hidden; }"""
+  body.has-fullscreen { overflow:hidden; }
+
+  /* ── AA Mapping section ─────────────────────────────────────── */
+  .map-search { width:260px; padding:7px 12px; border:1px solid var(--line); border-radius:8px;
+    font-size:12.5px; outline:none; transition:border-color .12s; margin-bottom:14px; }
+  .map-search:focus { border-color:var(--brand); }
+  .map-tbl td.aa { font-family:ui-monospace,monospace; font-size:11.5px; white-space:nowrap; }
+  .map-tbl td.aa.empty { color:#d1d5db; }"""
 
 # ============================================================
 # "Understand Volume" section HTML â€” plain string
@@ -728,6 +735,123 @@ EXPAND_SCRIPT = """
   </script>"""
 
 # ============================================================
+# AA Mappings section HTML — plain string
+# ============================================================
+MAPPING_SECTION = """
+    <div class="sec-h" id="aa-mappings" style="margin-top:36px">AA Mappings</div>
+    <div style="font-size:11px;color:#6b7280;margin:-8px 0 14px;line-height:1.6">
+      Hospital-to-Assigning Authority mappings from the unified lookup.
+      Each hospital may have different AAs for CCD, TRN, LAB, and ADT document types.
+      Source: <code>lookups/UnifiedHospitalAALookup.csv</code>
+    </div>
+    <div class="report-grid">
+      <div class="report-card full" id="mapping-report">
+        <div class="report-title">Hospital &rarr; AA Lookup</div>
+        <div class="report-sub" style="margin:3px 0 16px">
+          Assigning Authority by document type &middot; filter by QE
+        </div>
+        <div class="qe-tabs" id="map-tabs"></div>
+        <div id="map-badge" style="margin-bottom:10px"></div>
+        <input class="map-search" id="map-search" type="text" placeholder="Search hospital name or AA code\u2026" autocomplete="off">
+        <div class="hosp-wrap">
+          <table class="hosp-tbl map-tbl">
+            <thead><tr>
+              <th>Hospital Name</th><th>Facility&nbsp;ID</th>
+              <th>CCD&nbsp;AA</th><th>TRN&nbsp;AA</th><th>LAB&nbsp;AA</th><th>ADT&nbsp;AA</th>
+            </tr></thead>
+            <tbody id="map-tbody"></tbody>
+          </table>
+        </div>
+        <div class="report-meta" style="margin-top:14px">
+          Source: <code>lookups/UnifiedHospitalAALookup.csv</code>
+          &middot; will migrate to <code>pdr_inventory.lookup_aa_by_data_type</code>
+        </div>
+      </div>
+    </div><!-- /report-grid -->"""
+
+# ============================================================
+# AA Mappings render script — plain string
+# ============================================================
+MAPPING_SCRIPT = """
+  <script src="./mapping_data.js"></script>
+  <script>
+  /* AA Mappings render */
+  (function () {
+    if (!window.MAPPINGS) return;
+    var D = window.MAPPINGS;
+    var QE_COLORS = {
+      'HealtheConnections':'#00A3E0', 'Healthix':'#1B365D', 'Bronx RHIO':'#1B365D',
+      'HEALTHeLINK':'#00A3E0', 'Hixny':'#1B365D'
+    };
+    var current = D.qes[0];
+    var searchTerm = '';
+
+    function esc(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function aaCell(val) {
+      if (!val) return '<td class="aa empty">\\u2014</td>';
+      return '<td class="aa">' + esc(val) + '</td>';
+    }
+
+    function render(qe) {
+      // row: [qe, hospital_name, nys_facility_id, ccd_aa, trn_aa, lab_aa, adt_aa]
+      var rows = D.rows.filter(function(r) { return r[0] === qe; });
+      var lowerSearch = searchTerm.toLowerCase();
+      if (lowerSearch) {
+        rows = rows.filter(function(r) {
+          return r[1].toLowerCase().indexOf(lowerSearch) >= 0
+            || r[2].toLowerCase().indexOf(lowerSearch) >= 0
+            || (r[3] && r[3].toLowerCase().indexOf(lowerSearch) >= 0)
+            || (r[4] && r[4].toLowerCase().indexOf(lowerSearch) >= 0)
+            || (r[5] && r[5].toLowerCase().indexOf(lowerSearch) >= 0)
+            || (r[6] && r[6].toLowerCase().indexOf(lowerSearch) >= 0);
+        });
+      }
+
+      document.getElementById('map-badge').innerHTML =
+        '<span class="hosp-badge">' + rows.length + ' hospital' + (rows.length !== 1 ? 's' : '') + '</span>';
+
+      var html = '';
+      rows.forEach(function(r) {
+        html += '<tr>'
+          + '<td>' + esc(r[1]) + '</td>'
+          + '<td class="code">' + esc(r[2]) + '</td>'
+          + aaCell(r[3]) + aaCell(r[4]) + aaCell(r[5]) + aaCell(r[6])
+          + '</tr>';
+      });
+      document.getElementById('map-tbody').innerHTML = html;
+
+      var color = QE_COLORS[qe] || 'var(--brand)';
+      document.querySelectorAll('#map-tabs .qe-tab').forEach(function(btn) {
+        var on = btn.dataset.qe === qe;
+        btn.classList.toggle('active', on);
+        btn.style.background  = on ? color : '';
+        btn.style.borderColor = on ? color : '';
+      });
+    }
+
+    var tabs = document.getElementById('map-tabs');
+    D.qes.forEach(function(qe) {
+      var btn = document.createElement('button');
+      btn.className = 'qe-tab';
+      btn.dataset.qe = qe;
+      btn.textContent = qe;
+      btn.addEventListener('click', function() { current = qe; render(qe); });
+      tabs.appendChild(btn);
+    });
+
+    document.getElementById('map-search').addEventListener('input', function(e) {
+      searchTerm = e.target.value;
+      render(current);
+    });
+
+    render(current);
+  })();
+  </script>"""
+
+# ============================================================
 # Assemble index.html
 # ============================================================
 INDEX = f"""<!DOCTYPE html>
@@ -790,6 +914,7 @@ INDEX = f"""<!DOCTYPE html>
   <nav class="page-nav">
     <a class="on" href="#qe-portals">QE Portals</a>
     <a href="#volume-reports">Volume Reports</a>
+    <a href="#aa-mappings">AA Mappings</a>
   </nav>
 
   <div class="wrap">
@@ -810,6 +935,7 @@ INDEX = f"""<!DOCTYPE html>
       <b>crossed off, never deleted</b>.
     </div>
 {VOLUME_SECTION}
+{MAPPING_SECTION}
   </div>
 
   <div class="foot">Synthetic demonstration data only. QE names and links belong to their
@@ -820,6 +946,7 @@ INDEX = f"""<!DOCTYPE html>
 {REPORT3_SCRIPT}
 {REPORT4_SCRIPT}
 {EXPAND_SCRIPT}
+{MAPPING_SCRIPT}
 </body>
 </html>"""
 
