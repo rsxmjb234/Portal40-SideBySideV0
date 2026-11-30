@@ -1,7 +1,7 @@
 {
   "scanned_bytes": 50713653933,
   "scanned_gb": 47.2308,
-  "row_count": 1095,
+  "row_count": 1096,
   "rows": [
     {
       "qe": "healthix",
@@ -7664,6 +7664,13 @@
     {
       "qe": "healtheconnections",
       "assigning_authority": "WHITE-PLAINS-SRV",
+      "ccd_count": "0",
+      "trn_count": "0",
+      "lab_count": "0"
+    },
+    {
+      "qe": "healthix",
+      "assigning_authority": "NYPMSCHONY",
       "ccd_count": "0",
       "trn_count": "0",
       "lab_count": "0"
