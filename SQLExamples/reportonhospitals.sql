@@ -39,15 +39,9 @@ actual AS (
             regexp_replace(i.bucket, '^nyec-pdr-prod-', ''),
             '-part2$', ''
         ) AS qe,
-        -- Hixny normalisation: CCD keys use <AA>DOC; strip DOC so counts
-        -- join correctly to the lookup (which lists the DOC-suffixed form).
-        CASE
-            WHEN lower(i.bucket) LIKE '%hixny%'
-             AND regexp_like(lower(i.key), '(^|/)ccd(/|$)')
-             AND upper(trim(split_part(i.key, '/', 1))) LIKE '%DOC'
-            THEN regexp_replace(upper(trim(split_part(i.key, '/', 1))), 'DOC$', '')
-            ELSE upper(trim(split_part(i.key, '/', 1)))
-        END AS assigning_authority,
+        -- AA from S3 key path (DO NOT strip Hixny DOC suffix — the lookup
+        -- already lists the DOC form for Hixny CCD AAs)
+        upper(trim(split_part(i.key, '/', 1))) AS assigning_authority,
         count_if(regexp_like(lower(i.key), '(^|/)ccd(/|$)'))  AS ccd_count,
         count_if(regexp_like(lower(i.key), '(^|/)trn(/|$)'))  AS trn_count,
         count_if(regexp_like(lower(i.key), '(^|/)lab(/|$)'))   AS lab_count

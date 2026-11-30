@@ -26,6 +26,7 @@ from collections import defaultdict
 QE_LABEL = {
     'healthix': 'Healthix', 'healtheconnections': 'HealtheConnections', 'hixny': 'Hixny',
     'rochester': 'Rochester RHIO', 'healthelink': 'HEALTHeLINK', 'bronx': 'Bronx RHIO',
+    'techbd': 'HEALTHeLINK',
 }
 
 # Shared/system AAs — these carry data for many hospitals and cannot be split
@@ -196,9 +197,23 @@ raw = load_json('SQLExamples/reportonhospitals.json')
 aa_counts = build_aa_counts(raw['rows'])
 lookup, shared_aa_set = load_unified_lookup()
 
+# Build ADT counts from the ADT snapshot (separate source)
+adt_by_qe_aa = {}
+try:
+    adt_raw = load_json('SQLExamples/reportonadt.json')
+    for r in adt_raw['rows']:
+        qe_slug = r.get('qe', '')
+        label = QE_LABEL.get(qe_slug, qe_slug)
+        aa = r['assigning_authority'].upper().strip()
+        count = int(r['adt_count'])
+        key = (label, aa)
+        adt_by_qe_aa[key] = adt_by_qe_aa.get(key, 0) + count
+    print(f'  ADT snapshot loaded: {len(adt_by_qe_aa)} (qe, aa) pairs')
+except Exception as e:
+    print(f'  ADT snapshot not available: {e}')
+
 # Output rows: [qe, hospital_name, primary_aa, ccd, trn, lab, adt, facility_id, chain]
 # primary_aa = the AA used for grouping in the front end (first non-empty AA)
-# ADT is set to 0 — the hospital SQL now counts CCD/TRN/LAB only; ADT comes from Report 4.
 rows = []
 unmatched_aas = set()
 
@@ -235,7 +250,13 @@ for entry in lookup:
     ccd_count = _resolve_count(qe, ccd_aa, 'ccd')
     trn_count = _resolve_count(qe, trn_aa, 'trn')
     lab_count = _resolve_count(qe, lab_aa, 'lab')
-    adt_count = 0  # ADT from Report 4 (separate ADT snapshot), not this SQL
+    adt_count = 0
+    # Look up ADT from the separate ADT snapshot
+    if adt_aa:
+        for aa in adt_aa.split(','):
+            aa = aa.strip()
+            if aa:
+                adt_count = max(adt_count, adt_by_qe_aa.get((qe, aa.upper()), 0))
 
     # Track unmatched AAs — CCD/TRN/LAB only (ADT comes from a different source)
     for aa_str, label, dtype in [(ccd_aa, 'CCD', 'ccd'), (trn_aa, 'TRN', 'trn'),
