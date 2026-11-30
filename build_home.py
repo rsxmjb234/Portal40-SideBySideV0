@@ -478,11 +478,16 @@ REPORT2_SCRIPT = """
       });
 
       var maxTot = Math.max.apply(null, groups.map(function(g) { return g.ccd + g.trn + g.lab + g.adt; }));
-      var n = groups.length;
-      var ccdN = groups.filter(function(g) { return g.ccd > 0; }).length;
-      var trnN = groups.filter(function(g) { return g.trn > 0; }).length;
-      var labN = groups.filter(function(g) { return g.lab > 0; }).length;
-      var adtN = groups.filter(function(g) { return g.adt > 0; }).length;
+      // Count individual hospitals, not AA groups
+      var n = 0; var ccdN = 0; var trnN = 0; var labN = 0; var adtN = 0;
+      groups.forEach(function(g) {
+        var h = g.items.length;
+        n += h;
+        if (g.ccd > 0) ccdN += h;
+        if (g.trn > 0) trnN += h;
+        if (g.lab > 0) labN += h;
+        if (g.adt > 0) adtN += h;
+      });
       function pct(v) { return n > 0 ? Math.round(v / n * 100) + '%' : '0%'; }
       document.getElementById('hosp-badge').innerHTML =
         '<span class="' + badgeCls(ccdN, n) + '">CCD: ' + ccdN + '/' + n + ' (' + pct(ccdN) + ')</span> ' +
