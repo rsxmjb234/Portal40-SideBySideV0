@@ -210,7 +210,8 @@ EXTRA_CSS = """
     background:#e0f2fe; border-radius:2px; z-index:0; }
   .hosp-tbl td.bar-cell span { position:relative; z-index:1; }
   /* data presence colors */
-  .hosp-tbl td.no-data { color:#d1d5db; }
+  .hosp-tbl td.no-data { color:#dc2626; background:#fef2f2; }
+  .hosp-tbl td.has-data { color:#059669; }
   .hosp-tbl td.aa-pill { font-family:ui-monospace,monospace; font-size:9px;
     color:#98a2b3; text-align:center; padding:2px 4px; letter-spacing:-.2px; }
   .hosp-tbl td.aa-pill.active { color:#065f46; background:#ecfdf5; border-radius:3px; }
@@ -433,7 +434,7 @@ REPORT2_SCRIPT = """
     }
 
     function countCell(val, aa) {
-      var cls = val <= 0 ? 'r no-data' : 'r';
+      var cls = val <= 0 ? 'r no-data' : 'r has-data';
       var txt = fmtC(val);
       var clr = val > 0 ? '#98a2b3' : '#d1d5db';
       if (aa) txt += '<br><span style="font-family:ui-monospace,monospace;font-size:9px;color:' + clr + '">' + aa + '</span>';
