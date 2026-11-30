@@ -6,14 +6,39 @@ s3://pdr-nyec-local/Lookup-AABydataType/ by refresh_reports.py) is the source of
 Each row maps one (hospital, data_type) pair to one assigning_authority, with start/end
 dates.  A facility may have multiple current AAs for a single data type (1-to-many).
 
+The hospital report SQL (reportonhospitals.sql) counts CCD/TRN/LAB per (qe, aa) with
+no Salesforce join — this script matches lookup AAs to those counts.
+
 For Hixny, CCD AAs may carry a DOC suffix (e.g. AMHSAMCHDOC); the lookup-to-Athena
 matching falls back to the base AA when the DOC-suffixed form has no counts.
 
 Run after refreshing the Athena JSON or the lookup CSV:
   python build_reports.py
 """
-import json, csv, os
+import json, csv, os, sys
 from collections import defaultdict
+
+
+# ============================================================
+# Common QE label map (bucket slug -> display name)
+# ============================================================
+QE_LABEL = {
+    'healthix': 'Healthix', 'healtheconnections': 'HealtheConnections', 'hixny': 'Hixny',
+    'rochester': 'Rochester RHIO', 'healthelink': 'HEALTHeLINK', 'bronx': 'Bronx RHIO',
+}
+
+# Shared/system AAs — these carry data for many hospitals and cannot be split
+# by individual facility.  Show the AA's total labelled with the system name.
+SHARED_AAS = {
+    'NYCHH': 'NYC Health + Hospitals (shared AA, system total)',
+    'NYPRES': 'NewYork-Presbyterian (shared AA, system total)',
+    'NYUMC': 'NYU Langone (shared AA, system total)',
+    'CHSLI': 'Catholic Health (shared AA, system total)',
+    'MSMC': 'Mount Sinai (shared AA, system total)',
+    'OBHS': 'One Brooklyn Health (shared AA, system total)',
+    'MSKCC': 'Memorial Sloan Kettering (shared AA, system total)',
+    'STONYBROOK': 'Stony Brook Medicine (shared AA, system total)',
+}
 
 
 def load_json(path):
@@ -82,28 +107,28 @@ def load_unified_lookup(path='SQLExamples/lookup_aa_by_data_type.csv'):
 
 
 def build_aa_counts(raw_rows):
-    """Build a dict of (qe, aa) -> {ccd, trn, lab, adt} from the raw Athena data.
-    When the same (qe, aa) appears multiple times (multiple facilities sharing one AA),
-    we take the max count for each doc type since the SQL already aggregates at the AA level.
+    """Build a dict of (qe_display, aa) -> {ccd, trn, lab} from the Athena JSON.
+
+    The JSON rows have 'qe' (bucket slug like 'healthix') and 'assigning_authority'.
+    QE slugs are mapped to display names via QE_LABEL so they match the lookup CSV.
+    When the same (qe, aa) appears multiple times, take the max count per doc type.
     """
     counts = {}
     for r in raw_rows:
-        qe = r['qe_name']
+        qe = QE_LABEL.get(r['qe'], r['qe'])
         aa = r['assigning_authority']
         key = (qe, aa)
         ccd = int(r['ccd_count'])
         trn = int(r['trn_count'])
         lab = int(r['lab_count'])
-        adt = int(r['adt_count'])
         if key not in counts:
-            counts[key] = {'ccd': ccd, 'trn': trn, 'lab': lab, 'adt': adt}
+            counts[key] = {'ccd': ccd, 'trn': trn, 'lab': lab}
         else:
-            # Same AA, same QE — take the max (counts are per-AA, same across hospitals)
+            # Same AA, same QE — take the max (counts are per-AA)
             c = counts[key]
             c['ccd'] = max(c['ccd'], ccd)
             c['trn'] = max(c['trn'], trn)
             c['lab'] = max(c['lab'], lab)
-            c['adt'] = max(c['adt'], adt)
     return counts
 
 
@@ -134,6 +159,7 @@ lookup = load_unified_lookup()
 
 # Output rows: [qe, hospital_name, primary_aa, ccd, trn, lab, adt, facility_id, chain]
 # primary_aa = the AA used for grouping in the front end (first non-empty AA)
+# ADT is set to 0 — the hospital SQL now counts CCD/TRN/LAB only; ADT comes from Report 4.
 rows = []
 unmatched_aas = set()
 
@@ -170,11 +196,11 @@ for entry in lookup:
     ccd_count = _resolve_count(qe, ccd_aa, 'ccd')
     trn_count = _resolve_count(qe, trn_aa, 'trn')
     lab_count = _resolve_count(qe, lab_aa, 'lab')
-    adt_count = _resolve_count(qe, adt_aa, 'adt')
+    adt_count = 0  # ADT from Report 4 (separate ADT snapshot), not this SQL
 
-    # Track unmatched AAs for diagnostics
+    # Track unmatched AAs — CCD/TRN/LAB only (ADT comes from a different source)
     for aa_str, label, dtype in [(ccd_aa, 'CCD', 'ccd'), (trn_aa, 'TRN', 'trn'),
-                                  (lab_aa, 'LAB', 'lab'), (adt_aa, 'ADT', 'adt')]:
+                                  (lab_aa, 'LAB', 'lab')]:
         for aa in aa_str.split(','):
             aa = aa.strip()
             if not aa:
@@ -195,8 +221,8 @@ for entry in lookup:
                      (adt_aa.split(',')[0].strip() if adt_aa else '', adt_count)]
     primary_aa = max([a for a in aa_candidates if a[0]], key=lambda x: x[1], default=('', 0))[0]
 
-    # Chain name from lookup
-    chain = chain_map.get((qe, primary_aa), '')
+    # Chain name from lookup; fall back to SHARED_AAS for system AAs
+    chain = chain_map.get((qe, primary_aa), SHARED_AAS.get(primary_aa.upper(), ''))
 
     rows.append([qe, hospital, primary_aa, ccd_count, trn_count, lab_count, adt_count, fid, chain,
                     ccd_aa, trn_aa, lab_aa, adt_aa])
@@ -215,20 +241,22 @@ n = write_js('hosp_data.js', 'HOSP',
              'Re-run build_reports.py after refreshing Athena JSON or the unified lookup')
 print(f'Wrote hosp_data.js  ({n:,} chars, {len(qes)} QEs, {len(rows)} hospitals)')
 
+# Fail loudly when lookup AAs have no Athena data — this catches the exact bug
+# where system AAs (NYCHH, NYPRES, NYUMC, CHSLI) were missing from the SQL output.
 if unmatched_aas:
-    print(f'\n  Warning: {len(unmatched_aas)} AAs in the unified lookup had no Athena data:')
+    msg = f'\nERROR: {len(unmatched_aas)} AAs in the unified lookup had no Athena data:\n'
     for qe, aa, label in sorted(unmatched_aas):
-        print(f'    {qe} / {aa} ({label})')
+        msg += f'    {qe} / {aa} ({label})\n'
+    msg += ('\nThis means the SQL output is missing data the lookup expects.\n'
+            'Either the SQL needs fixing or the lookup references stale AAs.\n')
+    print(msg, file=sys.stderr)
+    raise RuntimeError(msg)
 
 
 # ============================================================
 # Non-hospitals — unchanged (from SQL, not lookup)
 # ============================================================
 print('\n--- Non-Hospital Report ---')
-QE_LABEL = {
-    'healthix': 'Healthix', 'healtheconnections': 'HealtheConnections', 'hixny': 'Hixny',
-    'rochester': 'Rochester RHIO', 'healthelink': 'HEALTHeLINK', 'bronx': 'Bronx RHIO',
-}
 raw = load_json('SQLExamples/reportonnonhospitals.json')
 rows = [[QE_LABEL.get(r['qe'], r['qe']), r['organization_name'], r['assigning_authority'],
          r['organization_type'], 1 if r['sfdc_status'] == 'In SFDC' else 0,
@@ -252,15 +280,11 @@ print(f'Wrote nonhosp_data.js ({n:,} chars, {len(qes)} QEs, {len(rows)} sources)
 # ADT — unchanged (from SQL, not lookup)
 # ============================================================
 print('\n--- ADT Report ---')
-QE_LABEL_ADT = {
-    'healthix': 'Healthix', 'healtheconnections': 'HealtheConnections', 'hixny': 'Hixny',
-    'rochester': 'Rochester RHIO', 'healthelink': 'HEALTHeLINK', 'bronx': 'Bronx RHIO',
-}
 raw = load_json('SQLExamples/reportonadt.json')
-rows = [[QE_LABEL_ADT.get(r['qe'], r['qe']), r['assigning_authority'],
+rows = [[QE_LABEL.get(r['qe'], r['qe']), r['assigning_authority'],
          r['facility_id'], r['facility_name'], int(r['adt_count'])]
         for r in raw['rows']
-        if QE_LABEL_ADT.get(r['qe'], r['qe']) not in EXCLUDE_QES]
+        if QE_LABEL.get(r['qe'], r['qe']) not in EXCLUDE_QES]
 tot = defaultdict(int)
 for r in rows:
     tot[r[0]] += r[4]
@@ -302,7 +326,7 @@ for r in vol_raw['rows']:
 adt_raw = load_json('SQLExamples/reportonadt.json')
 adt_by_qe = defaultdict(int)
 for r in adt_raw['rows']:
-    label = QE_LABEL_ADT.get(r['qe'], r['qe'])
+    label = QE_LABEL.get(r['qe'], r['qe'])
     if label in EXCLUDE_QES:
         continue
     adt_by_qe[label] += int(r['adt_count'])

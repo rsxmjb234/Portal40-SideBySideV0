@@ -3,11 +3,15 @@ Expected cost/run: ~$0.60 (single snapshot partition, ~47 GB)
 Expected runtime: ~1-2 minutes
 
 Goal:
-- Report ONLY on hospitals (Article 28 - Hospital) for the last 10 complete
-  days, counting CCD, TRN, LAB (ORU), and ADT per assigning authority.
-- ALL hospital AAs in the SFDC lookup are shown, including those with zero
-  submissions (shown as 0).
-- QE is sourced from lookup_hospital_assigning_authorities.qe_name (SFDC).
+- Count CCD, TRN, and LAB documents per (QE, assigning authority) for the
+  last 10 complete days. build_reports.py handles the hospital-to-AA mapping
+  via the lookup table — this SQL knows nothing about hospitals.
+- QE is derived from the bucket name: strip 'nyec-pdr-prod-' prefix and
+  '-part2' suffix. Groups by (qe, aa) so each QE gets its own counts; this
+  fixes the duplicate-count bug where MMC appeared with identical counts under
+  both Healthix and Bronx RHIO.
+- Uses `lab` path segment (not `oru`) for LAB counts.
+- No Salesforce / SFDC join. Every AA present in PDR appears in the output.
 - Excludes backload and processed/error prefixes.
 
 Single-snapshot approach:
@@ -28,38 +32,25 @@ WITH params AS (
         )                                   AS dt_partition
 ),
 
--- Full hospital AA list from SFDC lookup.
--- One row per hospital; multiple rows per AA when hospitals share the same code.
-hospitals AS (
-    SELECT DISTINCT
-        upper(trim(code))              AS aa_key,
-        trim(code)                     AS assigning_authority,
-        trim(organization_name)        AS organization_name,
-        trim(qe_name)                  AS qe_name,
-        trim(nys_facility_id)          AS nys_facility_id
-    FROM pdr_inventory.lookup_hospital_assigning_authorities
-    WHERE record_type      = 'Assigning Authority'
-      AND organization_type = 'Article 28 - Hospital'
-      AND code IS NOT NULL
-      AND trim(code) <> ''
-),
-
--- Count CCD and TRN from a single snapshot, using submission date from key path.
--- HIXNY normalisation: CCD keys use <AA>DOC as the first path segment; strip the
--- DOC suffix so HIXNY CCD counts join correctly to the hospital AA lookup.
 actual AS (
     SELECT
+        -- QE = bucket name minus prefix/suffix
+        regexp_replace(
+            regexp_replace(i.bucket, '^nyec-pdr-prod-', ''),
+            '-part2$', ''
+        ) AS qe,
+        -- Hixny normalisation: CCD keys use <AA>DOC; strip DOC so counts
+        -- join correctly to the lookup (which lists the DOC-suffixed form).
         CASE
             WHEN lower(i.bucket) LIKE '%hixny%'
              AND regexp_like(lower(i.key), '(^|/)ccd(/|$)')
              AND upper(trim(split_part(i.key, '/', 1))) LIKE '%DOC'
             THEN regexp_replace(upper(trim(split_part(i.key, '/', 1))), 'DOC$', '')
             ELSE upper(trim(split_part(i.key, '/', 1)))
-        END AS aa_key,
-        count_if(regexp_like(lower(i.key), '(^|/)ccd(/|$)')) AS ccd_count,
-        count_if(regexp_like(lower(i.key), '(^|/)trn(/|$)')) AS trn_count,
-        count_if(regexp_like(lower(i.key), '(^|/)(lab|oru)(/|$)')) AS lab_count,
-        count_if(regexp_like(lower(i.key), '(^|/)adt(/|$)')) AS adt_count
+        END AS assigning_authority,
+        count_if(regexp_like(lower(i.key), '(^|/)ccd(/|$)'))  AS ccd_count,
+        count_if(regexp_like(lower(i.key), '(^|/)trn(/|$)'))  AS trn_count,
+        count_if(regexp_like(lower(i.key), '(^|/)lab(/|$)'))   AS lab_count
     FROM pdr_inventory.pdr_inventory_prod_data_all i
     CROSS JOIN params p
     WHERE
@@ -67,7 +58,7 @@ actual AS (
         AND i.bucket LIKE 'nyec-pdr-prod-%'
         AND i.is_latest = true
         AND coalesce(i.is_delete_marker, false) = false
-        -- Scan reducer; real floor is applied on submission_date in the WHERE below
+        -- Scan reducer; real floor is applied on submission_date below
         AND i.last_modified_date >= timestamp '2026-03-11 00:00:00'
         -- GLOBAL RULE: exclude processed/ and error/ workflow-prefix objects
         AND NOT regexp_like(lower(i.key), '^(processed|error)/')
@@ -76,32 +67,25 @@ actual AS (
         AND (
             regexp_like(lower(i.key), '(^|/)ccd(/|$)')
             OR regexp_like(lower(i.key), '(^|/)trn(/|$)')
-            OR regexp_like(lower(i.key), '(^|/)(lab|oru)(/|$)')
-            OR regexp_like(lower(i.key), '(^|/)adt(/|$)')
+            OR regexp_like(lower(i.key), '(^|/)lab(/|$)')
         )
         -- Submission date window (from key path, never changes on rewrite)
         AND TRY(date_parse(
-                regexp_extract(i.key, '(?i)(?:ccd|trn|lab|oru|adt)/(\d{4}/[A-Za-z]{3}/\d{2})/', 1),
+                regexp_extract(i.key, '(?i)(?:ccd|trn|lab)/(\d{4}/[A-Za-z]{3}/\d{2})/', 1),
                 '%Y/%b/%d'
             )) >= p.window_start
         AND TRY(date_parse(
-                regexp_extract(i.key, '(?i)(?:ccd|trn|lab|oru|adt)/(\d{4}/[A-Za-z]{3}/\d{2})/', 1),
+                regexp_extract(i.key, '(?i)(?:ccd|trn|lab)/(\d{4}/[A-Za-z]{3}/\d{2})/', 1),
                 '%Y/%b/%d'
             )) < p.snapshot_day
-    GROUP BY 1
+    GROUP BY 1, 2
 )
 
 SELECT
-    h.qe_name,
-    h.organization_name,
-    h.assigning_authority,
-    h.nys_facility_id,
-    coalesce(a.ccd_count, 0)                                     AS ccd_count,
-    coalesce(a.trn_count, 0)                                     AS trn_count,
-    coalesce(a.lab_count, 0)                                     AS lab_count,
-    coalesce(a.adt_count, 0)                                     AS adt_count,
-    coalesce(a.ccd_count, 0) + coalesce(a.trn_count, 0)
-        + coalesce(a.lab_count, 0) + coalesce(a.adt_count, 0)   AS total_docs
-FROM hospitals h
-LEFT JOIN actual a ON h.aa_key = a.aa_key
-ORDER BY total_docs DESC, h.assigning_authority ASC, h.organization_name ASC;
+    qe,
+    assigning_authority,
+    ccd_count,
+    trn_count,
+    lab_count
+FROM actual
+ORDER BY ccd_count + trn_count + lab_count DESC, qe, assigning_authority;
