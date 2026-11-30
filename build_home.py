@@ -235,6 +235,13 @@ EXTRA_CSS = """
 # ============================================================
 VOLUME_SECTION = """
     <div class="sec-h" id="volume-reports" style="margin-top:36px">Understand Volume</div>
+    <div style="font-size:11px;color:#6b7280;margin:-8px 0 14px;line-height:1.6">
+      <b>Data sources:</b>
+      Reports 1&ndash;3 use the PDR S3 inventory (CCD, TRN, LAB) &mdash; last refreshed from a 10-day window ending 3 days ago.
+      Report 4 (ADT) uses a separate snapshot from <code>s3://pdr-nyec-local/LookupADTData/</code> (Aug&ndash;Oct 2026, 3 months).
+      ADT data will be refreshed when a newer snapshot is available.
+      Run <code>python refresh_reports.py</code> to update all reports.
+    </div>
     <div class="report-grid">
 
       <!-- Report 1: Volume by QE \u2013 Highest Level (hardcoded from Athena run) -->
