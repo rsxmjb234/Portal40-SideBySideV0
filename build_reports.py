@@ -210,9 +210,7 @@ for entry in lookup:
                     continue
                 unmatched_aas.add((qe, aa, label))
 
-    # Skip rows with zero across all types
-    if ccd_count == 0 and trn_count == 0 and lab_count == 0 and adt_count == 0:
-        continue
+    # Keep all hospitals — those with no data show as dashes (the gap IS the report)
 
     # Primary AA: first AA from the data type with the highest count
     aa_candidates = [(ccd_aa.split(',')[0].strip() if ccd_aa else '', ccd_count),
