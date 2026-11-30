@@ -481,7 +481,7 @@ def render_patient(P, idx):
           <div class="footer">
             Patient chart summary generated from C-CDA R2.1. Document date: {E(P['doc_date'])}.
             Source: synthetic C-CDA (demonstration data only).
-            Styled after the HEALTHeLINK Fusion clinical viewer.
+            Styled as a sidebar-navigation clinical viewer layout (demonstration only).
           </div>
         </div>
       </div>
@@ -568,12 +568,12 @@ HTML = f"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Patient Chart Viewer</title>
+<title>PDR Data Validation Portal &mdash; {E(VIEW_QE)} View</title>
 <style>
   :root {{
-    --teal:#00838f; --teal-d:#006974; --teal-l:#b2dfdb; --teal-sel:#d7ecec;
-    --indigo:#3f51b5; --ink:#263238; --muted:#607d8b; --line:#e0e4e7;
-    --bg:#eceff1; --red:#c62828;
+    --teal:#00A3E0; --teal-d:#1B365D; --teal-l:#cce8f7; --teal-sel:#e0f0fa;
+    --indigo:#6CBE45; --ink:#263238; --muted:#607d8b; --line:#e0e4e7;
+    --bg:#F5F7FA; --red:#c62828;
   }}
   * {{ box-sizing:border-box; }}
   body {{ margin:0; font-family:"Segoe UI",Roboto,Arial,sans-serif; color:var(--ink);
@@ -700,8 +700,8 @@ HTML = f"""<!DOCTYPE html>
 <body data-view-qe="{E(VIEW_QE)}">
 
   <div class="appbar">
-    <div class="logo">f</div>
-    <div class="nav-label">Navigation &nbsp;|&nbsp; Viewer: <b style="color:#37474f">Clinical Summary</b></div>
+    <div class="logo">P</div>
+    <div class="nav-label">PDR Data Validation Portal &nbsp;|&nbsp; <b style="color:#37474f">SHIN-NY Community Health Record &mdash; {E(VIEW_QE)} View</b></div>
     <div class="spacer"></div>
     <div class="patient-pick">
       <label for="patientSel">Patient</label>

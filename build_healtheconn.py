@@ -432,7 +432,7 @@ CSS = """
     font-size:13.5px; display:flex; min-height:100vh; }
 
   /* ----- Sidebar ----- */
-  .hec-sidebar { width:90px; min-height:100vh; background:#1a2332; position:fixed; left:0; top:0;
+  .hec-sidebar { width:90px; min-height:100vh; background:#1B365D; position:fixed; left:0; top:0;
     z-index:100; display:flex; flex-direction:column; align-items:center; padding-top:10px;
     transition:width .2s; overflow:hidden; }
   .hec-sidebar.collapsed { width:0; padding:0; }
@@ -455,9 +455,9 @@ CSS = """
   /* ----- Top header bar ----- */
   .hec-header { background:#fff; height:56px; display:flex; align-items:center;
     padding:0 24px; border-bottom:1px solid #e0e0e0; position:sticky; top:0; z-index:90; }
-  .hec-logo { font-size:19px; font-weight:300; color:#5fb8b8; letter-spacing:-.3px; }
-  .hec-logo b { font-weight:700; color:#008B8B; }
-  .hec-logo .dot { color:#e8792b; }
+  .hec-logo { font-size:19px; font-weight:300; color:#00A3E0; letter-spacing:-.3px; }
+  .hec-logo b { font-weight:700; color:#1B365D; }
+  .hec-logo .dot { color:#6CBE45; }
   .hec-header .spacer { flex:1; }
   .hec-practitioner { display:flex; align-items:center; gap:8px; color:#555; font-size:12.5px; }
   .prac-dot { width:10px; height:10px; border-radius:50%; background:#22c55e; }
@@ -469,30 +469,30 @@ CSS = """
     padding:0 18px; }
   .pt-tab { padding:12px 18px; font-weight:600; color:#333; font-size:14px; cursor:pointer;
     border-bottom:3px solid transparent; margin-bottom:-2px; }
-  .pt-tab.active { border-bottom-color:#ea580c; color:#1a2332; }
+  .pt-tab.active { border-bottom-color:#00A3E0; color:#1B365D; }
   .pt-arrow { padding:8px 12px; cursor:pointer; color:#666; font-size:14px; user-select:none; }
-  .pt-arrow:hover { color:#008B8B; }
+  .pt-arrow:hover { color:#00A3E0; }
 
   /* ----- Synopsis bar ----- */
   .synopsis-bar { display:flex; align-items:center; justify-content:space-between;
     padding:14px 22px; background:#fff; border-bottom:1px solid #eee; }
-  .synopsis-title { font-size:18px; font-weight:700; color:#1a2332; }
-  .org-dropdown { font-size:12.5px; color:#008B8B; cursor:pointer; padding:6px 12px;
+  .synopsis-title { font-size:18px; font-weight:700; color:#1B365D; }
+  .org-dropdown { font-size:12.5px; color:#00A3E0; cursor:pointer; padding:6px 12px;
     border:1px solid #d0d5dd; border-radius:6px; background:#fff; }
 
   /* ----- Timeline accordion ----- */
   .timeline-acc { padding:10px 22px; background:#f8f9fb; border-bottom:1px solid #e5e7eb;
-    font-weight:600; color:#1a2332; font-size:13.5px; cursor:pointer; user-select:none; }
+    font-weight:600; color:#1B365D; font-size:13.5px; cursor:pointer; user-select:none; }
   .acc-toggle { font-size:11px; margin-right:6px; display:inline-block; transition:transform .2s; }
   .timeline-acc.open .acc-toggle { transform:rotate(90deg); }
 
   /* ----- Category pills ----- */
   .cat-pills-row { display:flex; flex-wrap:wrap; gap:8px; padding:12px 22px; background:#fff;
     border-bottom:1px solid #eee; }
-  .cat-pill { display:inline-flex; align-items:center; gap:6px; background:#2a7d8b; color:#fff;
+  .cat-pill { display:inline-flex; align-items:center; gap:6px; background:#1B365D; color:#fff;
     border:none; border-radius:20px; padding:6px 14px; font-size:12px; font-weight:600;
     cursor:pointer; font-family:inherit; transition:background .15s; }
-  .cat-pill:hover { background:#1a5f6b; }
+  .cat-pill:hover { background:#132a4a; }
   .pill-badge { background:rgba(255,255,255,.25); color:#fff; font-size:10px; font-weight:700;
     min-width:20px; height:20px; border-radius:50%; display:inline-flex; align-items:center;
     justify-content:center; padding:0 5px; }
@@ -500,7 +500,7 @@ CSS = """
   /* ----- Demographics panels ----- */
   .demo-panels { display:grid; grid-template-columns:1fr 1.5fr 1fr; gap:16px; padding:16px 22px; }
   .demo-box { background:#fff; border:1px solid #e5e7eb; border-radius:8px; padding:14px; }
-  .demo-title { font-weight:700; color:#1a2332; font-size:13.5px; margin-bottom:10px;
+  .demo-title { font-weight:700; color:#1B365D; font-size:13.5px; margin-bottom:10px;
     padding-bottom:8px; border-bottom:1px solid #eee; }
   .demo-kv { display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid #f3f4f6; }
   .dk { color:#6b7280; font-size:12.5px; }
@@ -510,7 +510,7 @@ CSS = """
   .hec-content { padding:0 0 20px; }
   .hec-section { margin:0 22px 16px; }
   .hec-section.full-width { margin:0 22px 16px; }
-  .sec-header { font-size:15px; font-weight:700; color:#1a2332; padding:10px 0 8px;
+  .sec-header { font-size:15px; font-weight:700; color:#1B365D; padding:10px 0 8px;
     border-bottom:2px solid #e5e7eb; margin-bottom:8px; }
   .sec-subtitle { font-size:13px; font-weight:600; color:#475467; margin-bottom:6px; }
   .two-col { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin:0 22px 16px; }
@@ -532,7 +532,7 @@ CSS = """
   .hec-tbl tbody tr:hover { background:#f8fffe; }
   .hec-tbl.mini { font-size:12px; }
   .hec-tbl.mini td, .hec-tbl.mini th { padding:6px 8px; }
-  .exp-icon { color:#008B8B; cursor:pointer; }
+  .exp-icon { color:#00A3E0; cursor:pointer; }
   tr.grp td { background:#e8ecef !important; font-weight:700; color:#37474f; }
   tr.grp.oru-grp td { background:#e3f2fd !important; color:#0d47a1; }
   tr.grp .gdate { float:right; font-weight:500; color:#607d8b; }
@@ -557,8 +557,8 @@ CSS = """
   .tab-bar { display:flex; gap:0; border-bottom:2px solid #e5e7eb; margin-bottom:8px; }
   .tab { padding:8px 16px; font-size:12.5px; font-weight:600; color:#6b7280; cursor:pointer;
     border-bottom:2px solid transparent; margin-bottom:-2px; }
-  .tab.active { color:#3b82f6; border-bottom-color:#3b82f6; }
-  .tab:hover { color:#1a2332; }
+  .tab.active { color:#1B365D; border-bottom-color:#1B365D; }
+  .tab:hover { color:#1B365D; }
   .tab-content { display:none; }
   .tab-content.active { display:block; }
 
@@ -568,10 +568,10 @@ CSS = """
 
   /* ----- Scroll-to-top ----- */
   .scroll-top { position:fixed; bottom:24px; right:24px; width:40px; height:40px;
-    border-radius:50%; background:#008B8B; color:#fff; border:none; font-size:18px;
+    border-radius:50%; background:#1B365D; color:#fff; border:none; font-size:18px;
     cursor:pointer; display:none; align-items:center; justify-content:center;
     box-shadow:0 2px 8px rgba(0,0,0,.2); z-index:80; }
-  .scroll-top:hover { background:#006d6d; }
+  .scroll-top:hover { background:#132a4a; }
 
   /* ----- Pagination ----- */
   .hec-pager { display:flex; align-items:center; justify-content:center; gap:6px;
@@ -708,7 +708,7 @@ HTML = f"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HealtheConnections &mdash; Patient Synopsis</title>
+<title>PDR Data Validation Portal &mdash; {E(VIEW_QE)} View</title>
 <style>{CSS}</style>
 </head>
 <body data-view-qe="{E(VIEW_QE)}">
@@ -722,8 +722,9 @@ HTML = f"""<!DOCTYPE html>
   <div class="hec-main">
     <!-- Top header bar -->
     <div class="hec-header">
-      <div class="hec-logo healtheconnections-brand">healthe<span class="dot">&bull;</span><b>connections</b></div>
+      <div class="hec-logo"><b>PDR Data Validation Portal</b></div>
       <div class="spacer"></div>
+      <div style="font-size:12px;color:#6b7280;">SHIN-NY Community Health Record &mdash; {E(VIEW_QE)} View</div>
       <div class="picker"><select id="psel">{options}</select></div>
       <div class="hec-practitioner">
         <span class="prac-dot"></span>

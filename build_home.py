@@ -75,7 +75,7 @@ def _set_env(qe_folder, out_file, qe_name, title=''):
 
 
 # ---- HIXNY: SMART on FHIR style (first import) ----
-_set_env('hixny', 'HixnyEmulator.html', 'HIXNY', 'SHIN-NY Community Health Record')
+_set_env('hixny', 'HixnyEmulator.html', 'HIXNY', 'PDR Data Validation Portal')
 import build_smart  # noqa: E402,F401
 
 # ---- HEALTHeLINK: Fusion style ----
@@ -83,7 +83,7 @@ _set_env('healthelink', 'HEALTHeLINKEmulator.html', 'HEALTHELINK')
 import build_chart  # noqa: E402,F401
 
 # ---- Healthix: SMART on FHIR style (reload) ----
-_set_env('healthix', 'HealthixEmulator.html', 'HEALTHIX', 'SHIN-NY Community Health Record')
+_set_env('healthix', 'HealthixEmulator.html', 'HEALTHIX', 'PDR Data Validation Portal')
 importlib.reload(build_smart)
 
 # ---- HealtheConnections: dedicated HEC renderer ----
@@ -102,15 +102,15 @@ for d in _tmp_dirs:
 
 # ---- home screen: one view per NY Qualified Entity (QE); some live, rest coming soon ----
 QES = [
-    {'name': 'Hixny', 'region': 'Capital Region', 'color': '#0e7490',
+    {'name': 'Hixny', 'region': 'Capital Region', 'color': '#1B365D',
      'site': 'https://hixny.org', 'href': 'HixnyEmulator.html', 'live': True},
-    {'name': 'HEALTHeLINK', 'region': 'Western New York', 'color': '#1d4ed8',
+    {'name': 'HEALTHeLINK', 'region': 'Western New York', 'color': '#00A3E0',
      'site': 'https://wnyhealthelink.com', 'href': 'HEALTHeLINKEmulator.html', 'live': True},
-    {'name': 'Healthix', 'region': 'NYC & Long Island', 'color': '#059669',
+    {'name': 'Healthix', 'region': 'NYC & Long Island', 'color': '#1B365D',
      'site': 'https://healthix.org', 'href': 'HealthixEmulator.html', 'live': True},
-    {'name': 'HealtheConnections', 'region': 'Central NY, North Country & more', 'color': '#ea580c',
+    {'name': 'HealtheConnections', 'region': 'Central NY, North Country & more', 'color': '#00A3E0',
      'site': 'https://www.healtheconnections.org', 'href': 'HealtheConnectionsEmulator.html', 'live': True},
-    {'name': 'Bronx RHIO', 'region': 'The Bronx (IMAT Solutions)', 'color': '#b91c1c',
+    {'name': 'Bronx RHIO', 'region': 'The Bronx (IMAT Solutions)', 'color': '#1B365D',
      'site': 'https://bronxrhio.org', 'href': 'BronxEmulator.html', 'live': True},
 ]
 
@@ -252,7 +252,7 @@ VOLUME_SECTION = """
         </div>
         <div id="vol-chart"></div>
         <div class="vol-legend">
-          <div class="vol-legend-item"><div class="vol-legend-dot" style="background:#0ea5a4"></div>CCD</div>
+          <div class="vol-legend-item"><div class="vol-legend-dot" style="background:#1B365D"></div>CCD</div>
           <div class="vol-legend-item"><div class="vol-legend-dot" style="background:#3b82f6"></div>TRN</div>
           <div class="vol-legend-item"><div class="vol-legend-dot" style="background:#94a3b8"></div>LAB</div>
           <div class="vol-legend-item"><div class="vol-legend-dot" style="background:#f59e0b"></div>ADT</div>
@@ -381,7 +381,7 @@ REPORT1_SCRIPT = """
       div.innerHTML =
         '<div class="vol-name">' + r.qe + '</div>' +
         '<div class="vol-bar-wrap">' +
-          '<div class="vol-bar-seg" style="width:' + pct(r.ccd) + ';background:#0ea5a4" title="CCD: ' + fmt(r.ccd) + '"></div>' +
+          '<div class="vol-bar-seg" style="width:' + pct(r.ccd) + ';background:#1B365D" title="CCD: ' + fmt(r.ccd) + '"></div>' +
           '<div class="vol-bar-seg" style="width:' + pct(r.trn) + ';background:#3b82f6" title="TRN: ' + fmt(r.trn) + '"></div>' +
           '<div class="vol-bar-seg" style="width:' + pct(r.lab) + ';background:#94a3b8" title="LAB: ' + fmt(r.lab) + '"></div>' +
           '<div class="vol-bar-seg" style="width:' + pct(r.adt) + ';background:#f59e0b" title="ADT: ' + fmt(r.adt) + '"></div>' +
@@ -403,8 +403,8 @@ REPORT2_SCRIPT = """
     if (!window.HOSP) return;
     var HOSP = window.HOSP;
     var QE_COLORS = {
-      'HealtheConnections':'#ea580c', 'Healthix':'#059669', 'Bronx RHIO':'#b91c1c',
-      'HEALTHeLINK':'#1d4ed8', 'Hixny':'#0e7490'
+      'HealtheConnections':'#00A3E0', 'Healthix':'#1B365D', 'Bronx RHIO':'#1B365D',
+      'HEALTHeLINK':'#00A3E0', 'Hixny':'#1B365D'
     };
     var current = HOSP.qes[0];
 
@@ -554,8 +554,8 @@ REPORT3_SCRIPT = """
     if (!window.NONHOSP) return;
     var D = window.NONHOSP;
     var QE_COLORS = {
-      'HealtheConnections':'#ea580c', 'Healthix':'#059669', 'Bronx RHIO':'#b91c1c',
-      'HEALTHeLINK':'#1d4ed8', 'Hixny':'#0e7490'
+      'HealtheConnections':'#00A3E0', 'Healthix':'#1B365D', 'Bronx RHIO':'#1B365D',
+      'HEALTHeLINK':'#00A3E0', 'Hixny':'#1B365D'
     };
     var current = D.qes[0];
 
@@ -631,8 +631,8 @@ REPORT4_SCRIPT = """
     if (!window.ADT) return;
     var D = window.ADT;
     var QE_COLORS = {
-      'HealtheConnections':'#ea580c', 'Healthix':'#059669', 'Bronx RHIO':'#b91c1c',
-      'HEALTHeLINK':'#1d4ed8', 'Hixny':'#0e7490'
+      'HealtheConnections':'#00A3E0', 'Healthix':'#1B365D', 'Bronx RHIO':'#1B365D',
+      'HEALTHeLINK':'#00A3E0', 'Hixny':'#1B365D'
     };
     var current = D.qes[0];
 
@@ -735,9 +735,9 @@ INDEX = f"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SHIN-NY Record Viewer &mdash; Demo Home</title>
+<title>PDR Data Validation Portal &mdash; SHIN-NY</title>
 <style>
-  :root {{ --brand:#0ea5a4; --brand-2:#0e7490; --ink:#1f2a37; --muted:#5b6774; --line:#e5e9ee; }}
+  :root {{ --brand:#00A3E0; --brand-2:#1B365D; --ink:#1f2a37; --muted:#5b6774; --line:#e5e9ee; }}
   * {{ box-sizing:border-box; }}
   body {{ margin:0; min-height:100vh; color:var(--ink); background:#eef2f6;
     font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
@@ -785,7 +785,7 @@ INDEX = f"""<!DOCTYPE html>
 </head>
 <body>
   <div class="top">
-    <h1>QE PDR Viewer</h1>
+    <h1>PDR Data Validation Portal</h1>
   </div>
   <nav class="page-nav">
     <a class="on" href="#qe-portals">QE Portals</a>

@@ -331,11 +331,11 @@ HTML = f"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{E(TITLE)} &mdash; {E(VIEW_QE)}</title>
+<title>PDR Data Validation Portal &mdash; {E(VIEW_QE)} View</title>
 <style>
   :root {{
-    --brand:#0ea5a4; --brand-d:#0b7c7b; --brand-2:#0e7490; --accent:#f97316;
-    --bg:#eef2f6; --card:#ffffff; --ink:#1f2a37; --muted:#6b7280; --line:#e5e9ee;
+    --brand:#00A3E0; --brand-d:#1B365D; --brand-2:#1B365D; --accent:#6CBE45;
+    --bg:#F5F7FA; --card:#ffffff; --ink:#1f2a37; --muted:#6b7280; --line:#e5e9ee;
     --blue:#1d4ed8; --danger:#dc2626; --ok:#16a34a; --warn:#b45309;
   }}
   * {{ box-sizing:border-box; }}
@@ -409,7 +409,7 @@ HTML = f"""<!DOCTYPE html>
     box-shadow:0 1px 3px rgba(16,24,40,.06); overflow:hidden; }}
   .card .c-head {{ display:flex; align-items:center; gap:9px; padding:13px 15px;
     border-bottom:1px solid var(--line); }}
-  .c-ic {{ width:30px; height:30px; border-radius:8px; background:#e6f6f5; color:var(--brand-d);
+  .c-ic {{ width:30px; height:30px; border-radius:8px; background:#e0f0fa; color:var(--brand-d);
     display:flex; align-items:center; justify-content:center; flex:none; }}
   .c-ic svg {{ width:17px; height:17px; }}
   .card.danger .c-ic {{ background:#fef3f2; color:#d92d20; }}
@@ -417,7 +417,7 @@ HTML = f"""<!DOCTYPE html>
   .c-title {{ font-weight:700; font-size:14px; }}
   .fhir {{ font-family:ui-monospace,Menlo,Consolas,monospace; font-size:10.5px; color:#8a94a6;
     background:#f5f7fa; border:1px solid var(--line); padding:1px 6px; border-radius:5px; }}
-  .c-count {{ margin-left:auto; font-weight:700; color:var(--brand-d); background:#e6f6f5;
+  .c-count {{ margin-left:auto; font-weight:700; color:var(--brand-d); background:#e0f0fa;
     min-width:24px; text-align:center; border-radius:999px; padding:1px 8px; font-size:12px; }}
   .c-all {{ font-size:12px; color:var(--brand-d); cursor:pointer; font-weight:600; margin-left:10px; white-space:nowrap; }}
   .c-all:hover {{ text-decoration:underline; }}
@@ -475,8 +475,8 @@ HTML = f"""<!DOCTYPE html>
     <div class="brand">
       <div class="mark">{icon('pulse')}</div>
       <div>
-        <div class="name">{E(TITLE)}</div>
-        <div class="sub">{E(VIEW_QE)} &middot; demonstration</div>
+        <div class="name">PDR Data Validation Portal</div>
+        <div class="sub">SHIN-NY Community Health Record &mdash; {E(VIEW_QE)} View</div>
       </div>
     </div>
     <div class="spacer"></div>

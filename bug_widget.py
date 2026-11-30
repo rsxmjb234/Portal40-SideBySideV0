@@ -19,30 +19,30 @@ Injected by string replacement so page f-string brace escaping is irrelevant.
 """
 
 BUG_CSS = """<style>
-  .bug-btn { background:#f97316; color:#fff; border:none; font-weight:700; font-size:13.5px;
+  .bug-btn { background:#6CBE45; color:#fff; border:none; font-weight:700; font-size:13.5px;
     padding:9px 16px; border-radius:8px; cursor:pointer; margin-right:14px;
     box-shadow:0 2px 6px rgba(0,0,0,.18); font-family:inherit; white-space:nowrap; }
-  .bug-btn:hover { background:#ea580c; }
-  .mrn-btn { background:#f97316; color:#fff; border:none; font-weight:700; font-size:13.5px;
+  .bug-btn:hover { background:#5aa838; }
+  .mrn-btn { background:#6CBE45; color:#fff; border:none; font-weight:700; font-size:13.5px;
     padding:9px 16px; border-radius:8px; cursor:pointer; margin-right:10px;
     box-shadow:0 2px 6px rgba(0,0,0,.18); font-family:inherit; white-space:nowrap; }
-  .mrn-btn:hover { background:#ea580c; }
+  .mrn-btn:hover { background:#5aa838; }
   .bug-overlay { position:fixed; inset:0; background:rgba(15,23,42,.5); display:none;
     align-items:center; justify-content:center; z-index:9999; }
   .bug-card { background:#fff; width:540px; max-width:94vw; max-height:92vh; overflow:auto;
     border-radius:14px; box-shadow:0 20px 60px rgba(0,0,0,.3);
     font-family:system-ui,"Segoe UI",Arial,sans-serif; color:#1f2a37; }
-  .bug-head { background:#f97316; color:#fff; font-weight:700; font-size:16px; padding:14px 18px;
+  .bug-head { background:#1B365D; color:#fff; font-weight:700; font-size:16px; padding:14px 18px;
     position:sticky; top:0; display:flex; align-items:center; justify-content:space-between; }
   .bug-x { cursor:pointer; font-size:22px; line-height:1; opacity:.85; padding:0 2px; font-weight:400; }
   .bug-x:hover { opacity:1; }
-  .bug-ctx { background:#fff7ed; color:#9a3412; font-size:12px; padding:8px 18px; border-bottom:1px solid #fde4cf; }
+  .bug-ctx { background:#e0f0fa; color:#1B365D; font-size:12px; padding:8px 18px; border-bottom:1px solid #cce8f7; }
   .bug-body { padding:16px 18px; }
   .md-q { font-weight:700; font-size:14px; margin:4px 0 14px; }
   .md-choice { display:block; width:100%; text-align:left; background:#f8fafc; border:1px solid #e5e9ee;
     border-radius:10px; padding:14px 16px; margin-bottom:12px; cursor:pointer; font-family:inherit; }
-  .md-choice:hover { border-color:#0ea5a4; background:#f0fdfa; }
-  .md-choice b { display:block; font-size:14px; color:#0b7c7b; margin-bottom:4px; }
+  .md-choice:hover { border-color:#00A3E0; background:#e0f0fa; }
+  .md-choice b { display:block; font-size:14px; color:#1B365D; margin-bottom:4px; }
   .md-choice span { display:block; font-size:12px; color:#6b7280; line-height:1.45; }
   .bug-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px 14px; }
   .bug-row { display:flex; align-items:center; }
@@ -55,15 +55,15 @@ BUG_CSS = """<style>
   .mrnbox { flex:1; min-width:0; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:12px;
     line-height:1.5; background:#f1f5f9; border:1px solid #e5e9ee; border-radius:7px; padding:7px 9px;
     color:#1f2a37; resize:vertical; min-height:92px; }
-  .bug-sep { margin:16px 0 10px; font-weight:700; font-size:12px; color:#0b7c7b;
+  .bug-sep { margin:16px 0 10px; font-weight:700; font-size:12px; color:#1B365D;
     text-transform:uppercase; letter-spacing:.5px; border-top:1px solid #eef1f4; padding-top:12px; }
   .bug-label { display:block; margin:12px 0 6px; font-weight:600; font-size:13px; }
   .bug-body textarea { width:100%; min-height:70px; padding:9px 11px; border:1px solid #cfd8dc;
     border-radius:8px; font-size:13px; font-family:inherit; resize:vertical; }
   .bug-foot { display:flex; justify-content:space-between; gap:10px; padding:14px 0 0; }
-  .bug-primary { background:#0ea5a4; color:#fff; border:none; font-weight:700; padding:9px 20px;
+  .bug-primary { background:#00A3E0; color:#fff; border:none; font-weight:700; padding:9px 20px;
     border-radius:8px; cursor:pointer; font-size:13.5px; }
-  .bug-primary:hover { background:#0b7c7b; }
+  .bug-primary:hover { background:#1B365D; }
   .bug-secondary { background:#eef2f6; color:#475467; border:1px solid #e5e9ee; font-weight:600;
     padding:9px 16px; border-radius:8px; cursor:pointer; font-size:13.5px; }
   .bug-done { padding:16px 18px 20px; }
@@ -75,15 +75,15 @@ BUG_CSS = """<style>
   .pdr-copy { display:inline-block; width:14px; color:#94a3b8; cursor:pointer; margin-right:6px;
     opacity:0; transition:opacity .1s; user-select:none; font-size:12px; }
   tr:hover .pdr-copy, ul.mini li:hover .pdr-copy { opacity:1; }
-  .pdr-copy:hover { color:#0ea5a4; }
+  .pdr-copy:hover { color:#00A3E0; }
   .pdr-toast { position:fixed; left:50%; bottom:26px; transform:translateX(-50%);
     background:#0f172a; color:#e2f5f1; padding:9px 16px; border-radius:999px; font-size:12.5px;
     font-family:system-ui,Arial,sans-serif; opacity:0; transition:opacity .2s; z-index:10000;
     pointer-events:none; box-shadow:0 6px 20px rgba(0,0,0,.3); }
   /* drill-in detail modal (IMAT-style blue header) */
-  .dtl-head { background:#2196f3; color:#fff; font-weight:700; font-size:16px; padding:14px 18px;
+  .dtl-head { background:#1B365D; color:#fff; font-weight:700; font-size:16px; padding:14px 18px;
     display:flex; align-items:center; justify-content:space-between; }
-  .dtl-sub { background:#e3f2fd; color:#0d47a1; font-size:12.5px; padding:8px 18px; border-bottom:1px solid #bbdefb; }
+  .dtl-sub { background:#e0f0fa; color:#1B365D; font-size:12.5px; padding:8px 18px; border-bottom:1px solid #cce8f7; }
   table.dtl-tbl { width:100%; border-collapse:collapse; }
   table.dtl-tbl th { text-align:left; width:190px; color:#607d8b; font-weight:600; font-size:12.5px;
     padding:9px 12px; border-bottom:1px solid #eef1f2; vertical-align:top; }

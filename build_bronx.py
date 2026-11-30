@@ -265,7 +265,7 @@ HTML = f"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IMAT Solutions &mdash; Bronx RHIO</title>
+<title>PDR Data Validation Portal &mdash; {E(VIEW_QE)} View</title>
 <style>
   * {{ box-sizing:border-box; }}
   body {{ margin:0; font-family:"Segoe UI",Arial,sans-serif; color:#333; background:#fff; font-size:13.5px; }}
@@ -273,8 +273,10 @@ HTML = f"""<!DOCTYPE html>
   .muted {{ color:#888; }}
 
   .appbar {{ display:flex; align-items:center; gap:14px; padding:12px 18px; background:#fff;
-    border-bottom:3px solid #00acc1; }}
+    border-bottom:3px solid #1B365D; }}
   .brand {{ font-size:17px; font-weight:600; color:#333; }}
+  .brand {{ font-size:16px; font-weight:700; color:#1B365D; }}
+  .brand-sub {{ font-size:11px; color:#6b7280; }}
   .appbar .spacer {{ flex:1; }}
   .picker select {{ font-size:13px; padding:6px 10px; border:1px solid #ccc; border-radius:3px; min-width:230px; }}
   .user {{ color:#555; font-weight:600; }}
@@ -284,20 +286,20 @@ HTML = f"""<!DOCTYPE html>
   .bx-lookup {{ color:#555; padding:12px 18px; border-bottom:1px solid #eee; margin-bottom:6px; }}
   .nav-item {{ display:block; padding:9px 18px; color:#333; cursor:pointer; font-size:13.5px; }}
   .nav-item:hover {{ background:#f2f6f8; }}
-  .nav-item.sel {{ font-weight:700; color:#000; background:#eef4f7; border-left:3px solid #00acc1; padding-left:15px; }}
+  .nav-item.sel {{ font-weight:700; color:#000; background:#e0f0fa; border-left:3px solid #00A3E0; padding-left:15px; }}
   .nav-item.disabled {{ color:#bbb; cursor:default; }}
   .nav-item.disabled:hover {{ background:none; }}
 
-  .bx-main {{ flex:1; min-width:0; padding:14px 16px 0; background:#fafafa; }}
-  .bx-banner {{ background:#5f6368; color:#fff; padding:12px 16px; font-size:15px; display:flex; align-items:center; }}
+  .bx-main {{ flex:1; min-width:0; padding:14px 16px 0; background:#F5F7FA; }}
+  .bx-banner {{ background:#1B365D; color:#fff; padding:12px 16px; font-size:15px; display:flex; align-items:center; }}
   .bx-banner .bx-help {{ margin-left:auto; width:22px; height:22px; border-radius:50%; border:1px solid #cfd8dc;
     display:flex; align-items:center; justify-content:center; font-size:12px; }}
   .bx-toolbar {{ display:flex; align-items:center; gap:16px; background:#eceff1; border:1px solid #e0e0e0; border-top:none;
     padding:8px 14px; }}
   .t-ic {{ color:#555; cursor:default; }}
-  .t-btn {{ background:#2196f3; color:#fff; font-weight:600; font-size:12px; padding:6px 12px; border-radius:3px; }}
-  .t-sel {{ color:#2196f3; font-weight:600; font-size:12px; }}
-  .t-print {{ margin-left:auto; width:30px; height:30px; border-radius:50%; background:#2196f3; color:#fff;
+  .t-btn {{ background:#00A3E0; color:#fff; font-weight:600; font-size:12px; padding:6px 12px; border-radius:3px; }}
+  .t-sel {{ color:#00A3E0; font-weight:600; font-size:12px; }}
+  .t-print {{ margin-left:auto; width:30px; height:30px; border-radius:50%; background:#00A3E0; color:#fff;
     display:flex; align-items:center; justify-content:center; }}
 
   .bx-panes {{ background:#fff; border:1px solid #e0e0e0; border-top:none; }}
@@ -351,6 +353,8 @@ HTML = f"""<!DOCTYPE html>
 </head>
 <body data-view-qe="{E(VIEW_QE)}">
   <div class="appbar">
+    <div class="brand">PDR Data Validation Portal</div>
+    <div class="brand-sub">SHIN-NY Community Health Record &mdash; {E(VIEW_QE)} View</div>
     <div class="spacer"></div>
     <div class="picker"><select id="psel">{options}</select></div>
     <div class="user">SIR LANCELOT &#9662;</div>
