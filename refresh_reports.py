@@ -29,11 +29,13 @@ from botocore.exceptions import ClientError, NoCredentialsError
 from athena_hello_world import athena_query
 
 # ---- Constants -----------------------------------------------------------
-PROFILE = "304507007699_AWSPowerUserAccess"
+# Reads (Athena + the S3 lookup/ADT files) need the PDR-PROD profile; the Sandbox profile is denied on
+# pdr-nyec-local. Sandbox is only for deploy_amplify.ps1. Override with PDR_AWS_PROFILE / PDR_ATHENA_OUTPUT.
+PROFILE = os.environ.get("PDR_AWS_PROFILE", "220065406231_pdr-nyec-program-team-PROD")
 REGION = "us-east-1"
 DATABASE = "pdr_inventory"
 WORKGROUP = "primary"
-ATHENA_OUTPUT = "s3://aws-athena-query-results-304507007699-us-east-1/portal-refresh/"
+ATHENA_OUTPUT = os.environ.get("PDR_ATHENA_OUTPUT", "s3://pdr-nyec-local/MichaelAthenaResults/")
 
 ADT_BUCKET = "pdr-nyec-local"
 ADT_PREFIX = "LookupADTData/"
@@ -130,8 +132,14 @@ def refresh_adt_from_s3(json_path):
 
         # Parse CSV and aggregate
         grouped = defaultdict(int)
-        with open(tmp_path, "r", encoding="utf-8") as f:
+        with open(tmp_path, "r", encoding="utf-8-sig") as f:
             reader = csv.DictReader(f)
+            # The ADT file ships with UPPERCASE headers (MESSAGE_MONTH, ORIGINATING_QE, ...). Match them case-insensitively.
+            reader.fieldnames = [h.strip().lower() for h in (reader.fieldnames or [])]
+            needed = {"originating_qe", "assigning_authority", "nys_permanent_facility_id", "facility_name", "message_count"}
+            missing = needed - set(reader.fieldnames)
+            if missing:
+                raise RuntimeError(f"ADT CSV is missing columns {sorted(missing)}; found {reader.fieldnames}")
             for row in reader:
                 raw_qe = row.get("originating_qe", "").strip()
                 qe = QE_MAP.get(raw_qe, raw_qe.lower())
@@ -141,6 +149,14 @@ def refresh_adt_from_s3(json_path):
                 count = int(row.get("message_count", "0").strip() or "0")
                 grouped[(qe, aa, fac_id, fac_name)] += count
 
+        # Never write an empty or blank ADT result over the previous one
+        total_msgs = sum(grouped.values())
+        if not grouped or total_msgs == 0 or any(k[0] == "" for k in grouped):
+            raise RuntimeError(
+                f"ADT CSV parsed to {len(grouped)} groups / {total_msgs} messages (blank QE present: "
+                f"{any(k[0] == '' for k in grouped)}). Not writing {json_path}."
+            )
+        print(f"    Parsed   : {len(grouped)} facility/AA groups, {total_msgs:,} messages")
         # Build rows matching reportonadt.json schema
         rows = []
         for (qe, aa, fac_id, fac_name), total in sorted(grouped.items()):
@@ -188,6 +204,31 @@ def refresh_lookup_from_s3(csv_path):
     print(f"    File size: {file_size} bytes")
     print(f"    Rows     : {row_count}")
     print(f"    Written  : {csv_path}")
+    check_lookup_fresh(csv_path)
+
+
+def check_lookup_fresh(csv_path):
+    """Warn when the local AA lookup differs from the S3 object (a stale copy zeroes whole QEs).
+    S3 ETag equals the MD5 for a single-part upload, which is how the lookup is written."""
+    import hashlib
+    try:
+        with open(csv_path, "rb") as f:
+            local_md5 = hashlib.md5(f.read()).hexdigest()
+    except FileNotFoundError:
+        print(f"    WARNING: {csv_path} not found - run without --skip-lookup")
+        return
+    try:
+        s3 = boto3.Session(profile_name=PROFILE, region_name=REGION).client("s3")
+        etag = s3.head_object(Bucket=LOOKUP_BUCKET, Key=LOOKUP_KEY)["ETag"].strip('"')
+    except Exception as e:
+        print(f"    Could not compare the local lookup with S3 ({type(e).__name__}); log in as PROD to check it.")
+        return
+    if etag != local_md5:
+        print("    WARNING: the local AA lookup is STALE. It does not match the S3 file.")
+        print(f"             local md5 {local_md5} | S3 etag {etag}")
+        print("             Run refresh_reports.py without --skip-lookup before trusting the report.")
+    else:
+        print(f"    Local AA lookup matches S3 (md5 {local_md5}).")
 
 
 def main():
@@ -295,6 +336,7 @@ def main():
             results["AA Lookup (S3)"] = f"FAILED: {e}"
     else:
         print("\n--- Skipping AA lookup refresh (--skip-lookup)")
+        check_lookup_fresh(LOOKUP_CSV_PATH)
 
     # Build step
     if not args.skip_build:

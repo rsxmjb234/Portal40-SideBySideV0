@@ -319,6 +319,36 @@ for entry in lookup:
     rows.append([qe, hospital, primary_aa, ccd_count, trn_count, lab_count, adt_count, fid, chain,
                     ccd_aa, trn_aa, lab_aa, adt_aa])
 
+# ------------------------------------------------------------------
+# Guard: a QE whose lookup AAs match NONE of the Athena counts is a stale or wrong lookup,
+# not a QE with no data. Always fail on it (this is what zeroed HealtheConnections when the
+# lookup still held its old numeric AAs). Also print the per-QE match coverage.
+# ------------------------------------------------------------------
+_listed, _matched = defaultdict(set), defaultdict(set)
+for _e in lookup:
+    _q = _e['qe']
+    if _q in EXCLUDE_QES:
+        continue
+    for _col in ('CCD_AA', 'TRN_AA', 'LAB_AA'):
+        for _aa in _e.get(_col, '').split(','):
+            _aa = _aa.strip()
+            if not _aa:
+                continue
+            _listed[_q].add(_aa)
+            if (_q, _aa) in aa_counts or (_aa.endswith('DOC') and (_q, _aa[:-3]) in aa_counts):
+                _matched[_q].add(_aa)
+print('  Lookup AAs found in the Athena counts, by QE:')
+for _q in sorted(_listed):
+    print(f'    {_q:<20} {len(_matched[_q]):>3} of {len(_listed[_q]):>3}')
+_dead = sorted(q for q in _listed if not _matched[q])
+if _dead:
+    _msg = ('\nNo lookup AA matched any Athena count for: ' + ', '.join(_dead) + '.\n'
+            'The lookup copy is almost certainly stale or the SQL output is for another set of AAs.\n'
+            'Fix: python refresh_reports.py (WITHOUT --skip-lookup, logged in as PDR-PROD),\n'
+            'then confirm lookups/lookup_aa_by_data_type.csv matches s3://pdr-nyec-local/Lookup-AABydataType/.\n')
+    print('ERROR:' + _msg, file=sys.stderr)
+    raise RuntimeError(_msg)
+
 # Sort and compute QE totals
 tot = defaultdict(int)
 for r in rows:

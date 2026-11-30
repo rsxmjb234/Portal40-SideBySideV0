@@ -503,310 +503,637 @@ HEALTHeLINK,Wyoming County Community Hospital,15620,LAB,1165,,
 HEALTHeLINK,Wyoming County Community Hospital,15620,LAB,WCCHS,,
 HEALTHeLINK,Wyoming County Community Hospital,15620,TRN,1165,,
 HEALTHeLINK,Wyoming County Community Hospital,15620,TRN,WCCHS,,
-HealtheConnections,ARNOT OGDEN MEDICAL CENTER,116,ADT,2531,,
-HealtheConnections,ARNOT OGDEN MEDICAL CENTER,116,ADT,2542,,
-HealtheConnections,ARNOT OGDEN MEDICAL CENTER,116,CCD,2531,,
-HealtheConnections,ARNOT OGDEN MEDICAL CENTER,116,CCD,2542,,
-HealtheConnections,ARNOT OGDEN MEDICAL CENTER,116,LAB,2531,,
-HealtheConnections,ARNOT OGDEN MEDICAL CENTER,116,LAB,2542,,
-HealtheConnections,ARNOT OGDEN MEDICAL CENTER,116,TRN,2531,,
-HealtheConnections,ARNOT OGDEN MEDICAL CENTER,116,TRN,2542,,
-HealtheConnections,AUBURN COMMUNITY HOSPITAL,85,ADT,1000,,
-HealtheConnections,AUBURN COMMUNITY HOSPITAL,85,CCD,1000,,
-HealtheConnections,AUBURN COMMUNITY HOSPITAL,85,LAB,1000,,
-HealtheConnections,AUBURN COMMUNITY HOSPITAL,85,TRN,1000,,
+HealtheConnections,ARNOT OGDEN MEDICAL CENTER,116,ADT,2531,,2026-03-17
+HealtheConnections,ARNOT OGDEN MEDICAL CENTER,116,ADT,2542,,2026-03-30
+HealtheConnections,ARNOT OGDEN MEDICAL CENTER,116,ADT,CENTRALUS-2,,
+HealtheConnections,ARNOT OGDEN MEDICAL CENTER,116,ADT,CENTRALUS-3,,
+HealtheConnections,ARNOT OGDEN MEDICAL CENTER,116,CCD,2531,,2026-03-17
+HealtheConnections,ARNOT OGDEN MEDICAL CENTER,116,CCD,2542,,2026-03-30
+HealtheConnections,ARNOT OGDEN MEDICAL CENTER,116,CCD,CENTRALUS-2,,
+HealtheConnections,ARNOT OGDEN MEDICAL CENTER,116,CCD,CENTRALUS-3,,
+HealtheConnections,ARNOT OGDEN MEDICAL CENTER,116,LAB,2531,,2026-03-17
+HealtheConnections,ARNOT OGDEN MEDICAL CENTER,116,LAB,2542,,2026-03-30
+HealtheConnections,ARNOT OGDEN MEDICAL CENTER,116,LAB,CENTRALUS-2,,
+HealtheConnections,ARNOT OGDEN MEDICAL CENTER,116,LAB,CENTRALUS-3,,
+HealtheConnections,ARNOT OGDEN MEDICAL CENTER,116,TRN,2531,,2026-03-17
+HealtheConnections,ARNOT OGDEN MEDICAL CENTER,116,TRN,2542,,2026-03-30
+HealtheConnections,ARNOT OGDEN MEDICAL CENTER,116,TRN,CENTRALUS-2,,
+HealtheConnections,ARNOT OGDEN MEDICAL CENTER,116,TRN,CENTRALUS-3,,
+HealtheConnections,AUBURN COMMUNITY HOSPITAL,85,ADT,1000,,2026-03-30
+HealtheConnections,AUBURN COMMUNITY HOSPITAL,85,ADT,AUBURN-COMMUNITY,,
+HealtheConnections,AUBURN COMMUNITY HOSPITAL,85,CCD,1000,,2026-03-30
+HealtheConnections,AUBURN COMMUNITY HOSPITAL,85,CCD,AUBURN-COMMUNITY,,
+HealtheConnections,AUBURN COMMUNITY HOSPITAL,85,LAB,1000,,2026-03-30
+HealtheConnections,AUBURN COMMUNITY HOSPITAL,85,LAB,AUBURN-COMMUNITY,,
+HealtheConnections,AUBURN COMMUNITY HOSPITAL,85,TRN,1000,,2026-03-30
+HealtheConnections,AUBURN COMMUNITY HOSPITAL,85,TRN,AUBURN-COMMUNITY,,
 HealtheConnections,BLYTHEDALE CHILDRENS HOSPITAL,1138,ADT,1756,,
+HealtheConnections,BLYTHEDALE CHILDRENS HOSPITAL,1138,ADT,BLYTHEDALE-CHILD,,
 HealtheConnections,BLYTHEDALE CHILDRENS HOSPITAL,1138,CCD,1756,,
+HealtheConnections,BLYTHEDALE CHILDRENS HOSPITAL,1138,CCD,BLYTHEDALE-CHILD,,
 HealtheConnections,BLYTHEDALE CHILDRENS HOSPITAL,1138,LAB,1756,,
+HealtheConnections,BLYTHEDALE CHILDRENS HOSPITAL,1138,LAB,BLYTHEDALE-CHILD,,
 HealtheConnections,BLYTHEDALE CHILDRENS HOSPITAL,1138,TRN,1756,,
-HealtheConnections,CANTON-POTSDAM HOSPITAL,815,ADT,2088,,
-HealtheConnections,CANTON-POTSDAM HOSPITAL,815,CCD,2088,,
-HealtheConnections,CANTON-POTSDAM HOSPITAL,815,LAB,2088,,
-HealtheConnections,CANTON-POTSDAM HOSPITAL,815,TRN,2088,,
-HealtheConnections,CARTHAGE AREA HOSPITAL INC,379,ADT,1001,,
-HealtheConnections,CARTHAGE AREA HOSPITAL INC,379,CCD,1001,,
-HealtheConnections,CARTHAGE AREA HOSPITAL INC,379,LAB,1001,,
-HealtheConnections,CARTHAGE AREA HOSPITAL INC,379,TRN,1001,,
+HealtheConnections,BLYTHEDALE CHILDRENS HOSPITAL,1138,TRN,BLYTHEDALE-CHILD,,
+HealtheConnections,CANTON-POTSDAM HOSPITAL,815,ADT,2088,,2026-03-17
+HealtheConnections,CANTON-POTSDAM HOSPITAL,815,ADT,RRH-RRH,,
+HealtheConnections,CANTON-POTSDAM HOSPITAL,815,CCD,2088,,2026-03-17
+HealtheConnections,CANTON-POTSDAM HOSPITAL,815,CCD,RRH-RRH,,
+HealtheConnections,CANTON-POTSDAM HOSPITAL,815,LAB,2088,,2026-03-17
+HealtheConnections,CANTON-POTSDAM HOSPITAL,815,LAB,RRH-RRH,,
+HealtheConnections,CANTON-POTSDAM HOSPITAL,815,TRN,2088,,2026-03-17
+HealtheConnections,CANTON-POTSDAM HOSPITAL,815,TRN,RRH-RRH,,
+HealtheConnections,CARTHAGE AREA HOSPITAL INC,379,ADT,1001,,2026-03-17
+HealtheConnections,CARTHAGE AREA HOSPITAL INC,379,ADT,CARTHAGE-HOSP,,
+HealtheConnections,CARTHAGE AREA HOSPITAL INC,379,CCD,1001,,2026-03-17
+HealtheConnections,CARTHAGE AREA HOSPITAL INC,379,CCD,CARTHAGE-HOSP,,
+HealtheConnections,CARTHAGE AREA HOSPITAL INC,379,LAB,1001,,2026-03-17
+HealtheConnections,CARTHAGE AREA HOSPITAL INC,379,LAB,CARTHAGE-HOSP,,
+HealtheConnections,CARTHAGE AREA HOSPITAL INC,379,TRN,1001,,2026-03-17
+HealtheConnections,CARTHAGE AREA HOSPITAL INC,379,TRN,CARTHAGE-HOSP,,
 HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,ADT,1005,,
-HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,ADT,2531,,
-HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,ADT,2542,,
+HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,ADT,2531,,2026-03-17
+HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,ADT,2542,,2026-03-30
+HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,ADT,CENTRALUS-2,,
+HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,ADT,CENTRALUS-3,,
+HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,ADT,CHP-CAYUGA-MED,,
 HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,CCD,1005,,
-HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,CCD,2531,,
-HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,CCD,2542,,
+HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,CCD,2531,,2026-03-17
+HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,CCD,2542,,2026-03-30
+HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,CCD,CENTRALUS-2,,
+HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,CCD,CENTRALUS-3,,
+HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,CCD,CHP-CAYUGA-MED,,
 HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,LAB,1005,,
-HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,LAB,2531,,
-HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,LAB,2542,,
+HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,LAB,2531,,2026-03-17
+HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,LAB,2542,,2026-03-30
+HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,LAB,CENTRALUS-2,,
+HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,LAB,CENTRALUS-3,,
+HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,LAB,CHP-CAYUGA-MED,,
 HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,TRN,1005,,
-HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,TRN,2531,,
-HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,TRN,2542,,
+HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,TRN,2531,,2026-03-17
+HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,TRN,2542,,2026-03-30
+HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,TRN,CENTRALUS-2,,
+HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,TRN,CENTRALUS-3,,
+HealtheConnections,CAYUGA MEDICAL CENTER AT ITHACA,977,TRN,CHP-CAYUGA-MED,,
 HealtheConnections,CHENANGO MEMORIAL HOSPITAL INC,128,ADT,1761,,
+HealtheConnections,CHENANGO MEMORIAL HOSPITAL INC,128,ADT,UHS,,
+HealtheConnections,CHENANGO MEMORIAL HOSPITAL INC,128,ADT,UHS-SOARIAN,,
 HealtheConnections,CHENANGO MEMORIAL HOSPITAL INC,128,CCD,1761,,
+HealtheConnections,CHENANGO MEMORIAL HOSPITAL INC,128,CCD,UHS-SOARIAN,,
 HealtheConnections,CHENANGO MEMORIAL HOSPITAL INC,128,LAB,1761,,
+HealtheConnections,CHENANGO MEMORIAL HOSPITAL INC,128,LAB,UHS-SOARIAN,,
 HealtheConnections,CHENANGO MEMORIAL HOSPITAL INC,128,TRN,1761,,
-HealtheConnections,CLAXTON-HEPBURN MEDICAL CENTER,798,ADT,2515,,
-HealtheConnections,CLAXTON-HEPBURN MEDICAL CENTER,798,CCD,2515,,
-HealtheConnections,CLAXTON-HEPBURN MEDICAL CENTER,798,LAB,2515,,
-HealtheConnections,CLAXTON-HEPBURN MEDICAL CENTER,798,TRN,2515,,
-HealtheConnections,COMMUNITY MEMORIAL HOSPITAL INC,401,ADT,1392,,
-HealtheConnections,COMMUNITY MEMORIAL HOSPITAL INC,401,CCD,1392,,
-HealtheConnections,COMMUNITY MEMORIAL HOSPITAL INC,401,LAB,1392,,
-HealtheConnections,COMMUNITY MEMORIAL HOSPITAL INC,401,TRN,1392,,
-HealtheConnections,CORNING HOSPITAL,866,ADT,1722,,
-HealtheConnections,CORNING HOSPITAL,866,CCD,1722,,
-HealtheConnections,CORNING HOSPITAL,866,LAB,1722,,
-HealtheConnections,CORNING HOSPITAL,866,TRN,1722,,
-HealtheConnections,CROUSE HOSPITAL,636,ADT,1007,,
-HealtheConnections,CROUSE HOSPITAL,636,ADT,2539,,
-HealtheConnections,CROUSE HOSPITAL,636,CCD,1007,,
-HealtheConnections,CROUSE HOSPITAL,636,CCD,2539,,
-HealtheConnections,CROUSE HOSPITAL,636,LAB,1007,,
-HealtheConnections,CROUSE HOSPITAL,636,LAB,2539,,
-HealtheConnections,CROUSE HOSPITAL,636,TRN,1007,,
-HealtheConnections,CROUSE HOSPITAL,636,TRN,2539,,
+HealtheConnections,CHENANGO MEMORIAL HOSPITAL INC,128,TRN,UHS-SOARIAN,,
+HealtheConnections,CLAXTON-HEPBURN MEDICAL CENTER,798,ADT,2515,,2026-03-17
+HealtheConnections,CLAXTON-HEPBURN MEDICAL CENTER,798,ADT,CLAX-HEP-CPSI,,
+HealtheConnections,CLAXTON-HEPBURN MEDICAL CENTER,798,CCD,2515,,2026-03-17
+HealtheConnections,CLAXTON-HEPBURN MEDICAL CENTER,798,CCD,CLAX-HEP-CPSI,,
+HealtheConnections,CLAXTON-HEPBURN MEDICAL CENTER,798,LAB,2515,,2026-03-17
+HealtheConnections,CLAXTON-HEPBURN MEDICAL CENTER,798,LAB,CLAX-HEP-CPSI,,
+HealtheConnections,CLAXTON-HEPBURN MEDICAL CENTER,798,TRN,2515,,2026-03-17
+HealtheConnections,CLAXTON-HEPBURN MEDICAL CENTER,798,TRN,CLAX-HEP-CPSI,,
+HealtheConnections,COMMUNITY MEMORIAL HOSPITAL INC,401,ADT,1392,,2026-03-30
+HealtheConnections,COMMUNITY MEMORIAL HOSPITAL INC,401,ADT,CMH,,
+HealtheConnections,COMMUNITY MEMORIAL HOSPITAL INC,401,CCD,1392,,2026-03-30
+HealtheConnections,COMMUNITY MEMORIAL HOSPITAL INC,401,CCD,CMH,,
+HealtheConnections,COMMUNITY MEMORIAL HOSPITAL INC,401,LAB,1392,,2026-03-30
+HealtheConnections,COMMUNITY MEMORIAL HOSPITAL INC,401,LAB,CMH,,
+HealtheConnections,COMMUNITY MEMORIAL HOSPITAL INC,401,TRN,1392,,2026-03-30
+HealtheConnections,COMMUNITY MEMORIAL HOSPITAL INC,401,TRN,CMH,,
+HealtheConnections,CORNING HOSPITAL,866,ADT,1722,,2026-03-30
+HealtheConnections,CORNING HOSPITAL,866,ADT,GUTHRIE,,
+HealtheConnections,CORNING HOSPITAL,866,CCD,1722,,2026-03-30
+HealtheConnections,CORNING HOSPITAL,866,CCD,GUTHRIE,,
+HealtheConnections,CORNING HOSPITAL,866,LAB,1722,,2026-03-30
+HealtheConnections,CORNING HOSPITAL,866,LAB,GUTHRIE,,
+HealtheConnections,CORNING HOSPITAL,866,TRN,1722,,2026-03-30
+HealtheConnections,CORNING HOSPITAL,866,TRN,GUTHRIE,,
+HealtheConnections,CROUSE HOSPITAL,636,ADT,1007,,2026-03-16
+HealtheConnections,CROUSE HOSPITAL,636,ADT,2539,,2026-03-30
+HealtheConnections,CROUSE HOSPITAL,636,ADT,CROUSE,,
+HealtheConnections,CROUSE HOSPITAL,636,ADT,CROUSE-HOSP-2,,
+HealtheConnections,CROUSE HOSPITAL,636,ADT,CROUSE-HOSP-3,,
+HealtheConnections,CROUSE HOSPITAL,636,CCD,1007,,2026-03-16
+HealtheConnections,CROUSE HOSPITAL,636,CCD,2539,,2026-03-30
+HealtheConnections,CROUSE HOSPITAL,636,CCD,CROUSE-HOSP-2,,
+HealtheConnections,CROUSE HOSPITAL,636,CCD,CROUSE-HOSP-3,,
+HealtheConnections,CROUSE HOSPITAL,636,LAB,1007,,2026-03-16
+HealtheConnections,CROUSE HOSPITAL,636,LAB,2539,,2026-03-30
+HealtheConnections,CROUSE HOSPITAL,636,LAB,CROUSE-HOSP-2,,
+HealtheConnections,CROUSE HOSPITAL,636,LAB,CROUSE-HOSP-3,,
+HealtheConnections,CROUSE HOSPITAL,636,TRN,1007,,2026-03-16
+HealtheConnections,CROUSE HOSPITAL,636,TRN,2539,,2026-03-30
+HealtheConnections,CROUSE HOSPITAL,636,TRN,CROUSE-HOSP-2,,
+HealtheConnections,CROUSE HOSPITAL,636,TRN,CROUSE-HOSP-3,,
 HealtheConnections,DELAWARE VALLEY HOSPITAL INC,174,ADT,1761,,
+HealtheConnections,DELAWARE VALLEY HOSPITAL INC,174,ADT,UHS,,
+HealtheConnections,DELAWARE VALLEY HOSPITAL INC,174,ADT,UHS-SOARIAN,,
 HealtheConnections,DELAWARE VALLEY HOSPITAL INC,174,CCD,1761,,
+HealtheConnections,DELAWARE VALLEY HOSPITAL INC,174,CCD,UHS-SOARIAN,,
 HealtheConnections,DELAWARE VALLEY HOSPITAL INC,174,LAB,1761,,
+HealtheConnections,DELAWARE VALLEY HOSPITAL INC,174,LAB,UHS-SOARIAN,,
 HealtheConnections,DELAWARE VALLEY HOSPITAL INC,174,TRN,1761,,
-HealtheConnections,Faxton St Luke's Healthcare Campus,599,ADT,1912,,
-HealtheConnections,Faxton St Luke's Healthcare Campus,599,CCD,1912,,
-HealtheConnections,Faxton St Luke's Healthcare Campus,599,LAB,1912,,
-HealtheConnections,Faxton St Luke's Healthcare Campus,599,TRN,1912,,
-HealtheConnections,Garnet Health Medical Center,699,ADT,1811,,
-HealtheConnections,Garnet Health Medical Center,699,ADT,2163,,
-HealtheConnections,Garnet Health Medical Center,699,CCD,1811,,
-HealtheConnections,Garnet Health Medical Center,699,CCD,2163,,
-HealtheConnections,Garnet Health Medical Center,699,LAB,1811,,
-HealtheConnections,Garnet Health Medical Center,699,LAB,2163,,
-HealtheConnections,Garnet Health Medical Center,699,TRN,1811,,
-HealtheConnections,Garnet Health Medical Center,699,TRN,2163,,
-HealtheConnections,Garnet Health Medical Center - Catskills,971,ADT,1811,,
-HealtheConnections,Garnet Health Medical Center - Catskills,971,ADT,2163,,
-HealtheConnections,Garnet Health Medical Center - Catskills,971,CCD,1811,,
-HealtheConnections,Garnet Health Medical Center - Catskills,971,CCD,2163,,
-HealtheConnections,Garnet Health Medical Center - Catskills,971,LAB,1811,,
-HealtheConnections,Garnet Health Medical Center - Catskills,971,LAB,2163,,
-HealtheConnections,Garnet Health Medical Center - Catskills,971,TRN,1811,,
-HealtheConnections,Garnet Health Medical Center - Catskills,971,TRN,2163,,
-HealtheConnections,Garnet Health Medical Center - Catskills - G. Hermann Site,968,ADT,2163,,
-HealtheConnections,Garnet Health Medical Center - Catskills - G. Hermann Site,968,CCD,2163,,
-HealtheConnections,Garnet Health Medical Center - Catskills - G. Hermann Site,968,LAB,2163,,
-HealtheConnections,Garnet Health Medical Center - Catskills - G. Hermann Site,968,TRN,2163,,
-HealtheConnections,"Good Samaritan Hospital, a member of WMCHealth",779,ADT,2433,,
-HealtheConnections,"Good Samaritan Hospital, a member of WMCHealth",779,ADT,2567,,
-HealtheConnections,"Good Samaritan Hospital, a member of WMCHealth",779,CCD,2433,,
-HealtheConnections,"Good Samaritan Hospital, a member of WMCHealth",779,CCD,2567,,
-HealtheConnections,"Good Samaritan Hospital, a member of WMCHealth",779,LAB,2433,,
-HealtheConnections,"Good Samaritan Hospital, a member of WMCHealth",779,LAB,2567,,
-HealtheConnections,"Good Samaritan Hospital, a member of WMCHealth",779,TRN,2433,,
-HealtheConnections,"Good Samaritan Hospital, a member of WMCHealth",779,TRN,2567,,
-HealtheConnections,GOUVERNEUR HOSPITAL,812,ADT,2088,,
-HealtheConnections,GOUVERNEUR HOSPITAL,812,CCD,2088,,
-HealtheConnections,GOUVERNEUR HOSPITAL,812,LAB,2088,,
-HealtheConnections,GOUVERNEUR HOSPITAL,812,TRN,2088,,
-HealtheConnections,Guthrie Cortland Medical Center,158,ADT,1722,,
-HealtheConnections,Guthrie Cortland Medical Center,158,CCD,1722,,
-HealtheConnections,Guthrie Cortland Medical Center,158,LAB,1722,,
-HealtheConnections,Guthrie Cortland Medical Center,158,TRN,1722,,
-HealtheConnections,Guthrie Lourdes Hospital,43,ADT,1722,,
-HealtheConnections,Guthrie Lourdes Hospital,43,CCD,1722,,
-HealtheConnections,Guthrie Lourdes Hospital,43,LAB,1722,,
-HealtheConnections,Guthrie Lourdes Hospital,43,TRN,1722,,
+HealtheConnections,DELAWARE VALLEY HOSPITAL INC,174,TRN,UHS-SOARIAN,,
+HealtheConnections,Faxton St Luke's Healthcare Campus,599,ADT,1912,,2026-03-30
+HealtheConnections,Faxton St Luke's Healthcare Campus,599,ADT,MVHS,,
+HealtheConnections,Faxton St Luke's Healthcare Campus,599,CCD,1912,,2026-03-30
+HealtheConnections,Faxton St Luke's Healthcare Campus,599,CCD,MVHS,,
+HealtheConnections,Faxton St Luke's Healthcare Campus,599,LAB,1912,,2026-03-30
+HealtheConnections,Faxton St Luke's Healthcare Campus,599,LAB,MVHS,,
+HealtheConnections,Faxton St Luke's Healthcare Campus,599,TRN,1912,,2026-03-30
+HealtheConnections,Faxton St Luke's Healthcare Campus,599,TRN,MVHS,,
+HealtheConnections,Garnet Health Medical Center,699,ADT,1811,,2026-03-16
+HealtheConnections,Garnet Health Medical Center,699,ADT,2163,,2026-03-30
+HealtheConnections,Garnet Health Medical Center,699,ADT,GARNET-HEALTH-2,,
+HealtheConnections,Garnet Health Medical Center,699,ADT,GARNET-HEALTH-3,,
+HealtheConnections,Garnet Health Medical Center,699,CCD,1811,,2026-03-16
+HealtheConnections,Garnet Health Medical Center,699,CCD,2163,,2026-03-30
+HealtheConnections,Garnet Health Medical Center,699,CCD,GARNET-HEALTH-2,,
+HealtheConnections,Garnet Health Medical Center,699,CCD,GARNET-HEALTH-3,,
+HealtheConnections,Garnet Health Medical Center,699,LAB,1811,,2026-03-16
+HealtheConnections,Garnet Health Medical Center,699,LAB,2163,,2026-03-30
+HealtheConnections,Garnet Health Medical Center,699,LAB,GARNET-HEALTH-2,,
+HealtheConnections,Garnet Health Medical Center,699,LAB,GARNET-HEALTH-3,,
+HealtheConnections,Garnet Health Medical Center,699,TRN,1811,,2026-03-16
+HealtheConnections,Garnet Health Medical Center,699,TRN,2163,,2026-03-30
+HealtheConnections,Garnet Health Medical Center,699,TRN,GARNET-HEALTH-2,,
+HealtheConnections,Garnet Health Medical Center,699,TRN,GARNET-HEALTH-3,,
+HealtheConnections,Garnet Health Medical Center - Catskills,971,ADT,1811,,2026-03-16
+HealtheConnections,Garnet Health Medical Center - Catskills,971,ADT,2163,,2026-03-30
+HealtheConnections,Garnet Health Medical Center - Catskills,971,ADT,GARNET-HEALTH-2,,
+HealtheConnections,Garnet Health Medical Center - Catskills,971,ADT,GARNET-HEALTH-3,,
+HealtheConnections,Garnet Health Medical Center - Catskills,971,CCD,1811,,2026-03-16
+HealtheConnections,Garnet Health Medical Center - Catskills,971,CCD,2163,,2026-03-30
+HealtheConnections,Garnet Health Medical Center - Catskills,971,CCD,GARNET-HEALTH-2,,
+HealtheConnections,Garnet Health Medical Center - Catskills,971,CCD,GARNET-HEALTH-3,,
+HealtheConnections,Garnet Health Medical Center - Catskills,971,LAB,1811,,2026-03-16
+HealtheConnections,Garnet Health Medical Center - Catskills,971,LAB,2163,,2026-03-30
+HealtheConnections,Garnet Health Medical Center - Catskills,971,LAB,GARNET-HEALTH-2,,
+HealtheConnections,Garnet Health Medical Center - Catskills,971,LAB,GARNET-HEALTH-3,,
+HealtheConnections,Garnet Health Medical Center - Catskills,971,TRN,1811,,2026-03-16
+HealtheConnections,Garnet Health Medical Center - Catskills,971,TRN,2163,,2026-03-30
+HealtheConnections,Garnet Health Medical Center - Catskills,971,TRN,GARNET-HEALTH-2,,
+HealtheConnections,Garnet Health Medical Center - Catskills,971,TRN,GARNET-HEALTH-3,,
+HealtheConnections,Garnet Health Medical Center - Catskills - G. Hermann Site,968,ADT,2163,,2026-03-30
+HealtheConnections,Garnet Health Medical Center - Catskills - G. Hermann Site,968,ADT,GARNET-HEALTH-3,,
+HealtheConnections,Garnet Health Medical Center - Catskills - G. Hermann Site,968,CCD,2163,,2026-03-30
+HealtheConnections,Garnet Health Medical Center - Catskills - G. Hermann Site,968,CCD,GARNET-HEALTH-3,,
+HealtheConnections,Garnet Health Medical Center - Catskills - G. Hermann Site,968,LAB,2163,,2026-03-30
+HealtheConnections,Garnet Health Medical Center - Catskills - G. Hermann Site,968,LAB,GARNET-HEALTH-3,,
+HealtheConnections,Garnet Health Medical Center - Catskills - G. Hermann Site,968,TRN,2163,,2026-03-30
+HealtheConnections,Garnet Health Medical Center - Catskills - G. Hermann Site,968,TRN,GARNET-HEALTH-3,,
+HealtheConnections,"Good Samaritan Hospital, a member of WMCHealth",779,ADT,2433,,2026-03-17
+HealtheConnections,"Good Samaritan Hospital, a member of WMCHealth",779,ADT,2567,,2026-03-30
+HealtheConnections,"Good Samaritan Hospital, a member of WMCHealth",779,ADT,BS-GOOD-SAM-2,,
+HealtheConnections,"Good Samaritan Hospital, a member of WMCHealth",779,ADT,BS-GOOD-SAM-3,,
+HealtheConnections,"Good Samaritan Hospital, a member of WMCHealth",779,CCD,2433,,2026-03-17
+HealtheConnections,"Good Samaritan Hospital, a member of WMCHealth",779,CCD,2567,,2026-03-30
+HealtheConnections,"Good Samaritan Hospital, a member of WMCHealth",779,CCD,BS-GOOD-SAM-2,,
+HealtheConnections,"Good Samaritan Hospital, a member of WMCHealth",779,CCD,BS-GOOD-SAM-3,,
+HealtheConnections,"Good Samaritan Hospital, a member of WMCHealth",779,LAB,2433,,2026-03-17
+HealtheConnections,"Good Samaritan Hospital, a member of WMCHealth",779,LAB,2567,,2026-03-30
+HealtheConnections,"Good Samaritan Hospital, a member of WMCHealth",779,LAB,BS-GOOD-SAM-2,,
+HealtheConnections,"Good Samaritan Hospital, a member of WMCHealth",779,LAB,BS-GOOD-SAM-3,,
+HealtheConnections,"Good Samaritan Hospital, a member of WMCHealth",779,TRN,2433,,2026-03-17
+HealtheConnections,"Good Samaritan Hospital, a member of WMCHealth",779,TRN,2567,,2026-03-30
+HealtheConnections,"Good Samaritan Hospital, a member of WMCHealth",779,TRN,BS-GOOD-SAM-2,,
+HealtheConnections,"Good Samaritan Hospital, a member of WMCHealth",779,TRN,BS-GOOD-SAM-3,,
+HealtheConnections,GOUVERNEUR HOSPITAL,812,ADT,2088,,2026-03-17
+HealtheConnections,GOUVERNEUR HOSPITAL,812,ADT,RRH-RRH,,
+HealtheConnections,GOUVERNEUR HOSPITAL,812,CCD,2088,,2026-03-17
+HealtheConnections,GOUVERNEUR HOSPITAL,812,CCD,RRH-RRH,,
+HealtheConnections,GOUVERNEUR HOSPITAL,812,LAB,2088,,2026-03-17
+HealtheConnections,GOUVERNEUR HOSPITAL,812,LAB,RRH-RRH,,
+HealtheConnections,GOUVERNEUR HOSPITAL,812,TRN,2088,,2026-03-17
+HealtheConnections,GOUVERNEUR HOSPITAL,812,TRN,RRH-RRH,,
+HealtheConnections,Guthrie Cortland Medical Center,158,ADT,1722,,2026-03-30
+HealtheConnections,Guthrie Cortland Medical Center,158,ADT,GUTHRIE,,
+HealtheConnections,Guthrie Cortland Medical Center,158,CCD,1722,,2026-03-30
+HealtheConnections,Guthrie Cortland Medical Center,158,CCD,GUTHRIE,,
+HealtheConnections,Guthrie Cortland Medical Center,158,LAB,1722,,2026-03-30
+HealtheConnections,Guthrie Cortland Medical Center,158,LAB,GUTHRIE,,
+HealtheConnections,Guthrie Cortland Medical Center,158,TRN,1722,,2026-03-30
+HealtheConnections,Guthrie Cortland Medical Center,158,TRN,GUTHRIE,,
+HealtheConnections,Guthrie Lourdes Hospital,43,ADT,1722,,2026-03-30
+HealtheConnections,Guthrie Lourdes Hospital,43,ADT,GUTHRIE,,
+HealtheConnections,Guthrie Lourdes Hospital,43,CCD,1722,,2026-03-30
+HealtheConnections,Guthrie Lourdes Hospital,43,CCD,GUTHRIE,,
+HealtheConnections,Guthrie Lourdes Hospital,43,LAB,1722,,2026-03-30
+HealtheConnections,Guthrie Lourdes Hospital,43,LAB,GUTHRIE,,
+HealtheConnections,Guthrie Lourdes Hospital,43,TRN,1722,,2026-03-30
+HealtheConnections,Guthrie Lourdes Hospital,43,TRN,GUTHRIE,,
 HealtheConnections,HealthAlliance Healthy Village,990,ADT,1831,,
+HealtheConnections,HealthAlliance Healthy Village,990,ADT,HAHV-KINGSTON-2,,
 HealtheConnections,HealthAlliance Healthy Village,990,CCD,1831,,
+HealtheConnections,HealthAlliance Healthy Village,990,CCD,HAHV-KINGSTON-2,,
 HealtheConnections,HealthAlliance Healthy Village,990,LAB,1831,,
+HealtheConnections,HealthAlliance Healthy Village,990,LAB,HAHV-KINGSTON-2,,
 HealtheConnections,HealthAlliance Healthy Village,990,TRN,1831,,
+HealtheConnections,HealthAlliance Healthy Village,990,TRN,HAHV-KINGSTON-2,,
 HealtheConnections,"HealthAlliance Hospital, a member of WMCHealth",989,ADT,1823,,
+HealtheConnections,"HealthAlliance Hospital, a member of WMCHealth",989,ADT,HAHV-BENEDICTINE,,
+HealtheConnections,"HealthAlliance Hospital, a member of WMCHealth",989,ADT,HAHV-KINGSTON-3,,
 HealtheConnections,"HealthAlliance Hospital, a member of WMCHealth",989,CCD,1823,,
+HealtheConnections,"HealthAlliance Hospital, a member of WMCHealth",989,CCD,HAHV-BENEDICTINE,,
 HealtheConnections,"HealthAlliance Hospital, a member of WMCHealth",989,LAB,1823,,
+HealtheConnections,"HealthAlliance Hospital, a member of WMCHealth",989,LAB,HAHV-BENEDICTINE,,
 HealtheConnections,"HealthAlliance Hospital, a member of WMCHealth",989,TRN,1823,,
+HealtheConnections,"HealthAlliance Hospital, a member of WMCHealth",989,TRN,HAHV-BENEDICTINE,,
 HealtheConnections,HELEN HAYES HOSPITAL,775,ADT,1807,,
+HealtheConnections,HELEN HAYES HOSPITAL,775,ADT,HELEN-HAYES,,
+HealtheConnections,HELEN HAYES HOSPITAL,775,ADT,HELEN-HAYES-RES,,
 HealtheConnections,HELEN HAYES HOSPITAL,775,CCD,1807,,
+HealtheConnections,HELEN HAYES HOSPITAL,775,CCD,HELEN-HAYES,,
+HealtheConnections,HELEN HAYES HOSPITAL,775,CCD,HELEN-HAYES-RES,,
 HealtheConnections,HELEN HAYES HOSPITAL,775,LAB,1807,,
+HealtheConnections,HELEN HAYES HOSPITAL,775,LAB,HELEN-HAYES,,
+HealtheConnections,HELEN HAYES HOSPITAL,775,LAB,HELEN-HAYES-RES,,
 HealtheConnections,HELEN HAYES HOSPITAL,775,TRN,1807,,
-HealtheConnections,Lakeview Center for Mental Health and Wellness,12,ADT,1017,,
-HealtheConnections,Lakeview Center for Mental Health and Wellness,12,CCD,1017,,
-HealtheConnections,Lakeview Center for Mental Health and Wellness,12,LAB,1017,,
-HealtheConnections,Lakeview Center for Mental Health and Wellness,12,TRN,1017,,
-HealtheConnections,LEWIS COUNTY GENERAL HOSPITAL,383,ADT,1013,,
-HealtheConnections,LEWIS COUNTY GENERAL HOSPITAL,383,CCD,1013,,
-HealtheConnections,LEWIS COUNTY GENERAL HOSPITAL,383,LAB,1013,,
-HealtheConnections,LEWIS COUNTY GENERAL HOSPITAL,383,TRN,1013,,
-HealtheConnections,MARGARETVILLE HOSPITAL,170,ADT,1840,,
-HealtheConnections,MARGARETVILLE HOSPITAL,170,CCD,1840,,
-HealtheConnections,MARGARETVILLE HOSPITAL,170,LAB,1840,,
-HealtheConnections,MARGARETVILLE HOSPITAL,170,TRN,1840,,
-HealtheConnections,Massena Hospital,804,ADT,2088,,
-HealtheConnections,Massena Hospital,804,CCD,2088,,
-HealtheConnections,Massena Hospital,804,LAB,2088,,
-HealtheConnections,Massena Hospital,804,TRN,2088,,
-HealtheConnections,MID-HUDSON VALLEY DIVISION OF WESTCHESTER MEDICAL CENTER,180,ADT,2375,,
-HealtheConnections,MID-HUDSON VALLEY DIVISION OF WESTCHESTER MEDICAL CENTER,180,ADT,2564,,
-HealtheConnections,MID-HUDSON VALLEY DIVISION OF WESTCHESTER MEDICAL CENTER,180,CCD,2375,,
-HealtheConnections,MID-HUDSON VALLEY DIVISION OF WESTCHESTER MEDICAL CENTER,180,CCD,2564,,
-HealtheConnections,MID-HUDSON VALLEY DIVISION OF WESTCHESTER MEDICAL CENTER,180,LAB,2375,,
-HealtheConnections,MID-HUDSON VALLEY DIVISION OF WESTCHESTER MEDICAL CENTER,180,LAB,2564,,
-HealtheConnections,MID-HUDSON VALLEY DIVISION OF WESTCHESTER MEDICAL CENTER,180,TRN,2375,,
-HealtheConnections,MID-HUDSON VALLEY DIVISION OF WESTCHESTER MEDICAL CENTER,180,TRN,2564,,
-HealtheConnections,MONTEFIORE MOUNT VERNON HOSPITAL,1061,ADT,2501,,
-HealtheConnections,MONTEFIORE MOUNT VERNON HOSPITAL,1061,CCD,2501,,
-HealtheConnections,MONTEFIORE MOUNT VERNON HOSPITAL,1061,LAB,2501,,
-HealtheConnections,MONTEFIORE MOUNT VERNON HOSPITAL,1061,TRN,2501,,
-HealtheConnections,MONTEFIORE NEW ROCHELLE HOSPITAL,1072,ADT,2502,,
-HealtheConnections,MONTEFIORE NEW ROCHELLE HOSPITAL,1072,CCD,2502,,
-HealtheConnections,MONTEFIORE NEW ROCHELLE HOSPITAL,1072,LAB,2502,,
-HealtheConnections,MONTEFIORE NEW ROCHELLE HOSPITAL,1072,TRN,2502,,
+HealtheConnections,HELEN HAYES HOSPITAL,775,TRN,HELEN-HAYES,,
+HealtheConnections,HELEN HAYES HOSPITAL,775,TRN,HELEN-HAYES-RES,,
+HealtheConnections,Lakeview Center for Mental Health and Wellness,12,ADT,1017,,2026-03-30
+HealtheConnections,Lakeview Center for Mental Health and Wellness,12,ADT,OSW-HEALTH,,
+HealtheConnections,Lakeview Center for Mental Health and Wellness,12,CCD,1017,,2026-03-30
+HealtheConnections,Lakeview Center for Mental Health and Wellness,12,CCD,OSW-HEALTH,,
+HealtheConnections,Lakeview Center for Mental Health and Wellness,12,LAB,1017,,2026-03-30
+HealtheConnections,Lakeview Center for Mental Health and Wellness,12,LAB,OSW-HEALTH,,
+HealtheConnections,Lakeview Center for Mental Health and Wellness,12,TRN,1017,,2026-03-30
+HealtheConnections,Lakeview Center for Mental Health and Wellness,12,TRN,OSW-HEALTH,,
+HealtheConnections,LEWIS COUNTY GENERAL HOSPITAL,383,ADT,1013,,2026-03-30
+HealtheConnections,LEWIS COUNTY GENERAL HOSPITAL,383,ADT,LEWIS,,
+HealtheConnections,LEWIS COUNTY GENERAL HOSPITAL,383,CCD,1013,,2026-03-30
+HealtheConnections,LEWIS COUNTY GENERAL HOSPITAL,383,CCD,LEWIS,,
+HealtheConnections,LEWIS COUNTY GENERAL HOSPITAL,383,LAB,1013,,2026-03-30
+HealtheConnections,LEWIS COUNTY GENERAL HOSPITAL,383,LAB,LEWIS,,
+HealtheConnections,LEWIS COUNTY GENERAL HOSPITAL,383,TRN,1013,,2026-03-30
+HealtheConnections,LEWIS COUNTY GENERAL HOSPITAL,383,TRN,LEWIS,,
+HealtheConnections,MARGARETVILLE HOSPITAL,170,ADT,1840,,2026-03-16
+HealtheConnections,MARGARETVILLE HOSPITAL,170,ADT,HAHV-MARGARET,,
+HealtheConnections,MARGARETVILLE HOSPITAL,170,CCD,1840,,2026-03-16
+HealtheConnections,MARGARETVILLE HOSPITAL,170,CCD,HAHV-MARGARET,,
+HealtheConnections,MARGARETVILLE HOSPITAL,170,LAB,1840,,2026-03-16
+HealtheConnections,MARGARETVILLE HOSPITAL,170,LAB,HAHV-MARGARET,,
+HealtheConnections,MARGARETVILLE HOSPITAL,170,TRN,1840,,2026-03-16
+HealtheConnections,MARGARETVILLE HOSPITAL,170,TRN,HAHV-MARGARET,,
+HealtheConnections,Massena Hospital,804,ADT,2088,,2026-03-17
+HealtheConnections,Massena Hospital,804,ADT,RRH-RRH,,
+HealtheConnections,Massena Hospital,804,CCD,2088,,2026-03-17
+HealtheConnections,Massena Hospital,804,CCD,RRH-RRH,,
+HealtheConnections,Massena Hospital,804,LAB,2088,,2026-03-17
+HealtheConnections,Massena Hospital,804,LAB,RRH-RRH,,
+HealtheConnections,Massena Hospital,804,TRN,2088,,2026-03-17
+HealtheConnections,Massena Hospital,804,TRN,RRH-RRH,,
+HealtheConnections,MID-HUDSON VALLEY DIVISION OF WESTCHESTER MEDICAL CENTER,180,ADT,2375,,2026-03-17
+HealtheConnections,MID-HUDSON VALLEY DIVISION OF WESTCHESTER MEDICAL CENTER,180,ADT,2564,,2026-03-30
+HealtheConnections,MID-HUDSON VALLEY DIVISION OF WESTCHESTER MEDICAL CENTER,180,ADT,WEST-MIDHUDSON-2,,
+HealtheConnections,MID-HUDSON VALLEY DIVISION OF WESTCHESTER MEDICAL CENTER,180,ADT,WEST-MIDHUDSON-3,,
+HealtheConnections,MID-HUDSON VALLEY DIVISION OF WESTCHESTER MEDICAL CENTER,180,CCD,2375,,2026-03-17
+HealtheConnections,MID-HUDSON VALLEY DIVISION OF WESTCHESTER MEDICAL CENTER,180,CCD,2564,,2026-03-30
+HealtheConnections,MID-HUDSON VALLEY DIVISION OF WESTCHESTER MEDICAL CENTER,180,CCD,WEST-MIDHUDSON-2,,
+HealtheConnections,MID-HUDSON VALLEY DIVISION OF WESTCHESTER MEDICAL CENTER,180,CCD,WEST-MIDHUDSON-3,,
+HealtheConnections,MID-HUDSON VALLEY DIVISION OF WESTCHESTER MEDICAL CENTER,180,LAB,2375,,2026-03-17
+HealtheConnections,MID-HUDSON VALLEY DIVISION OF WESTCHESTER MEDICAL CENTER,180,LAB,2564,,2026-03-30
+HealtheConnections,MID-HUDSON VALLEY DIVISION OF WESTCHESTER MEDICAL CENTER,180,LAB,WEST-MIDHUDSON-2,,
+HealtheConnections,MID-HUDSON VALLEY DIVISION OF WESTCHESTER MEDICAL CENTER,180,LAB,WEST-MIDHUDSON-3,,
+HealtheConnections,MID-HUDSON VALLEY DIVISION OF WESTCHESTER MEDICAL CENTER,180,TRN,2375,,2026-03-17
+HealtheConnections,MID-HUDSON VALLEY DIVISION OF WESTCHESTER MEDICAL CENTER,180,TRN,2564,,2026-03-30
+HealtheConnections,MID-HUDSON VALLEY DIVISION OF WESTCHESTER MEDICAL CENTER,180,TRN,WEST-MIDHUDSON-2,,
+HealtheConnections,MID-HUDSON VALLEY DIVISION OF WESTCHESTER MEDICAL CENTER,180,TRN,WEST-MIDHUDSON-3,,
+HealtheConnections,MONTEFIORE MOUNT VERNON HOSPITAL,1061,ADT,2501,,2026-03-30
+HealtheConnections,MONTEFIORE MOUNT VERNON HOSPITAL,1061,ADT,MHS-VERNON-EPIC,,
+HealtheConnections,MONTEFIORE MOUNT VERNON HOSPITAL,1061,CCD,2501,,2026-03-30
+HealtheConnections,MONTEFIORE MOUNT VERNON HOSPITAL,1061,CCD,MHS-VERNON-EPIC,,
+HealtheConnections,MONTEFIORE MOUNT VERNON HOSPITAL,1061,LAB,2501,,2026-03-30
+HealtheConnections,MONTEFIORE MOUNT VERNON HOSPITAL,1061,LAB,MHS-VERNON-EPIC,,
+HealtheConnections,MONTEFIORE MOUNT VERNON HOSPITAL,1061,TRN,2501,,2026-03-30
+HealtheConnections,MONTEFIORE MOUNT VERNON HOSPITAL,1061,TRN,MHS-VERNON-EPIC,,
+HealtheConnections,MONTEFIORE NEW ROCHELLE HOSPITAL,1072,ADT,2502,,2026-03-30
+HealtheConnections,MONTEFIORE NEW ROCHELLE HOSPITAL,1072,ADT,MHS-ROCH-EPIC,,
+HealtheConnections,MONTEFIORE NEW ROCHELLE HOSPITAL,1072,CCD,2502,,2026-03-30
+HealtheConnections,MONTEFIORE NEW ROCHELLE HOSPITAL,1072,CCD,MHS-ROCH-EPIC,,
+HealtheConnections,MONTEFIORE NEW ROCHELLE HOSPITAL,1072,LAB,2502,,2026-03-30
+HealtheConnections,MONTEFIORE NEW ROCHELLE HOSPITAL,1072,LAB,MHS-ROCH-EPIC,,
+HealtheConnections,MONTEFIORE NEW ROCHELLE HOSPITAL,1072,TRN,2502,,2026-03-30
+HealtheConnections,MONTEFIORE NEW ROCHELLE HOSPITAL,1072,TRN,MHS-ROCH-EPIC,,
 HealtheConnections,Montefiore Nyack,776,ADT,1815,,
-HealtheConnections,Montefiore Nyack,776,ADT,2558,,
+HealtheConnections,Montefiore Nyack,776,ADT,2558,,2026-03-30
+HealtheConnections,Montefiore Nyack,776,ADT,MONTE-NYACK,,
+HealtheConnections,Montefiore Nyack,776,ADT,MONTE-NYACK-2,,
 HealtheConnections,Montefiore Nyack,776,CCD,1815,,
-HealtheConnections,Montefiore Nyack,776,CCD,2558,,
+HealtheConnections,Montefiore Nyack,776,CCD,2558,,2026-03-30
+HealtheConnections,Montefiore Nyack,776,CCD,MONTE-NYACK,,
+HealtheConnections,Montefiore Nyack,776,CCD,MONTE-NYACK-2,,
 HealtheConnections,Montefiore Nyack,776,LAB,1815,,
-HealtheConnections,Montefiore Nyack,776,LAB,2558,,
+HealtheConnections,Montefiore Nyack,776,LAB,2558,,2026-03-30
+HealtheConnections,Montefiore Nyack,776,LAB,MONTE-NYACK,,
+HealtheConnections,Montefiore Nyack,776,LAB,MONTE-NYACK-2,,
 HealtheConnections,Montefiore Nyack,776,TRN,1815,,
-HealtheConnections,Montefiore Nyack,776,TRN,2558,,
-HealtheConnections,NORTHERN DUTCHESS HOSPITAL,192,ADT,1793,,
-HealtheConnections,NORTHERN DUTCHESS HOSPITAL,192,CCD,1793,,
-HealtheConnections,NORTHERN DUTCHESS HOSPITAL,192,LAB,1793,,
-HealtheConnections,NORTHERN DUTCHESS HOSPITAL,192,TRN,1793,,
-HealtheConnections,Oneida Health Hospital,397,ADT,1263,,
-HealtheConnections,Oneida Health Hospital,397,CCD,1263,,
-HealtheConnections,Oneida Health Hospital,397,LAB,1263,,
-HealtheConnections,Oneida Health Hospital,397,TRN,1263,,
-HealtheConnections,OSWEGO HOSPITAL,727,ADT,1017,,
-HealtheConnections,OSWEGO HOSPITAL,727,CCD,1017,,
-HealtheConnections,OSWEGO HOSPITAL,727,LAB,1017,,
-HealtheConnections,OSWEGO HOSPITAL,727,TRN,1017,,
-HealtheConnections,"Port Jervis Community Hospital, a member of WMCHealth",708,ADT,2431,,
-HealtheConnections,"Port Jervis Community Hospital, a member of WMCHealth",708,ADT,2566,,
-HealtheConnections,"Port Jervis Community Hospital, a member of WMCHealth",708,CCD,2431,,
-HealtheConnections,"Port Jervis Community Hospital, a member of WMCHealth",708,CCD,2566,,
-HealtheConnections,"Port Jervis Community Hospital, a member of WMCHealth",708,LAB,2431,,
-HealtheConnections,"Port Jervis Community Hospital, a member of WMCHealth",708,LAB,2566,,
-HealtheConnections,"Port Jervis Community Hospital, a member of WMCHealth",708,TRN,2431,,
-HealtheConnections,"Port Jervis Community Hospital, a member of WMCHealth",708,TRN,2566,,
-HealtheConnections,Putnam Hospital,752,ADT,1804,,
-HealtheConnections,Putnam Hospital,752,CCD,1804,,
-HealtheConnections,Putnam Hospital,752,LAB,1804,,
-HealtheConnections,Putnam Hospital,752,TRN,1804,,
-HealtheConnections,"RIVER HOSPITAL, INC.",377,ADT,1018,,
-HealtheConnections,"RIVER HOSPITAL, INC.",377,CCD,1018,,
-HealtheConnections,"RIVER HOSPITAL, INC.",377,LAB,1018,,
-HealtheConnections,"RIVER HOSPITAL, INC.",377,TRN,1018,,
-HealtheConnections,"ROME MEMORIAL HOSPITAL, INC",589,ADT,1019,,
-HealtheConnections,"ROME MEMORIAL HOSPITAL, INC",589,CCD,1019,,
-HealtheConnections,"ROME MEMORIAL HOSPITAL, INC",589,LAB,1019,,
-HealtheConnections,"ROME MEMORIAL HOSPITAL, INC",589,TRN,1019,,
-HealtheConnections,SAMARITAN MEDICAL CENTER,367,ADT,1024,,
-HealtheConnections,SAMARITAN MEDICAL CENTER,367,CCD,1024,,
-HealtheConnections,SAMARITAN MEDICAL CENTER,367,LAB,1024,,
-HealtheConnections,SAMARITAN MEDICAL CENTER,367,TRN,1024,,
+HealtheConnections,Montefiore Nyack,776,TRN,2558,,2026-03-30
+HealtheConnections,Montefiore Nyack,776,TRN,MONTE-NYACK,,
+HealtheConnections,Montefiore Nyack,776,TRN,MONTE-NYACK-2,,
+HealtheConnections,NORTHERN DUTCHESS HOSPITAL,192,ADT,1793,,2026-03-30
+HealtheConnections,NORTHERN DUTCHESS HOSPITAL,192,ADT,NUV-NORTH-DUTCH,,
+HealtheConnections,NORTHERN DUTCHESS HOSPITAL,192,CCD,1793,,2026-03-30
+HealtheConnections,NORTHERN DUTCHESS HOSPITAL,192,CCD,NUV-NORTH-DUTCH,,
+HealtheConnections,NORTHERN DUTCHESS HOSPITAL,192,LAB,1793,,2026-03-30
+HealtheConnections,NORTHERN DUTCHESS HOSPITAL,192,LAB,NUV-NORTH-DUTCH,,
+HealtheConnections,NORTHERN DUTCHESS HOSPITAL,192,TRN,1793,,2026-03-30
+HealtheConnections,NORTHERN DUTCHESS HOSPITAL,192,TRN,NUV-NORTH-DUTCH,,
+HealtheConnections,Oneida Health Hospital,397,ADT,1263,,2026-03-30
+HealtheConnections,Oneida Health Hospital,397,ADT,ONEIDA-HLTH,,
+HealtheConnections,Oneida Health Hospital,397,CCD,1263,,2026-03-30
+HealtheConnections,Oneida Health Hospital,397,CCD,ONEIDA-HLTH,,
+HealtheConnections,Oneida Health Hospital,397,LAB,1263,,2026-03-30
+HealtheConnections,Oneida Health Hospital,397,LAB,ONEIDA-HLTH,,
+HealtheConnections,Oneida Health Hospital,397,TRN,1263,,2026-03-30
+HealtheConnections,Oneida Health Hospital,397,TRN,ONEIDA-HLTH,,
+HealtheConnections,OSWEGO HOSPITAL,727,ADT,1017,,2026-03-30
+HealtheConnections,OSWEGO HOSPITAL,727,ADT,OSW-HEALTH,,
+HealtheConnections,OSWEGO HOSPITAL,727,CCD,1017,,2026-03-30
+HealtheConnections,OSWEGO HOSPITAL,727,CCD,OSW-HEALTH,,
+HealtheConnections,OSWEGO HOSPITAL,727,LAB,1017,,2026-03-30
+HealtheConnections,OSWEGO HOSPITAL,727,LAB,OSW-HEALTH,,
+HealtheConnections,OSWEGO HOSPITAL,727,TRN,1017,,2026-03-30
+HealtheConnections,OSWEGO HOSPITAL,727,TRN,OSW-HEALTH,,
+HealtheConnections,"Port Jervis Community Hospital, a member of WMCHealth",708,ADT,2431,,2026-03-17
+HealtheConnections,"Port Jervis Community Hospital, a member of WMCHealth",708,ADT,2566,,2026-03-30
+HealtheConnections,"Port Jervis Community Hospital, a member of WMCHealth",708,ADT,BS-HOSP-2,,
+HealtheConnections,"Port Jervis Community Hospital, a member of WMCHealth",708,ADT,BS-HOSP-3,,
+HealtheConnections,"Port Jervis Community Hospital, a member of WMCHealth",708,CCD,2431,,2026-03-17
+HealtheConnections,"Port Jervis Community Hospital, a member of WMCHealth",708,CCD,2566,,2026-03-30
+HealtheConnections,"Port Jervis Community Hospital, a member of WMCHealth",708,CCD,BS-HOSP-2,,
+HealtheConnections,"Port Jervis Community Hospital, a member of WMCHealth",708,CCD,BS-HOSP-3,,
+HealtheConnections,"Port Jervis Community Hospital, a member of WMCHealth",708,LAB,2431,,2026-03-17
+HealtheConnections,"Port Jervis Community Hospital, a member of WMCHealth",708,LAB,2566,,2026-03-30
+HealtheConnections,"Port Jervis Community Hospital, a member of WMCHealth",708,LAB,BS-HOSP-2,,
+HealtheConnections,"Port Jervis Community Hospital, a member of WMCHealth",708,LAB,BS-HOSP-3,,
+HealtheConnections,"Port Jervis Community Hospital, a member of WMCHealth",708,TRN,2431,,2026-03-17
+HealtheConnections,"Port Jervis Community Hospital, a member of WMCHealth",708,TRN,2566,,2026-03-30
+HealtheConnections,"Port Jervis Community Hospital, a member of WMCHealth",708,TRN,BS-HOSP-2,,
+HealtheConnections,"Port Jervis Community Hospital, a member of WMCHealth",708,TRN,BS-HOSP-3,,
+HealtheConnections,Putnam Hospital,752,ADT,1804,,2026-03-30
+HealtheConnections,Putnam Hospital,752,ADT,NUV-PUTNAM,,
+HealtheConnections,Putnam Hospital,752,CCD,1804,,2026-03-30
+HealtheConnections,Putnam Hospital,752,CCD,NUV-PUTNAM,,
+HealtheConnections,Putnam Hospital,752,LAB,1804,,2026-03-30
+HealtheConnections,Putnam Hospital,752,LAB,NUV-PUTNAM,,
+HealtheConnections,Putnam Hospital,752,TRN,1804,,2026-03-30
+HealtheConnections,Putnam Hospital,752,TRN,NUV-PUTNAM,,
+HealtheConnections,"RIVER HOSPITAL, INC.",377,ADT,1018,,2026-03-17
+HealtheConnections,"RIVER HOSPITAL, INC.",377,ADT,RIVER-HOSPITAL,,
+HealtheConnections,"RIVER HOSPITAL, INC.",377,CCD,1018,,2026-03-17
+HealtheConnections,"RIVER HOSPITAL, INC.",377,CCD,RIVER-HOSPITAL,,
+HealtheConnections,"RIVER HOSPITAL, INC.",377,LAB,1018,,2026-03-17
+HealtheConnections,"RIVER HOSPITAL, INC.",377,LAB,RIVER-HOSPITAL,,
+HealtheConnections,"RIVER HOSPITAL, INC.",377,TRN,1018,,2026-03-17
+HealtheConnections,"RIVER HOSPITAL, INC.",377,TRN,RIVER-HOSPITAL,,
+HealtheConnections,"ROME MEMORIAL HOSPITAL, INC",589,ADT,1019,,2026-03-30
+HealtheConnections,"ROME MEMORIAL HOSPITAL, INC",589,ADT,ROME-HLTH,,
+HealtheConnections,"ROME MEMORIAL HOSPITAL, INC",589,ADT,ROME-HLTH-T-SYS,,
+HealtheConnections,"ROME MEMORIAL HOSPITAL, INC",589,CCD,1019,,2026-03-30
+HealtheConnections,"ROME MEMORIAL HOSPITAL, INC",589,CCD,ROME-HLTH,,
+HealtheConnections,"ROME MEMORIAL HOSPITAL, INC",589,CCD,ROME-HLTH-T-SYS,,
+HealtheConnections,"ROME MEMORIAL HOSPITAL, INC",589,LAB,1019,,2026-03-30
+HealtheConnections,"ROME MEMORIAL HOSPITAL, INC",589,LAB,ROME-HLTH,,
+HealtheConnections,"ROME MEMORIAL HOSPITAL, INC",589,LAB,ROME-HLTH-T-SYS,,
+HealtheConnections,"ROME MEMORIAL HOSPITAL, INC",589,TRN,1019,,2026-03-30
+HealtheConnections,"ROME MEMORIAL HOSPITAL, INC",589,TRN,ROME-HLTH,,
+HealtheConnections,"ROME MEMORIAL HOSPITAL, INC",589,TRN,ROME-HLTH-T-SYS,,
+HealtheConnections,SAMARITAN MEDICAL CENTER,367,ADT,1024,,2026-03-30
+HealtheConnections,SAMARITAN MEDICAL CENTER,367,ADT,SAM-MED,,
+HealtheConnections,SAMARITAN MEDICAL CENTER,367,CCD,1024,,2026-03-30
+HealtheConnections,SAMARITAN MEDICAL CENTER,367,CCD,SAM-MED,,
+HealtheConnections,SAMARITAN MEDICAL CENTER,367,LAB,1024,,2026-03-30
+HealtheConnections,SAMARITAN MEDICAL CENTER,367,LAB,SAM-MED,,
+HealtheConnections,SAMARITAN MEDICAL CENTER,367,TRN,1024,,2026-03-30
+HealtheConnections,SAMARITAN MEDICAL CENTER,367,TRN,SAM-MED,,
 HealtheConnections,SCHUYLER HOSPITAL,858,ADT,1600,,
-HealtheConnections,SCHUYLER HOSPITAL,858,ADT,2531,,
-HealtheConnections,SCHUYLER HOSPITAL,858,ADT,2542,,
+HealtheConnections,SCHUYLER HOSPITAL,858,ADT,2531,,2026-03-17
+HealtheConnections,SCHUYLER HOSPITAL,858,ADT,2542,,2026-03-30
+HealtheConnections,SCHUYLER HOSPITAL,858,ADT,CENTRALUS-2,,
+HealtheConnections,SCHUYLER HOSPITAL,858,ADT,CENTRALUS-3,,
+HealtheConnections,SCHUYLER HOSPITAL,858,ADT,CHP-SCHUYLER,,
 HealtheConnections,SCHUYLER HOSPITAL,858,CCD,1600,,
-HealtheConnections,SCHUYLER HOSPITAL,858,CCD,2531,,
-HealtheConnections,SCHUYLER HOSPITAL,858,CCD,2542,,
+HealtheConnections,SCHUYLER HOSPITAL,858,CCD,2531,,2026-03-17
+HealtheConnections,SCHUYLER HOSPITAL,858,CCD,2542,,2026-03-30
+HealtheConnections,SCHUYLER HOSPITAL,858,CCD,CENTRALUS-2,,
+HealtheConnections,SCHUYLER HOSPITAL,858,CCD,CENTRALUS-3,,
+HealtheConnections,SCHUYLER HOSPITAL,858,CCD,CHP-SCHUYLER,,
 HealtheConnections,SCHUYLER HOSPITAL,858,LAB,1600,,
-HealtheConnections,SCHUYLER HOSPITAL,858,LAB,2531,,
-HealtheConnections,SCHUYLER HOSPITAL,858,LAB,2542,,
+HealtheConnections,SCHUYLER HOSPITAL,858,LAB,2531,,2026-03-17
+HealtheConnections,SCHUYLER HOSPITAL,858,LAB,2542,,2026-03-30
+HealtheConnections,SCHUYLER HOSPITAL,858,LAB,CENTRALUS-2,,
+HealtheConnections,SCHUYLER HOSPITAL,858,LAB,CENTRALUS-3,,
+HealtheConnections,SCHUYLER HOSPITAL,858,LAB,CHP-SCHUYLER,,
 HealtheConnections,SCHUYLER HOSPITAL,858,TRN,1600,,
-HealtheConnections,SCHUYLER HOSPITAL,858,TRN,2531,,
-HealtheConnections,SCHUYLER HOSPITAL,858,TRN,2542,,
-HealtheConnections,SJRH - DOBBS FERRY PAVILLION,1124,ADT,1716,,
-HealtheConnections,SJRH - DOBBS FERRY PAVILLION,1124,ADT,2545,,
-HealtheConnections,SJRH - DOBBS FERRY PAVILLION,1124,CCD,1716,,
-HealtheConnections,SJRH - DOBBS FERRY PAVILLION,1124,CCD,2545,,
-HealtheConnections,SJRH - DOBBS FERRY PAVILLION,1124,LAB,1716,,
-HealtheConnections,SJRH - DOBBS FERRY PAVILLION,1124,LAB,2545,,
-HealtheConnections,SJRH - DOBBS FERRY PAVILLION,1124,TRN,1716,,
-HealtheConnections,SJRH - DOBBS FERRY PAVILLION,1124,TRN,2545,,
-HealtheConnections,SJRH - PARK CARE PAVILION,1099,ADT,1716,,
-HealtheConnections,SJRH - PARK CARE PAVILION,1099,ADT,2545,,
-HealtheConnections,SJRH - PARK CARE PAVILION,1099,CCD,1716,,
-HealtheConnections,SJRH - PARK CARE PAVILION,1099,CCD,2545,,
-HealtheConnections,SJRH - PARK CARE PAVILION,1099,LAB,1716,,
-HealtheConnections,SJRH - PARK CARE PAVILION,1099,LAB,2545,,
-HealtheConnections,SJRH - PARK CARE PAVILION,1099,TRN,1716,,
-HealtheConnections,SJRH - PARK CARE PAVILION,1099,TRN,2545,,
-HealtheConnections,SJRH - ST JOHNS DIVISION,1097,ADT,1716,,
-HealtheConnections,SJRH - ST JOHNS DIVISION,1097,ADT,2545,,
-HealtheConnections,SJRH - ST JOHNS DIVISION,1097,CCD,1716,,
-HealtheConnections,SJRH - ST JOHNS DIVISION,1097,CCD,2545,,
-HealtheConnections,SJRH - ST JOHNS DIVISION,1097,LAB,1716,,
-HealtheConnections,SJRH - ST JOHNS DIVISION,1097,LAB,2545,,
-HealtheConnections,SJRH - ST JOHNS DIVISION,1097,TRN,1716,,
-HealtheConnections,SJRH - ST JOHNS DIVISION,1097,TRN,2545,,
+HealtheConnections,SCHUYLER HOSPITAL,858,TRN,2531,,2026-03-17
+HealtheConnections,SCHUYLER HOSPITAL,858,TRN,2542,,2026-03-30
+HealtheConnections,SCHUYLER HOSPITAL,858,TRN,CENTRALUS-2,,
+HealtheConnections,SCHUYLER HOSPITAL,858,TRN,CENTRALUS-3,,
+HealtheConnections,SCHUYLER HOSPITAL,858,TRN,CHP-SCHUYLER,,
+HealtheConnections,SJRH - DOBBS FERRY PAVILLION,1124,ADT,1716,,2026-03-17
+HealtheConnections,SJRH - DOBBS FERRY PAVILLION,1124,ADT,2545,,2026-03-30
+HealtheConnections,SJRH - DOBBS FERRY PAVILLION,1124,ADT,ST-JOHNS-RIVER-2,,
+HealtheConnections,SJRH - DOBBS FERRY PAVILLION,1124,ADT,ST-JOHNS-RIVER-3,,
+HealtheConnections,SJRH - DOBBS FERRY PAVILLION,1124,CCD,1716,,2026-03-17
+HealtheConnections,SJRH - DOBBS FERRY PAVILLION,1124,CCD,2545,,2026-03-30
+HealtheConnections,SJRH - DOBBS FERRY PAVILLION,1124,CCD,ST-JOHNS-RIVER-2,,
+HealtheConnections,SJRH - DOBBS FERRY PAVILLION,1124,CCD,ST-JOHNS-RIVER-3,,
+HealtheConnections,SJRH - DOBBS FERRY PAVILLION,1124,LAB,1716,,2026-03-17
+HealtheConnections,SJRH - DOBBS FERRY PAVILLION,1124,LAB,2545,,2026-03-30
+HealtheConnections,SJRH - DOBBS FERRY PAVILLION,1124,LAB,ST-JOHNS-RIVER-2,,
+HealtheConnections,SJRH - DOBBS FERRY PAVILLION,1124,LAB,ST-JOHNS-RIVER-3,,
+HealtheConnections,SJRH - DOBBS FERRY PAVILLION,1124,TRN,1716,,2026-03-17
+HealtheConnections,SJRH - DOBBS FERRY PAVILLION,1124,TRN,2545,,2026-03-30
+HealtheConnections,SJRH - DOBBS FERRY PAVILLION,1124,TRN,ST-JOHNS-RIVER-2,,
+HealtheConnections,SJRH - DOBBS FERRY PAVILLION,1124,TRN,ST-JOHNS-RIVER-3,,
+HealtheConnections,SJRH - PARK CARE PAVILION,1099,ADT,1716,,2026-03-17
+HealtheConnections,SJRH - PARK CARE PAVILION,1099,ADT,2545,,2026-03-30
+HealtheConnections,SJRH - PARK CARE PAVILION,1099,ADT,ST-JOHNS-RIVER-2,,
+HealtheConnections,SJRH - PARK CARE PAVILION,1099,ADT,ST-JOHNS-RIVER-3,,
+HealtheConnections,SJRH - PARK CARE PAVILION,1099,CCD,1716,,2026-03-17
+HealtheConnections,SJRH - PARK CARE PAVILION,1099,CCD,2545,,2026-03-30
+HealtheConnections,SJRH - PARK CARE PAVILION,1099,CCD,ST-JOHNS-RIVER-2,,
+HealtheConnections,SJRH - PARK CARE PAVILION,1099,CCD,ST-JOHNS-RIVER-3,,
+HealtheConnections,SJRH - PARK CARE PAVILION,1099,LAB,1716,,2026-03-17
+HealtheConnections,SJRH - PARK CARE PAVILION,1099,LAB,2545,,2026-03-30
+HealtheConnections,SJRH - PARK CARE PAVILION,1099,LAB,ST-JOHNS-RIVER-2,,
+HealtheConnections,SJRH - PARK CARE PAVILION,1099,LAB,ST-JOHNS-RIVER-3,,
+HealtheConnections,SJRH - PARK CARE PAVILION,1099,TRN,1716,,2026-03-17
+HealtheConnections,SJRH - PARK CARE PAVILION,1099,TRN,2545,,2026-03-30
+HealtheConnections,SJRH - PARK CARE PAVILION,1099,TRN,ST-JOHNS-RIVER-2,,
+HealtheConnections,SJRH - PARK CARE PAVILION,1099,TRN,ST-JOHNS-RIVER-3,,
+HealtheConnections,SJRH - ST JOHNS DIVISION,1097,ADT,1716,,2026-03-17
+HealtheConnections,SJRH - ST JOHNS DIVISION,1097,ADT,2545,,2026-03-30
+HealtheConnections,SJRH - ST JOHNS DIVISION,1097,ADT,ST-JOHNS-RIVER-2,,
+HealtheConnections,SJRH - ST JOHNS DIVISION,1097,ADT,ST-JOHNS-RIVER-3,,
+HealtheConnections,SJRH - ST JOHNS DIVISION,1097,CCD,1716,,2026-03-17
+HealtheConnections,SJRH - ST JOHNS DIVISION,1097,CCD,2545,,2026-03-30
+HealtheConnections,SJRH - ST JOHNS DIVISION,1097,CCD,ST-JOHNS-RIVER-2,,
+HealtheConnections,SJRH - ST JOHNS DIVISION,1097,CCD,ST-JOHNS-RIVER-3,,
+HealtheConnections,SJRH - ST JOHNS DIVISION,1097,LAB,1716,,2026-03-17
+HealtheConnections,SJRH - ST JOHNS DIVISION,1097,LAB,2545,,2026-03-30
+HealtheConnections,SJRH - ST JOHNS DIVISION,1097,LAB,ST-JOHNS-RIVER-2,,
+HealtheConnections,SJRH - ST JOHNS DIVISION,1097,LAB,ST-JOHNS-RIVER-3,,
+HealtheConnections,SJRH - ST JOHNS DIVISION,1097,TRN,1716,,2026-03-17
+HealtheConnections,SJRH - ST JOHNS DIVISION,1097,TRN,2545,,2026-03-30
+HealtheConnections,SJRH - ST JOHNS DIVISION,1097,TRN,ST-JOHNS-RIVER-2,,
+HealtheConnections,SJRH - ST JOHNS DIVISION,1097,TRN,ST-JOHNS-RIVER-3,,
 HealtheConnections,ST JOSEPH'S MC-ST VINCENTS WESTCHESTER DIVISION,1133,ADT,1832,,
+HealtheConnections,ST JOSEPH'S MC-ST VINCENTS WESTCHESTER DIVISION,1133,ADT,ST-VINCENTS-HOSP,,
 HealtheConnections,ST JOSEPH'S MC-ST VINCENTS WESTCHESTER DIVISION,1133,CCD,1832,,
+HealtheConnections,ST JOSEPH'S MC-ST VINCENTS WESTCHESTER DIVISION,1133,CCD,ST-VINCENTS-HOSP,,
 HealtheConnections,ST JOSEPH'S MC-ST VINCENTS WESTCHESTER DIVISION,1133,LAB,1832,,
+HealtheConnections,ST JOSEPH'S MC-ST VINCENTS WESTCHESTER DIVISION,1133,LAB,ST-VINCENTS-HOSP,,
 HealtheConnections,ST JOSEPH'S MC-ST VINCENTS WESTCHESTER DIVISION,1133,TRN,1832,,
-HealtheConnections,ST JOSEPH'S MEDICAL CENTER,1098,ADT,1818,,
+HealtheConnections,ST JOSEPH'S MC-ST VINCENTS WESTCHESTER DIVISION,1133,TRN,ST-VINCENTS-HOSP,,
+HealtheConnections,ST JOSEPH'S MEDICAL CENTER,1098,ADT,1818,,2026-03-16
 HealtheConnections,ST JOSEPH'S MEDICAL CENTER,1098,ADT,2562,,
-HealtheConnections,ST JOSEPH'S MEDICAL CENTER,1098,CCD,1818,,
+HealtheConnections,ST JOSEPH'S MEDICAL CENTER,1098,ADT,ST-JOS-MED-2,,
+HealtheConnections,ST JOSEPH'S MEDICAL CENTER,1098,ADT,ST-JOS-MED-3,,
+HealtheConnections,ST JOSEPH'S MEDICAL CENTER,1098,CCD,1818,,2026-03-16
 HealtheConnections,ST JOSEPH'S MEDICAL CENTER,1098,CCD,2562,,
-HealtheConnections,ST JOSEPH'S MEDICAL CENTER,1098,LAB,1818,,
+HealtheConnections,ST JOSEPH'S MEDICAL CENTER,1098,CCD,ST-JOS-MED-2,,
+HealtheConnections,ST JOSEPH'S MEDICAL CENTER,1098,CCD,ST-JOS-MED-3,,
+HealtheConnections,ST JOSEPH'S MEDICAL CENTER,1098,LAB,1818,,2026-03-16
 HealtheConnections,ST JOSEPH'S MEDICAL CENTER,1098,LAB,2562,,
-HealtheConnections,ST JOSEPH'S MEDICAL CENTER,1098,TRN,1818,,
+HealtheConnections,ST JOSEPH'S MEDICAL CENTER,1098,LAB,ST-JOS-MED-2,,
+HealtheConnections,ST JOSEPH'S MEDICAL CENTER,1098,LAB,ST-JOS-MED-3,,
+HealtheConnections,ST JOSEPH'S MEDICAL CENTER,1098,TRN,1818,,2026-03-16
 HealtheConnections,ST JOSEPH'S MEDICAL CENTER,1098,TRN,2562,,
-HealtheConnections,ST JOSEPHS HOSPITAL,118,ADT,2531,,
-HealtheConnections,ST JOSEPHS HOSPITAL,118,ADT,2542,,
-HealtheConnections,ST JOSEPHS HOSPITAL,118,CCD,2531,,
-HealtheConnections,ST JOSEPHS HOSPITAL,118,CCD,2542,,
-HealtheConnections,ST JOSEPHS HOSPITAL,118,LAB,2531,,
-HealtheConnections,ST JOSEPHS HOSPITAL,118,LAB,2542,,
-HealtheConnections,ST JOSEPHS HOSPITAL,118,TRN,2531,,
-HealtheConnections,ST JOSEPHS HOSPITAL,118,TRN,2542,,
-HealtheConnections,ST JOSEPHS HOSPITAL HEALTH CENTER,630,ADT,2407,,
-HealtheConnections,ST JOSEPHS HOSPITAL HEALTH CENTER,630,CCD,2407,,
-HealtheConnections,ST JOSEPHS HOSPITAL HEALTH CENTER,630,LAB,2407,,
-HealtheConnections,ST JOSEPHS HOSPITAL HEALTH CENTER,630,TRN,2407,,
-HealtheConnections,ST LUKE'S CORNWALL HOSPITAL/NEWBURGH,694,ADT,1826,,
-HealtheConnections,ST LUKE'S CORNWALL HOSPITAL/NEWBURGH,694,CCD,1826,,
-HealtheConnections,ST LUKE'S CORNWALL HOSPITAL/NEWBURGH,694,LAB,1826,,
-HealtheConnections,ST LUKE'S CORNWALL HOSPITAL/NEWBURGH,694,TRN,1826,,
-HealtheConnections,"St. Anthony Community Hospital, a member of WMCHealth",704,ADT,2434,,
-HealtheConnections,"St. Anthony Community Hospital, a member of WMCHealth",704,CCD,2434,,
-HealtheConnections,"St. Anthony Community Hospital, a member of WMCHealth",704,LAB,2434,,
-HealtheConnections,"St. Anthony Community Hospital, a member of WMCHealth",704,TRN,2434,,
+HealtheConnections,ST JOSEPH'S MEDICAL CENTER,1098,TRN,ST-JOS-MED-2,,
+HealtheConnections,ST JOSEPH'S MEDICAL CENTER,1098,TRN,ST-JOS-MED-3,,
+HealtheConnections,ST JOSEPHS HOSPITAL,118,ADT,2531,,2026-03-17
+HealtheConnections,ST JOSEPHS HOSPITAL,118,ADT,2542,,2026-03-30
+HealtheConnections,ST JOSEPHS HOSPITAL,118,ADT,CENTRALUS-2,,
+HealtheConnections,ST JOSEPHS HOSPITAL,118,ADT,CENTRALUS-3,,
+HealtheConnections,ST JOSEPHS HOSPITAL,118,CCD,2531,,2026-03-17
+HealtheConnections,ST JOSEPHS HOSPITAL,118,CCD,2542,,2026-03-30
+HealtheConnections,ST JOSEPHS HOSPITAL,118,CCD,CENTRALUS-2,,
+HealtheConnections,ST JOSEPHS HOSPITAL,118,CCD,CENTRALUS-3,,
+HealtheConnections,ST JOSEPHS HOSPITAL,118,LAB,2531,,2026-03-17
+HealtheConnections,ST JOSEPHS HOSPITAL,118,LAB,2542,,2026-03-30
+HealtheConnections,ST JOSEPHS HOSPITAL,118,LAB,CENTRALUS-2,,
+HealtheConnections,ST JOSEPHS HOSPITAL,118,LAB,CENTRALUS-3,,
+HealtheConnections,ST JOSEPHS HOSPITAL,118,TRN,2531,,2026-03-17
+HealtheConnections,ST JOSEPHS HOSPITAL,118,TRN,2542,,2026-03-30
+HealtheConnections,ST JOSEPHS HOSPITAL,118,TRN,CENTRALUS-2,,
+HealtheConnections,ST JOSEPHS HOSPITAL,118,TRN,CENTRALUS-3,,
+HealtheConnections,ST JOSEPHS HOSPITAL HEALTH CENTER,630,ADT,2407,,2026-03-30
+HealtheConnections,ST JOSEPHS HOSPITAL HEALTH CENTER,630,ADT,SJHHC,,
+HealtheConnections,ST JOSEPHS HOSPITAL HEALTH CENTER,630,CCD,2407,,2026-03-30
+HealtheConnections,ST JOSEPHS HOSPITAL HEALTH CENTER,630,CCD,SJHHC,,
+HealtheConnections,ST JOSEPHS HOSPITAL HEALTH CENTER,630,LAB,2407,,2026-03-30
+HealtheConnections,ST JOSEPHS HOSPITAL HEALTH CENTER,630,LAB,SJHHC,,
+HealtheConnections,ST JOSEPHS HOSPITAL HEALTH CENTER,630,TRN,2407,,2026-03-30
+HealtheConnections,ST JOSEPHS HOSPITAL HEALTH CENTER,630,TRN,SJHHC,,
+HealtheConnections,ST LUKE'S CORNWALL HOSPITAL/NEWBURGH,694,ADT,1826,,2026-03-30
+HealtheConnections,ST LUKE'S CORNWALL HOSPITAL/NEWBURGH,694,ADT,ST-LUKES,,
+HealtheConnections,ST LUKE'S CORNWALL HOSPITAL/NEWBURGH,694,ADT,ST-LUKES-CORN,,
+HealtheConnections,ST LUKE'S CORNWALL HOSPITAL/NEWBURGH,694,CCD,1826,,2026-03-30
+HealtheConnections,ST LUKE'S CORNWALL HOSPITAL/NEWBURGH,694,CCD,ST-LUKES,,
+HealtheConnections,ST LUKE'S CORNWALL HOSPITAL/NEWBURGH,694,LAB,1826,,2026-03-30
+HealtheConnections,ST LUKE'S CORNWALL HOSPITAL/NEWBURGH,694,LAB,ST-LUKES,,
+HealtheConnections,ST LUKE'S CORNWALL HOSPITAL/NEWBURGH,694,TRN,1826,,2026-03-30
+HealtheConnections,ST LUKE'S CORNWALL HOSPITAL/NEWBURGH,694,TRN,ST-LUKES,,
+HealtheConnections,"St. Anthony Community Hospital, a member of WMCHealth",704,ADT,2434,,2026-03-17
+HealtheConnections,"St. Anthony Community Hospital, a member of WMCHealth",704,ADT,BS-ST-ANTHONYS,,
+HealtheConnections,"St. Anthony Community Hospital, a member of WMCHealth",704,CCD,2434,,2026-03-17
+HealtheConnections,"St. Anthony Community Hospital, a member of WMCHealth",704,CCD,BS-ST-ANTHONYS,,
+HealtheConnections,"St. Anthony Community Hospital, a member of WMCHealth",704,LAB,2434,,2026-03-17
+HealtheConnections,"St. Anthony Community Hospital, a member of WMCHealth",704,LAB,BS-ST-ANTHONYS,,
+HealtheConnections,"St. Anthony Community Hospital, a member of WMCHealth",704,TRN,2434,,2026-03-17
+HealtheConnections,"St. Anthony Community Hospital, a member of WMCHealth",704,TRN,BS-ST-ANTHONYS,,
 HealtheConnections,UNITED HEALTH SERVICES HOSPITALS INC. - BINGHAMTON GENERAL HOSPITAL,42,ADT,1761,,
+HealtheConnections,UNITED HEALTH SERVICES HOSPITALS INC. - BINGHAMTON GENERAL HOSPITAL,42,ADT,UHS,,
+HealtheConnections,UNITED HEALTH SERVICES HOSPITALS INC. - BINGHAMTON GENERAL HOSPITAL,42,ADT,UHS-SOARIAN,,
 HealtheConnections,UNITED HEALTH SERVICES HOSPITALS INC. - BINGHAMTON GENERAL HOSPITAL,42,CCD,1761,,
+HealtheConnections,UNITED HEALTH SERVICES HOSPITALS INC. - BINGHAMTON GENERAL HOSPITAL,42,CCD,UHS-SOARIAN,,
 HealtheConnections,UNITED HEALTH SERVICES HOSPITALS INC. - BINGHAMTON GENERAL HOSPITAL,42,LAB,1761,,
+HealtheConnections,UNITED HEALTH SERVICES HOSPITALS INC. - BINGHAMTON GENERAL HOSPITAL,42,LAB,UHS-SOARIAN,,
 HealtheConnections,UNITED HEALTH SERVICES HOSPITALS INC. - BINGHAMTON GENERAL HOSPITAL,42,TRN,1761,,
+HealtheConnections,UNITED HEALTH SERVICES HOSPITALS INC. - BINGHAMTON GENERAL HOSPITAL,42,TRN,UHS-SOARIAN,,
 HealtheConnections,UNITED HEALTH SERVICES HOSPITALS INC. - WILSON MEDICAL CENTER,58,ADT,1761,,
+HealtheConnections,UNITED HEALTH SERVICES HOSPITALS INC. - WILSON MEDICAL CENTER,58,ADT,UHS,,
+HealtheConnections,UNITED HEALTH SERVICES HOSPITALS INC. - WILSON MEDICAL CENTER,58,ADT,UHS-SOARIAN,,
 HealtheConnections,UNITED HEALTH SERVICES HOSPITALS INC. - WILSON MEDICAL CENTER,58,CCD,1761,,
+HealtheConnections,UNITED HEALTH SERVICES HOSPITALS INC. - WILSON MEDICAL CENTER,58,CCD,UHS-SOARIAN,,
 HealtheConnections,UNITED HEALTH SERVICES HOSPITALS INC. - WILSON MEDICAL CENTER,58,LAB,1761,,
+HealtheConnections,UNITED HEALTH SERVICES HOSPITALS INC. - WILSON MEDICAL CENTER,58,LAB,UHS-SOARIAN,,
 HealtheConnections,UNITED HEALTH SERVICES HOSPITALS INC. - WILSON MEDICAL CENTER,58,TRN,1761,,
-HealtheConnections,UNIVERSITY HOSPITAL SUNY HEALTH SCIENCE CENTER,635,ADT,1025,,
-HealtheConnections,UNIVERSITY HOSPITAL SUNY HEALTH SCIENCE CENTER,635,CCD,1025,,
-HealtheConnections,UNIVERSITY HOSPITAL SUNY HEALTH SCIENCE CENTER,635,LAB,1025,,
-HealtheConnections,UNIVERSITY HOSPITAL SUNY HEALTH SCIENCE CENTER,635,TRN,1025,,
-HealtheConnections,UPSTATE UNIVERSITY HOSPITAL AT COMMUNITY GENERAL,628,ADT,1025,,
-HealtheConnections,UPSTATE UNIVERSITY HOSPITAL AT COMMUNITY GENERAL,628,CCD,1025,,
-HealtheConnections,UPSTATE UNIVERSITY HOSPITAL AT COMMUNITY GENERAL,628,LAB,1025,,
-HealtheConnections,UPSTATE UNIVERSITY HOSPITAL AT COMMUNITY GENERAL,628,TRN,1025,,
-HealtheConnections,VASSAR BROTHERS MEDICAL CENTER,181,ADT,1806,,
-HealtheConnections,VASSAR BROTHERS MEDICAL CENTER,181,CCD,1806,,
-HealtheConnections,VASSAR BROTHERS MEDICAL CENTER,181,LAB,1806,,
-HealtheConnections,VASSAR BROTHERS MEDICAL CENTER,181,TRN,1806,,
-HealtheConnections,WESTCHESTER MEDICAL CENTER,1139,ADT,2377,,
-HealtheConnections,WESTCHESTER MEDICAL CENTER,1139,ADT,2563,,
-HealtheConnections,WESTCHESTER MEDICAL CENTER,1139,CCD,2377,,
-HealtheConnections,WESTCHESTER MEDICAL CENTER,1139,CCD,2563,,
-HealtheConnections,WESTCHESTER MEDICAL CENTER,1139,LAB,2377,,
-HealtheConnections,WESTCHESTER MEDICAL CENTER,1139,LAB,2563,,
-HealtheConnections,WESTCHESTER MEDICAL CENTER,1139,TRN,2377,,
-HealtheConnections,WESTCHESTER MEDICAL CENTER,1139,TRN,2563,,
-HealtheConnections,WHITE PLAINS HOSPITAL CENTER,1045,ADT,1838,,
-HealtheConnections,WHITE PLAINS HOSPITAL CENTER,1045,CCD,1838,,
-HealtheConnections,WHITE PLAINS HOSPITAL CENTER,1045,LAB,1838,,
-HealtheConnections,WHITE PLAINS HOSPITAL CENTER,1045,TRN,1838,,
-HealtheConnections,WINIFRED MASTERSON BURKE REHABILITATION HOSPITAL,1046,ADT,2155,,
-HealtheConnections,WINIFRED MASTERSON BURKE REHABILITATION HOSPITAL,1046,CCD,2155,,
-HealtheConnections,WINIFRED MASTERSON BURKE REHABILITATION HOSPITAL,1046,LAB,2155,,
-HealtheConnections,WINIFRED MASTERSON BURKE REHABILITATION HOSPITAL,1046,TRN,2155,,
-HealtheConnections,Wynn Hospital,15478,ADT,1912,,
-HealtheConnections,Wynn Hospital,15478,CCD,1912,,
-HealtheConnections,Wynn Hospital,15478,LAB,1912,,
-HealtheConnections,Wynn Hospital,15478,TRN,1912,,
+HealtheConnections,UNITED HEALTH SERVICES HOSPITALS INC. - WILSON MEDICAL CENTER,58,TRN,UHS-SOARIAN,,
+HealtheConnections,UNIVERSITY HOSPITAL SUNY HEALTH SCIENCE CENTER,635,ADT,1025,,2026-03-30
+HealtheConnections,UNIVERSITY HOSPITAL SUNY HEALTH SCIENCE CENTER,635,ADT,UPSTATE,,
+HealtheConnections,UNIVERSITY HOSPITAL SUNY HEALTH SCIENCE CENTER,635,CCD,1025,,2026-03-30
+HealtheConnections,UNIVERSITY HOSPITAL SUNY HEALTH SCIENCE CENTER,635,CCD,UPSTATE,,
+HealtheConnections,UNIVERSITY HOSPITAL SUNY HEALTH SCIENCE CENTER,635,LAB,1025,,2026-03-30
+HealtheConnections,UNIVERSITY HOSPITAL SUNY HEALTH SCIENCE CENTER,635,LAB,UPSTATE,,
+HealtheConnections,UNIVERSITY HOSPITAL SUNY HEALTH SCIENCE CENTER,635,TRN,1025,,2026-03-30
+HealtheConnections,UNIVERSITY HOSPITAL SUNY HEALTH SCIENCE CENTER,635,TRN,UPSTATE,,
+HealtheConnections,UPSTATE UNIVERSITY HOSPITAL AT COMMUNITY GENERAL,628,ADT,1025,,2026-03-30
+HealtheConnections,UPSTATE UNIVERSITY HOSPITAL AT COMMUNITY GENERAL,628,ADT,UPSTATE,,
+HealtheConnections,UPSTATE UNIVERSITY HOSPITAL AT COMMUNITY GENERAL,628,CCD,1025,,2026-03-30
+HealtheConnections,UPSTATE UNIVERSITY HOSPITAL AT COMMUNITY GENERAL,628,CCD,UPSTATE,,
+HealtheConnections,UPSTATE UNIVERSITY HOSPITAL AT COMMUNITY GENERAL,628,LAB,1025,,2026-03-30
+HealtheConnections,UPSTATE UNIVERSITY HOSPITAL AT COMMUNITY GENERAL,628,LAB,UPSTATE,,
+HealtheConnections,UPSTATE UNIVERSITY HOSPITAL AT COMMUNITY GENERAL,628,TRN,1025,,2026-03-30
+HealtheConnections,UPSTATE UNIVERSITY HOSPITAL AT COMMUNITY GENERAL,628,TRN,UPSTATE,,
+HealtheConnections,VASSAR BROTHERS MEDICAL CENTER,181,ADT,1806,,2026-03-30
+HealtheConnections,VASSAR BROTHERS MEDICAL CENTER,181,ADT,NUV-VBMC,,
+HealtheConnections,VASSAR BROTHERS MEDICAL CENTER,181,CCD,1806,,2026-03-30
+HealtheConnections,VASSAR BROTHERS MEDICAL CENTER,181,CCD,NUV-VBMC,,
+HealtheConnections,VASSAR BROTHERS MEDICAL CENTER,181,LAB,1806,,2026-03-30
+HealtheConnections,VASSAR BROTHERS MEDICAL CENTER,181,LAB,NUV-VBMC,,
+HealtheConnections,VASSAR BROTHERS MEDICAL CENTER,181,TRN,1806,,2026-03-30
+HealtheConnections,VASSAR BROTHERS MEDICAL CENTER,181,TRN,NUV-VBMC,,
+HealtheConnections,WESTCHESTER MEDICAL CENTER,1139,ADT,2377,,2026-03-17
+HealtheConnections,WESTCHESTER MEDICAL CENTER,1139,ADT,2563,,2026-03-30
+HealtheConnections,WESTCHESTER MEDICAL CENTER,1139,ADT,WEST-MED-CTR-2,,
+HealtheConnections,WESTCHESTER MEDICAL CENTER,1139,ADT,WEST-MED-CTR-3,,
+HealtheConnections,WESTCHESTER MEDICAL CENTER,1139,CCD,2377,,2026-03-17
+HealtheConnections,WESTCHESTER MEDICAL CENTER,1139,CCD,2563,,2026-03-30
+HealtheConnections,WESTCHESTER MEDICAL CENTER,1139,CCD,WEST-MED-CTR-2,,
+HealtheConnections,WESTCHESTER MEDICAL CENTER,1139,CCD,WEST-MED-CTR-3,,
+HealtheConnections,WESTCHESTER MEDICAL CENTER,1139,LAB,2377,,2026-03-17
+HealtheConnections,WESTCHESTER MEDICAL CENTER,1139,LAB,2563,,2026-03-30
+HealtheConnections,WESTCHESTER MEDICAL CENTER,1139,LAB,WEST-MED-CTR-2,,
+HealtheConnections,WESTCHESTER MEDICAL CENTER,1139,LAB,WEST-MED-CTR-3,,
+HealtheConnections,WESTCHESTER MEDICAL CENTER,1139,TRN,2377,,2026-03-17
+HealtheConnections,WESTCHESTER MEDICAL CENTER,1139,TRN,2563,,2026-03-30
+HealtheConnections,WESTCHESTER MEDICAL CENTER,1139,TRN,WEST-MED-CTR-2,,
+HealtheConnections,WESTCHESTER MEDICAL CENTER,1139,TRN,WEST-MED-CTR-3,,
+HealtheConnections,WHITE PLAINS HOSPITAL CENTER,1045,ADT,1838,,2026-03-30
+HealtheConnections,WHITE PLAINS HOSPITAL CENTER,1045,ADT,MONTE-WP,,
+HealtheConnections,WHITE PLAINS HOSPITAL CENTER,1045,ADT,WHITE-PLAINS-MED,,
+HealtheConnections,WHITE PLAINS HOSPITAL CENTER,1045,ADT,WHITE-PLAINS-SRV,,
+HealtheConnections,WHITE PLAINS HOSPITAL CENTER,1045,CCD,1838,,2026-03-30
+HealtheConnections,WHITE PLAINS HOSPITAL CENTER,1045,CCD,MONTE-WP,,
+HealtheConnections,WHITE PLAINS HOSPITAL CENTER,1045,CCD,WHITE-PLAINS-MED,,
+HealtheConnections,WHITE PLAINS HOSPITAL CENTER,1045,CCD,WHITE-PLAINS-SRV,,
+HealtheConnections,WHITE PLAINS HOSPITAL CENTER,1045,LAB,1838,,2026-03-30
+HealtheConnections,WHITE PLAINS HOSPITAL CENTER,1045,LAB,MONTE-WP,,
+HealtheConnections,WHITE PLAINS HOSPITAL CENTER,1045,LAB,WHITE-PLAINS-MED,,
+HealtheConnections,WHITE PLAINS HOSPITAL CENTER,1045,LAB,WHITE-PLAINS-SRV,,
+HealtheConnections,WHITE PLAINS HOSPITAL CENTER,1045,TRN,1838,,2026-03-30
+HealtheConnections,WHITE PLAINS HOSPITAL CENTER,1045,TRN,MONTE-WP,,
+HealtheConnections,WHITE PLAINS HOSPITAL CENTER,1045,TRN,WHITE-PLAINS-MED,,
+HealtheConnections,WHITE PLAINS HOSPITAL CENTER,1045,TRN,WHITE-PLAINS-SRV,,
+HealtheConnections,WINIFRED MASTERSON BURKE REHABILITATION HOSPITAL,1046,ADT,2155,,2026-03-30
+HealtheConnections,WINIFRED MASTERSON BURKE REHABILITATION HOSPITAL,1046,ADT,BURKE-REHAB-HOSP,,
+HealtheConnections,WINIFRED MASTERSON BURKE REHABILITATION HOSPITAL,1046,CCD,2155,,2026-03-30
+HealtheConnections,WINIFRED MASTERSON BURKE REHABILITATION HOSPITAL,1046,CCD,BURKE-REHAB-HOSP,,
+HealtheConnections,WINIFRED MASTERSON BURKE REHABILITATION HOSPITAL,1046,LAB,2155,,2026-03-30
+HealtheConnections,WINIFRED MASTERSON BURKE REHABILITATION HOSPITAL,1046,LAB,BURKE-REHAB-HOSP,,
+HealtheConnections,WINIFRED MASTERSON BURKE REHABILITATION HOSPITAL,1046,TRN,2155,,2026-03-30
+HealtheConnections,WINIFRED MASTERSON BURKE REHABILITATION HOSPITAL,1046,TRN,BURKE-REHAB-HOSP,,
+HealtheConnections,Wynn Hospital,15478,ADT,1912,,2026-03-30
+HealtheConnections,Wynn Hospital,15478,ADT,MVHS,,
+HealtheConnections,Wynn Hospital,15478,CCD,1912,,2026-03-30
+HealtheConnections,Wynn Hospital,15478,CCD,MVHS,,
+HealtheConnections,Wynn Hospital,15478,LAB,1912,,2026-03-30
+HealtheConnections,Wynn Hospital,15478,LAB,MVHS,,
+HealtheConnections,Wynn Hospital,15478,TRN,1912,,2026-03-30
+HealtheConnections,Wynn Hospital,15478,TRN,MVHS,,
 Healthix,BELLEVUE HOSPITAL CENTER,1438,ADT,BELLEVUE,,
 Healthix,BELLEVUE HOSPITAL CENTER,1438,CCD,NYCHH,,
 Healthix,BELLEVUE HOSPITAL CENTER,1438,LAB,BELLEVUE,,
