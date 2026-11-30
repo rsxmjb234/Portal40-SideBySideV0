@@ -231,9 +231,7 @@ for entry in lookup:
 
     # ----- helper: resolve count for a comma-separated AA string -----
     def _resolve_count(qe, aa_str, dtype):
-        """Return the max count across all AAs in a comma-separated string.
-        For CCD AAs ending with DOC, fall back to the base AA when count is 0.
-        """
+        """Return the max count across all AAs in a comma-separated string."""
         if not aa_str:
             return 0
         best = 0
@@ -247,16 +245,50 @@ for entry in lookup:
             best = max(best, c)
         return best
 
+    def _best_aa(qe, aa_str, dtype):
+        """From a comma-separated AA list, return the single AA with the highest count.
+        This cleans up display — instead of '1133,1466,1479,...,KHSEPI', show just 'KHSEPI'.
+        """
+        if not aa_str:
+            return ''
+        best_aa = ''
+        best_count = -1
+        for aa in aa_str.split(','):
+            aa = aa.strip()
+            if not aa:
+                continue
+            c = aa_counts.get((qe, aa), {}).get(dtype, 0)
+            if c == 0 and dtype == 'ccd' and aa.endswith('DOC'):
+                c = aa_counts.get((qe, aa[:-3]), {}).get(dtype, 0)
+            if c > best_count:
+                best_count = c
+                best_aa = aa
+        # If nothing has data, return the first AA
+        return best_aa or aa_str.split(',')[0].strip()
+
     ccd_count = _resolve_count(qe, ccd_aa, 'ccd')
     trn_count = _resolve_count(qe, trn_aa, 'trn')
     lab_count = _resolve_count(qe, lab_aa, 'lab')
+
+    # Narrow each AA field to just the best AA for display
+    ccd_aa = _best_aa(qe, ccd_aa, 'ccd')
+    trn_aa = _best_aa(qe, trn_aa, 'trn')
+    lab_aa = _best_aa(qe, lab_aa, 'lab')
     adt_count = 0
-    # Look up ADT from the separate ADT snapshot
+    # Look up ADT from the separate ADT snapshot — pick the best AA from the ADT data
     if adt_aa:
+        best_adt_aa = ''
+        best_adt_count = 0
         for aa in adt_aa.split(','):
             aa = aa.strip()
-            if aa:
-                adt_count = max(adt_count, adt_by_qe_aa.get((qe, aa.upper()), 0))
+            if not aa:
+                continue
+            c = adt_by_qe_aa.get((qe, aa.upper()), 0)
+            if c > best_adt_count:
+                best_adt_count = c
+                best_adt_aa = aa
+        adt_count = best_adt_count
+        adt_aa = best_adt_aa or adt_aa.split(',')[0].strip()
 
     # Track unmatched AAs — CCD/TRN/LAB only (ADT comes from a different source)
     for aa_str, label, dtype in [(ccd_aa, 'CCD', 'ccd'), (trn_aa, 'TRN', 'trn'),
