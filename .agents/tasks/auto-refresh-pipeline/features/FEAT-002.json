@@ -1,0 +1,35 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Dynamize Report 1 (Volume by QE bar chart) so it reads from a generated data file instead of hardcoded numbers in build_home.py. Add vol_data.js generation to build_reports.py and update build_home.py to consume it. Independent of FEAT-001 — works with existing JSON data in SQLExamples/.",
+  "status": "completed",
+  "steps": [
+    "1. In `build_reports.py`, add a new section at the end (after the ADT section, before the script ends) titled 'Volume by QE (Report 1)'. Read `SQLExamples/DailyVolumeByQE-28Day-SingleSnapshot-ExcludeOrphans.json`. Aggregate per QE: sum ccd_in_pdr, trn_in_pdr, lab_in_pdr across all dates. Use the same QE_LABEL map already in build_reports.py to convert lowercase QE names to display names (healthix→Healthix, etc.). Exclude 'Rochester RHIO' (already in EXCLUDE_QES). Also exclude 'techbd' (TechByDesign — it's a pass-through for HEALTHeLINK, not a QE).",
+
+    "2. For ADT in Report 1: since DailyVolumeByQE only has CCD/TRN/LAB (ADT is 0 there due to Verato join), aggregate ADT separately from `SQLExamples/reportonadt.json` by summing adt_count per QE. Use QE_LABEL_ADT map (already in build_reports.py) to normalize QE names. Merge the ADT totals into the per-QE aggregation from step 1.",
+
+    "3. Compute metadata from the DailyVolumeByQE data: extract min_date and max_date from the rows to build a date range string (e.g., 'Nov 2 – Nov 29, 2026'). Include scanned_gb from the JSON envelope.",
+
+    "4. Write the aggregated data using write_js('vol_data.js', 'VOL', payload, note) where payload = {rows: [{qe, ccd, trn, lab, adt}, ...], meta: {date_range, scanned_gb, source_sql}}. Sort rows by total DESC. Print stats to stdout.",
+
+    "5. In `build_home.py`, replace the hardcoded REPORT1_SCRIPT string. The new version: add `<script src=\"./vol_data.js\"></script>` before the render block. Replace the hardcoded `var rows = [...]` with code that reads from `window.VOL.rows`. Replace the hardcoded metadata subtitle ('28-day total · Oct 18 – Nov 14, 2026 · Verato-matched sources only') in the VOLUME_SECTION HTML with a placeholder `<span id=\"vol-subtitle\"></span>` that the script fills from `window.VOL.meta.date_range`. Keep the rest of the bar chart rendering logic (the pct/fmt functions and DOM building) exactly as-is.",
+
+    "6. Update the report-meta div inside the Report 1 card in VOLUME_SECTION to also be dynamic: replace the hardcoded '47.24 GB scanned' with an `<span id=\"vol-meta-gb\"></span>` that the script populates from `window.VOL.meta.scanned_gb`."
+  ],
+  "acceptance_criteria": [
+    "python build_reports.py produces vol_data.js alongside the existing hosp_data.js, nonhosp_data.js, adt_data.js",
+    "vol_data.js contains window.VOL = {rows: [...], meta: {...}} with per-QE CCD/TRN/LAB/ADT totals",
+    "Report 1 in index.html reads from vol_data.js (no hardcoded volume numbers remain in build_home.py REPORT1_SCRIPT)",
+    "python build_home.py produces index.html that opens correctly in a browser with the bar chart rendering",
+    "Date range in Report 1 subtitle reflects the actual data dates from the JSON",
+    "Rochester RHIO and techbd are excluded from Report 1 (matching existing behavior)"
+  ],
+  "verification": [
+    "python build_reports.py — exits 0, prints 'Wrote vol_data.js' with stats",
+    "python build_home.py — exits 0, produces index.html",
+    "python -c \"import json; d=open('vol_data.js').read(); assert 'window.VOL' in d; print('vol_data.js OK')\" — file exists and has correct variable name",
+    "python -c \"content=open('build_home.py').read(); assert 'ccd: 6856187' not in content; print('No hardcoded data')\" — no residual hardcoded Report 1 numbers"
+  ],
+  "blocked_reason": null,
+  "findings": "vol_data.js generated with 5 QEs (Healthix, HealtheConnections, HEALTHeLINK, Hixny, Bronx RHIO) and 65M+ total messages. techbd remapped to healthelink (pass-through) rather than excluded, since DailyVolumeByQE has no 'healthelink' key — all HEALTHeLINK CCD/TRN/LAB data flows through techbd. ADT totals merged from reportonadt.json. Date range derived from data: Oct 18 – Nov 14, 2026. REPORT1_SCRIPT in build_home.py now loads vol_data.js; subtitle and scanned_gb are dynamic spans populated from window.VOL.meta. All 4 verification checks pass."
+}

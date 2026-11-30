@@ -217,3 +217,70 @@ n = write_js('adt_data.js', 'ADT',
                        'period': 'Aug\u2013Oct 2026 (3-month snapshot)'}},
              'Re-run build_reports.py after refreshing SQLExamples/reportonadt.json')
 print(f'Wrote adt_data.js ({n:,} chars, {len(qes)} QEs, {len(rows)} facilities)')
+
+
+# ============================================================
+# Volume by QE — Report 1 (from DailyVolumeByQE + ADT)
+# ============================================================
+print('\n--- Volume by QE (Report 1) ---')
+from datetime import datetime
+
+vol_raw = load_json('SQLExamples/DailyVolumeByQE-28Day-SingleSnapshot-ExcludeOrphans.json')
+
+# Aggregate CCD/TRN/LAB per QE (values are strings — cast to int)
+vol_agg = defaultdict(lambda: {'ccd': 0, 'trn': 0, 'lab': 0, 'adt': 0})
+dates_seen = set()
+for r in vol_raw['rows']:
+    qe_key = r['qe']
+    # techbd is a pass-through for HEALTHeLINK — remap, not exclude
+    if qe_key == 'techbd':
+        qe_key = 'healthelink'
+    label = QE_LABEL.get(qe_key, qe_key)
+    if label in EXCLUDE_QES:
+        continue
+    vol_agg[label]['ccd'] += int(r['ccd_in_pdr'])
+    vol_agg[label]['trn'] += int(r['trn_in_pdr'])
+    vol_agg[label]['lab'] += int(r['lab_in_pdr'])
+    dates_seen.add(r['date'])
+
+# Merge ADT totals from reportonadt.json
+adt_raw = load_json('SQLExamples/reportonadt.json')
+adt_by_qe = defaultdict(int)
+for r in adt_raw['rows']:
+    label = QE_LABEL_ADT.get(r['qe'], r['qe'])
+    if label in EXCLUDE_QES:
+        continue
+    adt_by_qe[label] += int(r['adt_count'])
+for label, adt_total in adt_by_qe.items():
+    vol_agg[label]['adt'] = adt_total
+
+# Build date range string from actual data
+sorted_dates = sorted(dates_seen)
+if sorted_dates:
+    d0 = datetime.strptime(sorted_dates[0], '%Y-%m-%d')
+    d1 = datetime.strptime(sorted_dates[-1], '%Y-%m-%d')
+    date_range = f"{d0.strftime('%b')} {d0.day} \u2013 {d1.strftime('%b')} {d1.day}, {d1.year}"
+else:
+    date_range = 'unknown'
+
+# Build rows sorted by total DESC
+vol_rows = []
+for qe_label, counts in vol_agg.items():
+    total = counts['ccd'] + counts['trn'] + counts['lab'] + counts['adt']
+    vol_rows.append({'qe': qe_label, 'ccd': counts['ccd'], 'trn': counts['trn'],
+                     'lab': counts['lab'], 'adt': counts['adt']})
+vol_rows.sort(key=lambda r: -(r['ccd'] + r['trn'] + r['lab'] + r['adt']))
+
+vol_payload = {
+    'rows': vol_rows,
+    'meta': {
+        'date_range': date_range,
+        'scanned_gb': vol_raw['scanned_gb'],
+        'source_sql': 'DailyVolumeByQE-28Day-SingleSnapshot-ExcludeOrphans.sql'
+    }
+}
+n = write_js('vol_data.js', 'VOL', vol_payload,
+             'Re-run build_reports.py after refreshing SQLExamples/DailyVolumeByQE*.json')
+grand = sum(r['ccd'] + r['trn'] + r['lab'] + r['adt'] for r in vol_rows)
+print(f'Wrote vol_data.js ({n:,} chars, {len(vol_rows)} QEs, {grand:,} total messages)')
+print(f'  Date range: {date_range}  |  Scanned: {vol_raw["scanned_gb"]:.2f} GB')

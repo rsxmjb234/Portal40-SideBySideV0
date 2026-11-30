@@ -248,7 +248,7 @@ VOLUME_SECTION = """
       <div class="report-card full">
         <div class="report-title">Volume by QE &mdash; Highest Level</div>
         <div class="report-sub" style="margin:3px 0 16px">
-          28-day total &middot; Oct&nbsp;18&nbsp;&ndash;&nbsp;Nov&nbsp;14,&nbsp;2026 &middot; Verato-matched sources only
+          <span id="vol-subtitle"></span>
         </div>
         <div id="vol-chart"></div>
         <div class="vol-legend">
@@ -259,7 +259,7 @@ VOLUME_SECTION = """
         </div>
         <div class="report-meta">
           Source: <code>DailyVolumeByQE-28Day-SingleSnapshot-ExcludeOrphans.sql</code>
-          &middot; 47.24&nbsp;GB scanned &middot; excludes backload &amp; orphan sources
+          &middot; <span id="vol-meta-gb"></span> scanned &middot; excludes backload &amp; orphan sources
         </div>
       </div>
 
@@ -350,15 +350,23 @@ VOLUME_SECTION = """
 # Report 1 render script â€” plain string (JS braces safe here)
 # ============================================================
 REPORT1_SCRIPT = """
+  <script src="./vol_data.js"></script>
   <script>
   (function () {
-    var rows = [
-      { qe: "Healthix",           ccd: 6856187, trn: 3691902, lab: 5822179, adt: 11822038 },
-      { qe: "HealtheConnections", ccd: 4064234, trn: 2946189, lab: 4940467, adt: 5814192 },
-      { qe: "HEALTHeLINK",        ccd: 1001590, trn:  989702, lab: 1857966, adt: 4992149 },
-      { qe: "Hixny",              ccd: 2497901, trn:   86968, lab: 1177507, adt: 1442585 },
-      { qe: "Bronx RHIO",         ccd:  832486, trn: 1191999, lab: 1209660, adt: 1882379 }
-    ];
+    if (!window.VOL) return;
+    var rows = window.VOL.rows;
+    var meta = window.VOL.meta;
+
+    // Populate dynamic subtitle and meta spans
+    var subtitleEl = document.getElementById('vol-subtitle');
+    if (subtitleEl && meta.date_range) {
+      subtitleEl.innerHTML = '28-day total &middot; ' + meta.date_range + ' &middot; Verato-matched sources only';
+    }
+    var gbEl = document.getElementById('vol-meta-gb');
+    if (gbEl && meta.scanned_gb != null) {
+      gbEl.textContent = meta.scanned_gb.toFixed(2) + '\\u00a0GB';
+    }
+
     rows.sort(function(a, b) {
       return (b.ccd + b.trn + b.lab + b.adt) - (a.ccd + a.trn + a.lab + a.adt);
     });
