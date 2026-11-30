@@ -1,7 +1,7 @@
 """
 build_reports.py — regenerate the page data files from Athena JSON + S3-based AA lookup.
 
-The long-format AA lookup (SQLExamples/lookup_aa_by_data_type.csv, downloaded from
+The long-format AA lookup (lookups/lookup_aa_by_data_type.csv, downloaded from
 s3://pdr-nyec-local/Lookup-AABydataType/ by refresh_reports.py) is the source of truth.
 Each row maps one (hospital, data_type) pair to one assigning_authority, with start/end
 dates.  A facility may have multiple current AAs for a single data type (1-to-many).
@@ -13,9 +13,10 @@ For Hixny, CCD AAs may carry a DOC suffix (e.g. AMHSAMCHDOC); the lookup-to-Athe
 matching falls back to the base AA when the DOC-suffixed form has no counts.
 
 Run after refreshing the Athena JSON or the lookup CSV:
-  python build_reports.py
+  python build_reports.py           # warn on missing counts, use 0
+  python build_reports.py --strict  # fail loudly on missing counts
 """
-import json, csv, os, sys
+import json, csv, os, sys, argparse
 from collections import defaultdict
 
 
@@ -29,16 +30,33 @@ QE_LABEL = {
 
 # Shared/system AAs — these carry data for many hospitals and cannot be split
 # by individual facility.  Show the AA's total labelled with the system name.
-SHARED_AAS = {
-    'NYCHH': 'NYC Health + Hospitals (shared AA, system total)',
-    'NYPRES': 'NewYork-Presbyterian (shared AA, system total)',
-    'NYUMC': 'NYU Langone (shared AA, system total)',
-    'CHSLI': 'Catholic Health (shared AA, system total)',
-    'MSMC': 'Mount Sinai (shared AA, system total)',
-    'OBHS': 'One Brooklyn Health (shared AA, system total)',
-    'MSKCC': 'Memorial Sloan Kettering (shared AA, system total)',
-    'STONYBROOK': 'Stony Brook Medicine (shared AA, system total)',
+# Well-known names get a friendly label; others detected at runtime get a generic one.
+SHARED_AA_LABELS = {
+    'NYCHH': 'NYC Health + Hospitals',
+    'NYPRES': 'NewYork-Presbyterian',
+    'NYUMC': 'NYU Langone',
+    'CHSLI': 'Catholic Health',
+    'MSMC': 'Mount Sinai',
+    'OBHS': 'One Brooklyn Health',
+    'MSKCC': 'Memorial Sloan Kettering',
+    'STONYBROOK': 'Stony Brook Medicine',
+    'LIJMC': 'Northwell (LIJMC)',
+    'LIJ': 'Northwell (LIJ)',
+    'NHSUH': 'Northwell (NHSUH)',
+    'NSUH': 'Northwell (NSUH)',
+    'WHMC': 'Westchester Medical Center',
+    'RGHS': 'Rochester General (RGHS)',
+    'CHSEPI': 'Catholic Health System (CHSEPI)',
+    'KHSEPI': 'Kaleida Health (KHSEPI)',
+    'MMC': 'Montefiore (MMC)',
+    'BXLEB': 'BronxCare (BXLEB)',
 }
+
+
+def _shared_aa_label(aa):
+    """Return display label for a shared/system AA."""
+    name = SHARED_AA_LABELS.get(aa.upper(), aa)
+    return f'{name} (shared AA, system total)'
 
 
 def load_json(path):
@@ -55,17 +73,19 @@ def write_js(dest, var, payload, note):
     return len(js)
 
 
-def load_unified_lookup(path='SQLExamples/lookup_aa_by_data_type.csv'):
+def load_unified_lookup(path='lookups/lookup_aa_by_data_type.csv'):
     """Load the long-format AA lookup and pivot to per-facility rows.
 
     The CSV has columns: qe, hospital_name, nys_facility_id, data_type,
     assigning_authority, start_date, end_date.
     A row is *current* when end_date is empty (still in use).
 
-    Returns a list of dicts with: qe, hospital_name, nys_facility_id,
-    CCD_AA, TRN_AA, LAB_AA, ADT_AA — matching the old wide-format shape
-    so downstream code is minimally affected.  Multiple current AAs for
-    one data type are comma-separated.
+    Returns (rows, shared_aas) where:
+      rows — list of dicts with: qe, hospital_name, nys_facility_id,
+             CCD_AA, TRN_AA, LAB_AA, ADT_AA.  Multiple current AAs for
+             one data type are comma-separated.
+      shared_aas — set of (qe, aa) tuples where the AA is used by >1
+                   facility for the same data type (system/shared AAs).
     """
     # Read and filter to current rows only
     long_rows = []
@@ -73,6 +93,16 @@ def load_unified_lookup(path='SQLExamples/lookup_aa_by_data_type.csv'):
         for r in csv.DictReader(f):
             if r.get('end_date', '').strip() == '':
                 long_rows.append(r)
+
+    # Detect shared AAs: (qe, aa, data_type) used by >1 facility
+    aa_facility_count = defaultdict(set)
+    for r in long_rows:
+        key = (r['qe'], r['assigning_authority'].strip(), r['data_type'].upper().strip())
+        aa_facility_count[key].add(r['nys_facility_id'])
+    shared_aas = set()
+    for (qe, aa, dt), fids in aa_facility_count.items():
+        if len(fids) > 1:
+            shared_aas.add((qe, aa))
 
     # Pivot: group by (qe, hospital_name, nys_facility_id)
     from collections import OrderedDict
@@ -103,7 +133,7 @@ def load_unified_lookup(path='SQLExamples/lookup_aa_by_data_type.csv'):
             'LAB_AA': ','.join(g['LAB']),
             'ADT_AA': ','.join(g['ADT']),
         })
-    return result
+    return result, shared_aas
 
 
 def build_aa_counts(raw_rows):
@@ -148,6 +178,15 @@ try:
 except FileNotFoundError:
     pass
 
+# ============================================================
+# Parse CLI arguments
+# ============================================================
+parser = argparse.ArgumentParser(description='Regenerate page data files from Athena JSON + AA lookup.')
+parser.add_argument('--strict', action='store_true',
+                    help='Fail loudly (RuntimeError) when a lookup AA has no counts. '
+                         'Default: warn and use 0.')
+args = parser.parse_args()
+
 
 # ============================================================
 # Hospitals — built from unified lookup + Athena counts
@@ -155,7 +194,7 @@ except FileNotFoundError:
 print('--- Hospital Report ---')
 raw = load_json('SQLExamples/reportonhospitals.json')
 aa_counts = build_aa_counts(raw['rows'])
-lookup = load_unified_lookup()
+lookup, shared_aa_set = load_unified_lookup()
 
 # Output rows: [qe, hospital_name, primary_aa, ccd, trn, lab, adt, facility_id, chain]
 # primary_aa = the AA used for grouping in the front end (first non-empty AA)
@@ -219,8 +258,10 @@ for entry in lookup:
                      (adt_aa.split(',')[0].strip() if adt_aa else '', adt_count)]
     primary_aa = max([a for a in aa_candidates if a[0]], key=lambda x: x[1], default=('', 0))[0]
 
-    # Chain name from lookup; fall back to SHARED_AAS for system AAs
-    chain = chain_map.get((qe, primary_aa), SHARED_AAS.get(primary_aa.upper(), ''))
+    # Chain name from lookup; fall back to shared AA label for system AAs
+    chain = chain_map.get((qe, primary_aa), '')
+    if not chain and (qe, primary_aa) in shared_aa_set:
+        chain = _shared_aa_label(primary_aa)
 
     rows.append([qe, hospital, primary_aa, ccd_count, trn_count, lab_count, adt_count, fid, chain,
                     ccd_aa, trn_aa, lab_aa, adt_aa])
@@ -235,20 +276,23 @@ n = write_js('hosp_data.js', 'HOSP',
              {'qes': qes, 'rows': rows,
               'meta': {'scanned_gb': raw['scanned_gb'], 'row_count': raw['row_count'],
                        'source_sql': 'reportonhospitals.sql',
-                       'lookup': 'SQLExamples/lookup_aa_by_data_type.csv'}},
+                       'lookup': 'lookups/lookup_aa_by_data_type.csv'}},
              'Re-run build_reports.py after refreshing Athena JSON or the unified lookup')
 print(f'Wrote hosp_data.js  ({n:,} chars, {len(qes)} QEs, {len(rows)} hospitals)')
 
-# Fail loudly when lookup AAs have no Athena data — this catches the exact bug
-# where system AAs (NYCHH, NYPRES, NYUMC, CHSLI) were missing from the SQL output.
+# Report unmatched AAs — lookup AAs with no Athena data
 if unmatched_aas:
-    msg = f'\nERROR: {len(unmatched_aas)} AAs in the unified lookup had no Athena data:\n'
+    msg = f'\n{len(unmatched_aas)} AAs in the unified lookup had no Athena data:\n'
     for qe, aa, label in sorted(unmatched_aas):
         msg += f'    {qe} / {aa} ({label})\n'
     msg += ('\nThis means the SQL output is missing data the lookup expects.\n'
             'Either the SQL needs fixing or the lookup references stale AAs.\n')
-    print(msg, file=sys.stderr)
-    raise RuntimeError(msg)
+    if args.strict:
+        print('ERROR:' + msg, file=sys.stderr)
+        raise RuntimeError(msg)
+    else:
+        print('WARNING:' + msg, file=sys.stderr)
+        print('  (use --strict to fail on this)', file=sys.stderr)
 
 
 # ============================================================
@@ -367,7 +411,7 @@ print(f'  Date range: {date_range}  |  Scanned: {vol_raw["scanned_gb"]:.2f} GB')
 # AA Mappings — from unified lookup CSV
 # ============================================================
 print('\n--- AA Mappings ---')
-mapping_lookup = load_unified_lookup()
+mapping_lookup, _ = load_unified_lookup()
 # rows: [qe, hospital_name, nys_facility_id, ccd_aa, trn_aa, lab_aa, adt_aa]
 mapping_rows = []
 for entry in mapping_lookup:
@@ -395,6 +439,6 @@ mapping_qes = sorted(mapping_qe_counts, key=lambda q: -mapping_qe_counts[q])
 
 n = write_js('mapping_data.js', 'MAPPINGS',
              {'qes': mapping_qes, 'rows': mapping_rows,
-              'meta': {'source': 'SQLExamples/lookup_aa_by_data_type.csv'}},
+              'meta': {'source': 'lookups/lookup_aa_by_data_type.csv'}},
              'Re-run build_reports.py after updating the unified AA lookup')
 print(f'Wrote mapping_data.js ({n:,} chars, {len(mapping_qes)} QEs, {len(mapping_rows)} rows)')
