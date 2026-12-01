@@ -275,8 +275,8 @@ VOLUME_SECTION = """
       <div class="report-card full" id="hosp-report" data-report-id="hospital-volume">
         <div class="report-title">Hospital Volume by Data Type &mdash; Prototype</div>
         <div class="report-sub" style="margin:3px 0 16px">
-          Article&nbsp;28 hospitals &middot; CCD,&nbsp;TRN,&nbsp;LAB:&nbsp;last&nbsp;10&nbsp;days&nbsp;(PDR&nbsp;S3&nbsp;inventory) &middot; ADT:&nbsp;Aug&ndash;Oct&nbsp;2026&nbsp;snapshot&nbsp;(lookup_adt_counts) &middot; filter by QE
-          <br><span style="color:#b45309;font-size:10.5px">Note: production version would show a 10-day rolling window for all data types including ADT.</span>
+          Article&nbsp;28 hospitals &middot; CCD,&nbsp;TRN,&nbsp;LAB:&nbsp;Nov&nbsp;15&ndash;24,&nbsp;2026&nbsp;(PDR&nbsp;S3&nbsp;inventory) &middot; ADT:&nbsp;10-day&nbsp;avg&nbsp;from&nbsp;Aug&ndash;Oct&nbsp;2026&nbsp;snapshot &middot; filter by QE
+          <br><span style="color:#b45309;font-size:10.5px">Prototype: ADT data represents average 10-day volume between Aug and Oct 2026. CCD, TRN and LAB represent actual PDR data between Nov&nbsp;15 and Nov&nbsp;24. Production version would show a 10-day rolling window for all data types including ADT.</span>
         </div>
         <div class="qe-tabs" id="hosp-tabs"></div>
         <div id="hosp-badge" style="margin-bottom:10px"></div>
