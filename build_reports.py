@@ -198,6 +198,12 @@ aa_counts = build_aa_counts(raw['rows'])
 lookup, shared_aa_set = load_unified_lookup()
 
 # Build ADT counts from the ADT snapshot (separate source)
+# The snapshot covers Aug-Oct 2026 (~92 days). Scale to 10-day equivalent
+# so ADT is comparable to the 10-day CCD/TRN/LAB window.
+ADT_SNAPSHOT_DAYS = 92  # Aug 1 - Oct 31 2026
+ADT_TARGET_DAYS = 10
+ADT_SCALE = ADT_TARGET_DAYS / ADT_SNAPSHOT_DAYS
+
 adt_by_qe_aa = {}
 try:
     adt_raw = load_json('SQLExamples/reportonadt.json')
@@ -205,10 +211,10 @@ try:
         qe_slug = r.get('qe', '')
         label = QE_LABEL.get(qe_slug, qe_slug)
         aa = r['assigning_authority'].upper().strip()
-        count = int(r['adt_count'])
+        count = int(int(r['adt_count']) * ADT_SCALE)  # scale to 10-day equivalent
         key = (label, aa)
         adt_by_qe_aa[key] = adt_by_qe_aa.get(key, 0) + count
-    print(f'  ADT snapshot loaded: {len(adt_by_qe_aa)} (qe, aa) pairs')
+    print(f'  ADT snapshot loaded: {len(adt_by_qe_aa)} (qe, aa) pairs, scaled {ADT_SNAPSHOT_DAYS}d -> {ADT_TARGET_DAYS}d')
 except Exception as e:
     print(f'  ADT snapshot not available: {e}')
 
