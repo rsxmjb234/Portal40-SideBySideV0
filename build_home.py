@@ -901,6 +901,9 @@ MAPPING_SECTION = """
           <br>A dash (<b>&mdash;</b>) means no AA is mapped for that hospital and data type, which means
           <b>no data of that type is arriving in PDR</b> for that hospital. The lookup was cleaned to remove
           all zero-data entries, so every AA shown here has confirmed data behind it.
+          <br>To ensure completeness, we searched every known AA for every data type &mdash; so if a hospital
+          has 3 known AAs for ADT and 2 for CCD, we checked all 5 of those for TRNs (and every other type)
+          before marking it as a dash. No hidden data was found on any alternate AA.
         </div>
       </div>
     </div><!-- /report-grid -->
