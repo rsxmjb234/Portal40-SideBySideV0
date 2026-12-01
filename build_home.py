@@ -279,8 +279,9 @@ VOLUME_SECTION = """
           <br><span style="color:#b45309;font-size:10.5px">Prototype: ADT data represents average 10-day volume between Aug and Oct 2026. CCD, TRN and LAB represent actual PDR data between Nov 19 and Nov 28. Production version would show a 10-day rolling window for all data types including ADT.</span>
           <br><span style="font-size:10.5px;color:#6b7280;line-height:1.6;margin-top:4px;display:inline-block">
             Hospital-to-AA mappings are driven by a single
-            <a href="https://us-east-1.console.aws.amazon.com/s3/object/pdr-nyec-local?prefix=Lookup-AABydataType/UnifiedHospitalAALookup.csv" target="_blank" rel="noopener" style="color:#00A3E0">lookup file in S3</a>
-            (<code>pdr_inventory.lookup_aa_by_data_type</code>).
+            <a href="#report=aa-mappings" style="color:#00A3E0">lookup table</a>
+            (Athena: <code>pdr_inventory.lookup_aa_by_data_type</code> &middot;
+            S3: <code>s3://pdr-nyec-local/Lookup-AABydataType/UnifiedHospitalAALookup.csv</code>).
             The goal: a report like this where each QE can see its hospitals&rsquo; contributions by data type and quickly spot anomalies &mdash;
             a hospital that stops sending, a data type that drops to zero, or a new source that comes online.
           </span>
@@ -847,8 +848,8 @@ MAPPING_SECTION = """
           </table>
         </div>
         <div class="report-meta" style="margin-top:14px">
-          Source: <code>lookups/UnifiedHospitalAALookup.csv</code>
-          &middot; will migrate to <code>pdr_inventory.lookup_aa_by_data_type</code>
+          Athena: <code>pdr_inventory.lookup_aa_by_data_type</code>
+          &middot; S3: <code>s3://pdr-nyec-local/Lookup-AABydataType/UnifiedHospitalAALookup.csv</code>
         </div>
       </div>
     </div><!-- /report-grid -->"""
