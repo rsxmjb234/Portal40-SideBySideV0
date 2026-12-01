@@ -277,6 +277,13 @@ VOLUME_SECTION = """
         <div class="report-sub" style="margin:3px 0 16px">
           Article&nbsp;28 hospitals &middot; CCD,&nbsp;TRN,&nbsp;LAB:&nbsp;Nov&nbsp;15&ndash;24,&nbsp;2026&nbsp;(PDR&nbsp;S3&nbsp;inventory) &middot; ADT:&nbsp;10-day&nbsp;avg&nbsp;from&nbsp;Aug&ndash;Oct&nbsp;2026&nbsp;snapshot &middot; filter by QE
           <br><span style="color:#b45309;font-size:10.5px">Prototype: ADT data represents average 10-day volume between Aug and Oct 2026. CCD, TRN and LAB represent actual PDR data between Nov&nbsp;15 and Nov&nbsp;24. Production version would show a 10-day rolling window for all data types including ADT.</span>
+          <br><span style="font-size:10.5px;color:#6b7280;line-height:1.6;margin-top:4px;display:inline-block">
+            Hospital-to-AA mappings are driven by a single
+            <a href="https://us-east-1.console.aws.amazon.com/s3/object/pdr-nyec-local?prefix=Lookup-AABydataType/UnifiedHospitalAALookup.csv" target="_blank" rel="noopener" style="color:#00A3E0">lookup file in S3</a>
+            (<code>pdr_inventory.lookup_aa_by_data_type</code>).
+            The goal: a report like this where each QE can see its hospitals&rsquo; contributions by data type and quickly spot anomalies &mdash;
+            a hospital that stops sending, a data type that drops to zero, or a new source that comes online.
+          </span>
         </div>
         <div class="qe-tabs" id="hosp-tabs"></div>
         <div id="hosp-badge" style="margin-bottom:10px"></div>
