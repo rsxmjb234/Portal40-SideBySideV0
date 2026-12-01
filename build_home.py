@@ -253,7 +253,7 @@ VOLUME_SECTION = """
     <div class="report-grid">
 
       <!-- Report 1: Volume by QE \u2013 Highest Level (hardcoded from Athena run) -->
-      <div class="report-card full">
+      <div class="report-card full" id="vol-report" data-report-id="volume-by-qe">
         <div class="report-title">Volume by QE &mdash; Highest Level</div>
         <div class="report-sub" style="margin:3px 0 16px">
           <span id="vol-subtitle"></span>
@@ -272,7 +272,7 @@ VOLUME_SECTION = """
       </div>
 
       <!-- Report 2: Hospital Volume \u2013 Last 10 Days -->
-      <div class="report-card full" id="hosp-report">
+      <div class="report-card full" id="hosp-report" data-report-id="hospital-volume">
         <div class="report-title">Hospital Volume by Data Type &mdash; Prototype</div>
         <div class="report-sub" style="margin:3px 0 16px">
           Article&nbsp;28 hospitals &middot; CCD,&nbsp;TRN,&nbsp;LAB:&nbsp;last&nbsp;10&nbsp;days&nbsp;(PDR&nbsp;S3&nbsp;inventory) &middot; ADT:&nbsp;Aug&ndash;Oct&nbsp;2026&nbsp;snapshot&nbsp;(lookup_adt_counts) &middot; filter by QE
@@ -297,7 +297,7 @@ VOLUME_SECTION = """
       </div>
 
       <!-- Report 3: Non-Hospital Sources - Last 10 Days -->
-      <div class="report-card full" id="nonhosp-report">
+      <div class="report-card full" id="nonhosp-report" data-report-id="non-hospital">
         <div class="report-title">Non-Hospital Sources &mdash; Last 10 Days</div>
         <div class="report-sub" style="margin:3px 0 16px">
           Nov&nbsp;4&nbsp;&ndash;&nbsp;Nov&nbsp;13,&nbsp;2026 &middot; every non-hospital assigning authority with data in PDR &middot; CCD&nbsp;+&nbsp;TRN&nbsp;+&nbsp;LAB&nbsp;+&nbsp;ADT &middot; filter by QE
@@ -322,7 +322,7 @@ VOLUME_SECTION = """
 
 
       <!-- Report 4: ADT Volume by Facility (snapshot) -->
-      <div class="report-card full" id="adt-report">
+      <div class="report-card full" id="adt-report" data-report-id="adt-volume">
         <div class="report-title">ADT Volume by Facility</div>
         <div class="report-sub" style="margin:3px 0 16px">
           Aug&nbsp;&ndash;&nbsp;Oct&nbsp;2026 (3-month snapshot) &middot; filter by QE
@@ -704,8 +704,39 @@ REPORT4_SCRIPT = """
 # ============================================================
 EXPAND_SCRIPT = """
   <script>
-  /* Expand any report card to fullscreen */
+  /* Expand any report card to fullscreen — with shareable URL hash */
   (function () {
+    var SECTION_FOR = {
+      'volume-by-qe': '#volume-reports',
+      'hospital-volume': '#volume-reports',
+      'non-hospital': '#volume-reports',
+      'adt-volume': '#volume-reports',
+      'aa-mappings': '#aa-mappings'
+    };
+
+    function rid(card) { return card.getAttribute('data-report-id') || ''; }
+
+    function doExpand(card, btn) {
+      card.classList.add('fullscreen');
+      document.body.classList.add('has-fullscreen');
+      btn.innerHTML = '&#x2716;';
+      card._scrollY = window.scrollY;
+      window.scrollTo(0, 0);
+      var id = rid(card);
+      if (id) history.replaceState(null, '', '#report=' + id);
+    }
+
+    function doCollapse(card, btn, updateHash) {
+      card.classList.remove('fullscreen');
+      document.body.classList.remove('has-fullscreen');
+      btn.innerHTML = '&#x26F6;';
+      if (updateHash !== false) {
+        var sec = SECTION_FOR[rid(card)] || '';
+        history.replaceState(null, '', sec || location.pathname + location.search);
+      }
+      window.scrollTo(0, card._scrollY || 0);
+    }
+
     document.querySelectorAll('.report-card').forEach(function(card) {
       if (card.classList.contains('soon')) return;
       var btn = document.createElement('button');
@@ -715,27 +746,63 @@ EXPAND_SCRIPT = """
       btn.innerHTML = '&#x26F6;';
       btn.addEventListener('click', function(e) {
         e.stopPropagation();
-        var isFS = card.classList.toggle('fullscreen');
-        document.body.classList.toggle('has-fullscreen', isFS);
-        btn.innerHTML = isFS ? '&#x2716;' : '&#x26F6;';
-        if (isFS) {
-          card._scrollY = window.scrollY;
-          window.scrollTo(0, 0);
+        if (card.classList.contains('fullscreen')) {
+          doCollapse(card, btn);
         } else {
-          window.scrollTo(0, card._scrollY || 0);
+          var prev = document.querySelector('.report-card.fullscreen');
+          if (prev) doCollapse(prev, prev.querySelector('.expand-btn'), false);
+          doExpand(card, btn);
         }
       });
       card.appendChild(btn);
     });
+
     document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape') {
         var fs = document.querySelector('.report-card.fullscreen');
-        if (fs) {
+        if (fs) doCollapse(fs, fs.querySelector('.expand-btn'));
+      }
+    });
+
+    // On load: open the report named in the URL hash
+    function openFromHash() {
+      var h = location.hash;
+      if (!h || h.indexOf('#report=') !== 0) return;
+      var id = h.substring(8);
+      var card = document.querySelector('.report-card[data-report-id="' + id + '"]');
+      if (!card) return;
+      var btn = card.querySelector('.expand-btn');
+      if (btn && !card.classList.contains('fullscreen')) {
+        doExpand(card, btn);
+        card.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+    openFromHash();
+
+    // Handle browser back / forward
+    window.addEventListener('hashchange', function() {
+      var h = location.hash;
+      var fs = document.querySelector('.report-card.fullscreen');
+      if (h && h.indexOf('#report=') === 0) {
+        var id = h.substring(8);
+        var target = document.querySelector('.report-card[data-report-id="' + id + '"]');
+        if (fs && fs !== target) {
           fs.classList.remove('fullscreen');
           document.body.classList.remove('has-fullscreen');
           fs.querySelector('.expand-btn').innerHTML = '&#x26F6;';
-          window.scrollTo(0, fs._scrollY || 0);
         }
+        if (target && !target.classList.contains('fullscreen')) {
+          target.classList.add('fullscreen');
+          document.body.classList.add('has-fullscreen');
+          target.querySelector('.expand-btn').innerHTML = '&#x2716;';
+          target._scrollY = window.scrollY;
+          window.scrollTo(0, 0);
+        }
+      } else if (fs) {
+        fs.classList.remove('fullscreen');
+        document.body.classList.remove('has-fullscreen');
+        fs.querySelector('.expand-btn').innerHTML = '&#x26F6;';
+        window.scrollTo(0, fs._scrollY || 0);
       }
     });
   })();
@@ -752,19 +819,22 @@ MAPPING_SECTION = """
       Source: <code>lookups/UnifiedHospitalAALookup.csv</code>
     </div>
     <div class="report-grid">
-      <div class="report-card full" id="mapping-report">
+      <div class="report-card full" id="mapping-report" data-report-id="aa-mappings">
         <div class="report-title">Hospital &rarr; AA Lookup</div>
         <div class="report-sub" style="margin:3px 0 16px">
           Assigning Authority by document type &middot; filter by QE
         </div>
         <div class="qe-tabs" id="map-tabs"></div>
         <div id="map-badge" style="margin-bottom:10px"></div>
-        <input class="map-search" id="map-search" type="text" placeholder="Search hospital name or AA code\u2026" autocomplete="off">
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
+          <input class="map-search" id="map-search" type="text" placeholder="Search hospital name or AA code\u2026" autocomplete="off" style="flex:1">
+          <button id="map-export" style="padding:5px 14px;font-size:12px;font-weight:600;border:1px solid #d1d5db;border-radius:6px;background:#fff;cursor:pointer;white-space:nowrap">Export CSV</button>
+        </div>
         <div class="hosp-wrap">
           <table class="hosp-tbl map-tbl">
             <thead><tr>
-              <th>Hospital Name</th><th>Facility&nbsp;ID</th>
-              <th>CCD&nbsp;AA</th><th>TRN&nbsp;AA</th><th>LAB&nbsp;AA</th><th>ADT&nbsp;AA</th>
+              <th style="cursor:pointer" data-col="0">Hospital Name</th><th style="cursor:pointer" data-col="1">Facility&nbsp;ID</th>
+              <th style="cursor:pointer" data-col="2">CCD&nbsp;AA</th><th style="cursor:pointer" data-col="3">TRN&nbsp;AA</th><th style="cursor:pointer" data-col="4">LAB&nbsp;AA</th><th style="cursor:pointer" data-col="5">ADT&nbsp;AA</th>
             </tr></thead>
             <tbody id="map-tbody"></tbody>
           </table>
@@ -782,7 +852,7 @@ MAPPING_SECTION = """
 MAPPING_SCRIPT = """
   <script src="./mapping_data.js"></script>
   <script>
-  /* AA Mappings render */
+  /* AA Mappings render — sortable columns + CSV export */
   (function () {
     if (!window.MAPPINGS) return;
     var D = window.MAPPINGS;
@@ -792,6 +862,8 @@ MAPPING_SCRIPT = """
     };
     var current = D.qes[0];
     var searchTerm = '';
+    var sortCol = 1;    // default: Facility ID
+    var sortAsc = true; // ascending
 
     function esc(s) {
       return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -802,20 +874,57 @@ MAPPING_SCRIPT = """
       return '<td class="aa">' + esc(val) + '</td>';
     }
 
-    function render(qe) {
-      // row: [qe, hospital_name, nys_facility_id, ccd_aa, trn_aa, lab_aa, adt_aa]
+    // Map display column index to data array index
+    // col 0 -> r[1] hospital_name, col 1 -> r[2] facility_id,
+    // col 2 -> r[3] ccd_aa, col 3 -> r[4] trn_aa, col 4 -> r[5] lab_aa, col 5 -> r[6] adt_aa
+    var colMap = [1, 2, 3, 4, 5, 6];
+
+    function sortRows(rows) {
+      var di = colMap[sortCol];
+      var dir = sortAsc ? 1 : -1;
+      rows.sort(function(a, b) {
+        var va = a[di] || '', vb = b[di] || '';
+        if (sortCol === 1) {
+          var na = parseInt(va, 10) || 0, nb = parseInt(vb, 10) || 0;
+          return (na - nb) * dir;
+        }
+        return va.localeCompare(vb) * dir;
+      });
+      return rows;
+    }
+
+    var headerLabels = ['Hospital Name', 'Facility&nbsp;ID',
+      'CCD&nbsp;AA', 'TRN&nbsp;AA', 'LAB&nbsp;AA', 'ADT&nbsp;AA'];
+
+    function updateHeaders() {
+      var ths = document.querySelectorAll('#mapping-report .map-tbl thead th');
+      for (var i = 0; i < ths.length; i++) {
+        var arrow = '';
+        if (i === sortCol) arrow = sortAsc ? ' \\u25B2' : ' \\u25BC';
+        ths[i].innerHTML = headerLabels[i] + arrow;
+      }
+    }
+
+    function getFilteredRows(qe) {
       var rows = D.rows.filter(function(r) { return r[0] === qe; });
-      var lowerSearch = searchTerm.toLowerCase();
-      if (lowerSearch) {
+      var lc = searchTerm.toLowerCase();
+      if (lc) {
         rows = rows.filter(function(r) {
-          return r[1].toLowerCase().indexOf(lowerSearch) >= 0
-            || r[2].toLowerCase().indexOf(lowerSearch) >= 0
-            || (r[3] && r[3].toLowerCase().indexOf(lowerSearch) >= 0)
-            || (r[4] && r[4].toLowerCase().indexOf(lowerSearch) >= 0)
-            || (r[5] && r[5].toLowerCase().indexOf(lowerSearch) >= 0)
-            || (r[6] && r[6].toLowerCase().indexOf(lowerSearch) >= 0);
+          return r[1].toLowerCase().indexOf(lc) >= 0
+            || r[2].toLowerCase().indexOf(lc) >= 0
+            || (r[3] && r[3].toLowerCase().indexOf(lc) >= 0)
+            || (r[4] && r[4].toLowerCase().indexOf(lc) >= 0)
+            || (r[5] && r[5].toLowerCase().indexOf(lc) >= 0)
+            || (r[6] && r[6].toLowerCase().indexOf(lc) >= 0);
         });
       }
+      return rows;
+    }
+
+    function render(qe) {
+      var rows = getFilteredRows(qe);
+      sortRows(rows);
+      updateHeaders();
 
       document.getElementById('map-badge').innerHTML =
         '<span class="hosp-badge">' + rows.length + ' hospital' + (rows.length !== 1 ? 's' : '') + '</span>';
@@ -839,6 +948,17 @@ MAPPING_SCRIPT = """
       });
     }
 
+    // Sortable column headers
+    document.querySelectorAll('#mapping-report .map-tbl thead th').forEach(function(th) {
+      th.addEventListener('click', function() {
+        var col = parseInt(th.dataset.col, 10);
+        if (sortCol === col) { sortAsc = !sortAsc; }
+        else { sortCol = col; sortAsc = true; }
+        render(current);
+      });
+    });
+
+    // QE tabs
     var tabs = document.getElementById('map-tabs');
     D.qes.forEach(function(qe) {
       var btn = document.createElement('button');
@@ -849,9 +969,34 @@ MAPPING_SCRIPT = """
       tabs.appendChild(btn);
     });
 
+    // Search filter
     document.getElementById('map-search').addEventListener('input', function(e) {
       searchTerm = e.target.value;
       render(current);
+    });
+
+    // Export CSV of currently visible (filtered + sorted) rows
+    document.getElementById('map-export').addEventListener('click', function() {
+      var rows = getFilteredRows(current);
+      sortRows(rows);
+      var csv = 'Hospital Name,Facility ID,CCD AA,TRN AA,LAB AA,ADT AA\\n';
+      rows.forEach(function(r) {
+        csv += '"' + (r[1]||'').replace(/"/g, '""') + '",'
+             + '"' + (r[2]||'').replace(/"/g, '""') + '",'
+             + '"' + (r[3]||'').replace(/"/g, '""') + '",'
+             + '"' + (r[4]||'').replace(/"/g, '""') + '",'
+             + '"' + (r[5]||'').replace(/"/g, '""') + '",'
+             + '"' + (r[6]||'').replace(/"/g, '""') + '"\\n';
+      });
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = current.replace(/\\s+/g, '_') + '_AA_Mappings.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     });
 
     render(current);
