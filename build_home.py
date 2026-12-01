@@ -275,8 +275,8 @@ VOLUME_SECTION = """
       <div class="report-card full" id="hosp-report" data-report-id="hospital-volume">
         <div class="report-title">Hospital Volume by Data Type &mdash; Prototype</div>
         <div class="report-sub" style="margin:3px 0 16px">
-          Article&nbsp;28 hospitals &middot; CCD,&nbsp;TRN,&nbsp;LAB:&nbsp;Nov&nbsp;16&ndash;Nov&nbsp;25,&nbsp;2026&nbsp;(PDR&nbsp;S3&nbsp;inventory) &middot; ADT:&nbsp;10-day&nbsp;avg&nbsp;from&nbsp;Aug&ndash;Oct&nbsp;2026&nbsp;snapshot &middot; filter by QE
-          <br><span style="color:#b45309;font-size:10.5px">Prototype: ADT data represents average 10-day volume between Aug and Oct 2026. CCD, TRN and LAB represent actual PDR data between Nov 16 and Nov 25. Production version would show a 10-day rolling window for all data types including ADT.</span>
+          Article&nbsp;28 hospitals &middot; CCD,&nbsp;TRN,&nbsp;LAB:&nbsp;Nov&nbsp;19&ndash;Nov&nbsp;28,&nbsp;2026&nbsp;(PDR&nbsp;S3&nbsp;inventory) &middot; ADT:&nbsp;10-day&nbsp;avg&nbsp;from&nbsp;Aug&ndash;Oct&nbsp;2026&nbsp;snapshot &middot; filter by QE
+          <br><span style="color:#b45309;font-size:10.5px">Prototype: ADT data represents average 10-day volume between Aug and Oct 2026. CCD, TRN and LAB represent actual PDR data between Nov 19 and Nov 28. Production version would show a 10-day rolling window for all data types including ADT.</span>
           <br><span style="font-size:10.5px;color:#6b7280;line-height:1.6;margin-top:4px;display:inline-block">
             Hospital-to-AA mappings are driven by a single
             <a href="https://us-east-1.console.aws.amazon.com/s3/object/pdr-nyec-local?prefix=Lookup-AABydataType/UnifiedHospitalAALookup.csv" target="_blank" rel="noopener" style="color:#00A3E0">lookup file in S3</a>

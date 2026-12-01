@@ -15,7 +15,7 @@ Goal:
 - Excludes backload and processed/error prefixes.
 
 Single-snapshot approach:
-- Reads ONE recent inventory partition (5 days ago) and filters by submission
+- Reads ONE recent inventory partition (2 days ago) and filters by submission
   date parsed from the S3 key path. last_modified_date is NOT used for the
   date window because it is re-stamped by routine S3 rewrites (see rules.md).
 - 10-day window = [snapshot_day - 10, snapshot_day) — the partial snapshot-
@@ -24,10 +24,10 @@ Single-snapshot approach:
 
 WITH params AS (
     SELECT
-        date_add('day', -5, current_date)   AS snapshot_day,     -- window end (exclusive)
-        date_add('day', -15, current_date)  AS window_start,     -- 10 days before snapshot
+        date_add('day', -2, current_date)   AS snapshot_day,     -- window end (exclusive)
+        date_add('day', -12, current_date)  AS window_start,     -- 10 days before snapshot
         date_format(
-            date_add('day', -5, current_date),
+            date_add('day', -2, current_date),
             '%Y-%m-%d-01-00'
         )                                   AS dt_partition
 ),
