@@ -882,7 +882,11 @@ MAPPING_SECTION = """
         <div id="map-badge" style="margin-bottom:10px"></div>
         <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
           <input class="map-search" id="map-search" type="text" placeholder="Search hospital name or AA code\u2026" autocomplete="off" style="flex:1">
-          <button id="map-export" style="padding:5px 14px;font-size:12px;font-weight:600;border:1px solid #d1d5db;border-radius:6px;background:#fff;cursor:pointer;white-space:nowrap">Export CSV</button>
+          <button id="map-export" style="padding:5px 14px;font-size:12px;font-weight:600;border:1px solid #d1d5db;border-radius:6px;background:#fff;cursor:pointer;white-space:nowrap">Export CSV \u25bc</button>
+          <div id="map-export-menu" style="display:none;position:absolute;right:20px;margin-top:2px;background:#fff;border:1px solid #d1d5db;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.1);z-index:100;overflow:hidden">
+            <button id="map-export-wide" style="display:block;width:100%;padding:8px 16px;border:none;background:none;text-align:left;font-size:12px;cursor:pointer;white-space:nowrap">As displayed (wide format)</button>
+            <button id="map-export-long" style="display:block;width:100%;padding:8px 16px;border:none;background:none;text-align:left;font-size:12px;cursor:pointer;border-top:1px solid #f3f4f6;white-space:nowrap">Database format (one row per data type)</button>
+          </div>
           <button id="map-suggest-btn" style="padding:5px 14px;font-size:12px;font-weight:600;border:1px solid #d1d5db;border-radius:6px;background:#fff;cursor:pointer;white-space:nowrap">Suggest a Change</button>
         </div>
         <div class="hosp-wrap">
@@ -1112,8 +1116,28 @@ MAPPING_SCRIPT = """
       render(current);
     });
 
-    // Export CSV of currently visible (filtered + sorted) rows
-    document.getElementById('map-export').addEventListener('click', function() {
+    // Export dropdown toggle
+    var exportMenu = document.getElementById('map-export-menu');
+    document.getElementById('map-export').addEventListener('click', function(e) {
+      e.stopPropagation();
+      exportMenu.style.display = exportMenu.style.display === 'none' ? 'block' : 'none';
+    });
+    document.addEventListener('click', function() { exportMenu.style.display = 'none'; });
+
+    function downloadCSV(csv, suffix) {
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = current.replace(/\\s+/g, '_') + '_AA_Mappings' + suffix + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Export: wide format (as displayed)
+    document.getElementById('map-export-wide').addEventListener('click', function() {
       var rows = getFilteredRows(current);
       sortRows(rows);
       var csv = 'Hospital Name,Facility ID,CCD AA,TRN AA,LAB AA,ADT AA,SFDC AA\\n';
@@ -1126,15 +1150,34 @@ MAPPING_SCRIPT = """
              + '"' + (r[6]||'').replace(/"/g, '""') + '",'
              + '"' + (r[7]||'').replace(/"/g, '""') + '"\\n';
       });
-      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      var url = URL.createObjectURL(blob);
-      var a = document.createElement('a');
-      a.href = url;
-      a.download = current.replace(/\\s+/g, '_') + '_AA_Mappings.csv';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      downloadCSV(csv, '_wide');
+      exportMenu.style.display = 'none';
+    });
+
+    // Export: long/database format (one row per data type per hospital)
+    document.getElementById('map-export-long').addEventListener('click', function() {
+      var rows = getFilteredRows(current);
+      sortRows(rows);
+      var csv = 'qe,hospital_name,nys_facility_id,data_type,assigning_authority\\n';
+      rows.forEach(function(r) {
+        var qe = current;
+        var name = (r[1]||'').replace(/"/g, '""');
+        var fid = (r[2]||'').replace(/"/g, '""');
+        var types = [['CCD', r[3]], ['TRN', r[4]], ['LAB', r[5]], ['ADT', r[6]]];
+        types.forEach(function(t) {
+          var aa = (t[1]||'').trim();
+          if (!aa) return;
+          // Handle comma-separated AAs (multiple per type)
+          aa.split(',').forEach(function(a) {
+            a = a.trim();
+            if (a) {
+              csv += '"' + qe + '","' + name + '","' + fid + '","' + t[0] + '","' + a.replace(/"/g, '""') + '"\\n';
+            }
+          });
+        });
+      });
+      downloadCSV(csv, '_database');
+      exportMenu.style.display = 'none';
     });
 
     render(current);
