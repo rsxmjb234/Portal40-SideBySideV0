@@ -178,4 +178,4 @@ foreach ($p in $allProfiles) {
     }
 }
 Write-Host ""
-Read-Host "Press Enter to close"
+
