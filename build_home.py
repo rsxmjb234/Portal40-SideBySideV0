@@ -236,9 +236,9 @@ EXTRA_CSS = """
     font-size:12.5px; outline:none; transition:border-color .12s; margin-bottom:14px; }
   .map-search:focus { border-color:var(--brand); }
   .map-tbl { table-layout:fixed; width:100%; }
-  .map-tbl th:nth-child(1), .map-tbl td:nth-child(1) { width:35%; overflow:hidden; text-overflow:ellipsis; }
-  .map-tbl th:nth-child(2), .map-tbl td:nth-child(2) { width:8%; }
-  .map-tbl th:nth-child(n+3), .map-tbl td:nth-child(n+3) { width:14.25%; }
+  .map-tbl th:nth-child(1), .map-tbl td:nth-child(1) { width:28%; overflow:hidden; text-overflow:ellipsis; }
+  .map-tbl th:nth-child(2), .map-tbl td:nth-child(2) { width:7%; }
+  .map-tbl th:nth-child(n+3), .map-tbl td:nth-child(n+3) { width:13%; }
   .map-tbl td.aa { font-family:ui-monospace,monospace; font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .map-tbl td.aa.empty { color:#d1d5db; }
 
@@ -889,7 +889,7 @@ MAPPING_SECTION = """
           <table class="hosp-tbl map-tbl">
             <thead><tr>
               <th style="cursor:pointer" data-col="0">Hospital Name</th><th style="cursor:pointer" data-col="1">Facility&nbsp;ID</th>
-              <th style="cursor:pointer" data-col="2">CCD&nbsp;AA</th><th style="cursor:pointer" data-col="3">TRN&nbsp;AA</th><th style="cursor:pointer" data-col="4">LAB&nbsp;AA</th><th style="cursor:pointer" data-col="5">ADT&nbsp;AA</th>
+              <th style="cursor:pointer" data-col="2">CCD&nbsp;AA</th><th style="cursor:pointer" data-col="3">TRN&nbsp;AA</th><th style="cursor:pointer" data-col="4">LAB&nbsp;AA</th><th style="cursor:pointer" data-col="5">ADT&nbsp;AA</th><th style="cursor:pointer" data-col="6">SFDC&nbsp;AA</th>
             </tr></thead>
             <tbody id="map-tbody"></tbody>
           </table>
@@ -906,6 +906,11 @@ MAPPING_SECTION = """
       <div class="suggest-modal">
         <button class="suggest-close" id="suggest-close" aria-label="Close">&times;</button>
         <h2>Suggest a Change</h2>
+
+        <div class="suggest-field">
+          <label for="suggest-qe">QE</label>
+          <select id="suggest-qe"></select>
+        </div>
 
         <div class="suggest-field">
           <label for="suggest-hospital">Hospital</label>
@@ -1001,7 +1006,7 @@ MAPPING_SCRIPT = """
     // Map display column index to data array index
     // col 0 -> r[1] hospital_name, col 1 -> r[2] facility_id,
     // col 2 -> r[3] ccd_aa, col 3 -> r[4] trn_aa, col 4 -> r[5] lab_aa, col 5 -> r[6] adt_aa
-    var colMap = [1, 2, 3, 4, 5, 6];
+    var colMap = [1, 2, 3, 4, 5, 6, 7];
 
     function sortRows(rows) {
       var di = colMap[sortCol];
@@ -1018,7 +1023,7 @@ MAPPING_SCRIPT = """
     }
 
     var headerLabels = ['Hospital Name', 'Facility&nbsp;ID',
-      'CCD&nbsp;AA', 'TRN&nbsp;AA', 'LAB&nbsp;AA', 'ADT&nbsp;AA'];
+      'CCD&nbsp;AA', 'TRN&nbsp;AA', 'LAB&nbsp;AA', 'ADT&nbsp;AA', 'SFDC&nbsp;AA'];
 
     function updateHeaders() {
       var ths = document.querySelectorAll('#mapping-report .map-tbl thead th');
@@ -1039,7 +1044,8 @@ MAPPING_SCRIPT = """
             || (r[3] && r[3].toLowerCase().indexOf(lc) >= 0)
             || (r[4] && r[4].toLowerCase().indexOf(lc) >= 0)
             || (r[5] && r[5].toLowerCase().indexOf(lc) >= 0)
-            || (r[6] && r[6].toLowerCase().indexOf(lc) >= 0);
+            || (r[6] && r[6].toLowerCase().indexOf(lc) >= 0)
+            || (r[7] && r[7].toLowerCase().indexOf(lc) >= 0);
         });
       }
       return rows;
@@ -1058,7 +1064,7 @@ MAPPING_SCRIPT = """
         html += '<tr>'
           + '<td>' + esc(r[1]) + '</td>'
           + '<td class="code">' + esc(r[2]) + '</td>'
-          + aaCell(r[3]) + aaCell(r[4]) + aaCell(r[5]) + aaCell(r[6])
+          + aaCell(r[3]) + aaCell(r[4]) + aaCell(r[5]) + aaCell(r[6]) + aaCell(r[7])
           + '</tr>';
       });
       document.getElementById('map-tbody').innerHTML = html;
@@ -1103,14 +1109,15 @@ MAPPING_SCRIPT = """
     document.getElementById('map-export').addEventListener('click', function() {
       var rows = getFilteredRows(current);
       sortRows(rows);
-      var csv = 'Hospital Name,Facility ID,CCD AA,TRN AA,LAB AA,ADT AA\\n';
+      var csv = 'Hospital Name,Facility ID,CCD AA,TRN AA,LAB AA,ADT AA,SFDC AA\\n';
       rows.forEach(function(r) {
         csv += '"' + (r[1]||'').replace(/"/g, '""') + '",'
              + '"' + (r[2]||'').replace(/"/g, '""') + '",'
              + '"' + (r[3]||'').replace(/"/g, '""') + '",'
              + '"' + (r[4]||'').replace(/"/g, '""') + '",'
              + '"' + (r[5]||'').replace(/"/g, '""') + '",'
-             + '"' + (r[6]||'').replace(/"/g, '""') + '"\\n';
+             + '"' + (r[6]||'').replace(/"/g, '""') + '",'
+             + '"' + (r[7]||'').replace(/"/g, '""') + '"\\n';
       });
       var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       var url = URL.createObjectURL(blob);
@@ -1141,6 +1148,7 @@ SUGGEST_SCRIPT = """
     var overlay  = document.getElementById('suggest-overlay');
     var openBtn  = document.getElementById('map-suggest-btn');
     var closeBtn = document.getElementById('suggest-close');
+    var qeSel    = document.getElementById('suggest-qe');
     var hospSel  = document.getElementById('suggest-hospital');
     var aaInfo   = document.getElementById('suggest-aa-info');
     var aaCcd    = document.getElementById('suggest-aa-ccd');
@@ -1154,10 +1162,16 @@ SUGGEST_SCRIPT = """
     var submitBtn = document.getElementById('suggest-submit');
     var msgEl    = document.getElementById('suggest-msg');
 
-    /* Current QE — read from the active mapping tab */
+    /* Populate QE dropdown */
+    D.qes.forEach(function(qe) {
+      var opt = document.createElement('option');
+      opt.value = qe; opt.textContent = qe;
+      qeSel.appendChild(opt);
+    });
+
+    /* Current QE — from the QE dropdown in the form */
     function currentQE() {
-      var active = document.querySelector('#map-tabs .qe-tab.active');
-      return active ? active.dataset.qe : D.qes[0];
+      return qeSel.value || D.qes[0];
     }
 
     /* Build hospital dropdown for a given QE */
@@ -1247,8 +1261,15 @@ SUGGEST_SCRIPT = """
       });
     });
 
+    /* QE change — refresh hospital list */
+    qeSel.addEventListener('change', function() {
+      populateHospitals();
+    });
+
     /* Open/close modal */
     openBtn.addEventListener('click', function() {
+      var activeTab = document.querySelector('#map-tabs .qe-tab.active');
+      if (activeTab) qeSel.value = activeTab.dataset.qe;
       populateHospitals();
       msgEl.style.display = 'none';
       submitBtn.disabled = false;

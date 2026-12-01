@@ -523,20 +523,37 @@ print(f'  Date range: {date_range}  |  Scanned: {vol_raw["scanned_gb"]:.2f} GB')
 # ============================================================
 print('\n--- AA Mappings ---')
 mapping_lookup, _ = load_unified_lookup()
-# rows: [qe, hospital_name, nys_facility_id, ccd_aa, trn_aa, lab_aa, adt_aa]
+
+# Load SFDC AAs (from Salesforce hospital roster)
+sfdc_by_fid = defaultdict(set)
+try:
+    sfdc_data = load_json('lookups/sfdc_hospital_aas.json')
+    for r in sfdc_data:
+        fid = r.get('nys_facility_id', '').strip()
+        aa = r.get('sfdc_aa', '').strip()
+        if fid and aa:
+            sfdc_by_fid[fid].add(aa)
+    print(f'  SFDC AAs loaded: {len(sfdc_data)} rows, {len(sfdc_by_fid)} facilities')
+except Exception as e:
+    print(f'  SFDC AAs not available: {e}')
+
+# rows: [qe, hospital_name, nys_facility_id, ccd_aa, trn_aa, lab_aa, adt_aa, sfdc_aa]
 mapping_rows = []
 for entry in mapping_lookup:
     qe = entry['qe']
     if qe in EXCLUDE_QES:
         continue
+    fid = entry.get('nys_facility_id', '').strip()
+    sfdc_aas = ', '.join(sorted(sfdc_by_fid.get(fid, set())))
     mapping_rows.append([
         qe,
         entry['hospital_name'],
-        entry.get('nys_facility_id', ''),
+        fid,
         entry.get('CCD_AA', '').strip(),
         entry.get('TRN_AA', '').strip(),
         entry.get('LAB_AA', '').strip(),
         entry.get('ADT_AA', '').strip(),
+        sfdc_aas,
     ])
 
 # Sort by QE then hospital name
