@@ -236,7 +236,49 @@ EXTRA_CSS = """
     font-size:12.5px; outline:none; transition:border-color .12s; margin-bottom:14px; }
   .map-search:focus { border-color:var(--brand); }
   .map-tbl td.aa { font-family:ui-monospace,monospace; font-size:11.5px; white-space:nowrap; }
-  .map-tbl td.aa.empty { color:#d1d5db; }"""
+  .map-tbl td.aa.empty { color:#d1d5db; }
+
+  /* ── Suggest-a-Change modal ──────────────────────────────── */
+  .suggest-overlay { position:fixed; inset:0; z-index:10000; background:rgba(0,0,0,.45);
+    display:none; align-items:center; justify-content:center; }
+  .suggest-overlay.open { display:flex; }
+  .suggest-modal { background:#fff; border-radius:14px; width:500px; max-width:94vw;
+    max-height:90vh; overflow-y:auto; padding:28px 28px 24px;
+    box-shadow:0 20px 60px rgba(0,0,0,.25); position:relative; }
+  .suggest-modal h2 { margin:0 0 18px; font-size:17px; font-weight:700; color:var(--ink); }
+  .suggest-close { position:absolute; top:14px; right:16px; background:none; border:none;
+    font-size:22px; color:var(--muted); cursor:pointer; line-height:1; }
+  .suggest-close:hover { color:var(--ink); }
+  .suggest-field { margin-bottom:14px; }
+  .suggest-field label { display:block; font-size:12px; font-weight:600; color:var(--muted);
+    text-transform:uppercase; letter-spacing:.4px; margin-bottom:4px; }
+  .suggest-field select,
+  .suggest-field input[type="text"],
+  .suggest-field textarea { width:100%; padding:7px 10px; border:1px solid var(--line);
+    border-radius:6px; font-size:13px; font-family:inherit; outline:none;
+    transition:border-color .12s; }
+  .suggest-field select:focus,
+  .suggest-field input[type="text"]:focus,
+  .suggest-field textarea:focus { border-color:var(--brand); }
+  .suggest-field textarea { resize:vertical; min-height:52px; }
+  .suggest-radio-group { display:flex; gap:16px; }
+  .suggest-radio-group label { display:flex; align-items:center; gap:5px;
+    font-size:13px; font-weight:500; color:var(--ink); text-transform:none; letter-spacing:0;
+    cursor:pointer; }
+  .suggest-aa-info { background:#f8fafc; border:1px solid var(--line); border-radius:8px;
+    padding:10px 12px; font-size:12px; margin-bottom:14px; }
+  .suggest-aa-info .aa-row { display:flex; gap:8px; margin-bottom:3px; }
+  .suggest-aa-info .aa-label { font-weight:600; color:var(--muted); width:36px; flex-shrink:0; }
+  .suggest-aa-info .aa-val { font-family:ui-monospace,monospace; font-size:11.5px; color:var(--ink); }
+  .suggest-aa-info .aa-val.empty { color:#d1d5db; }
+  .suggest-submit { padding:8px 20px; font-size:13px; font-weight:700; border:none;
+    border-radius:8px; background:var(--brand); color:#fff; cursor:pointer;
+    transition:background .12s; }
+  .suggest-submit:hover { background:var(--brand-2); }
+  .suggest-submit:disabled { opacity:.55; cursor:default; }
+  .suggest-msg { margin-top:12px; font-size:12.5px; padding:8px 12px; border-radius:6px; }
+  .suggest-msg.ok { background:#ecfdf5; color:#059669; }
+  .suggest-msg.err { background:#fef2f2; color:#dc2626; }"""
 
 # ============================================================
 # "Understand Volume" section HTML â€” plain string
@@ -837,6 +879,7 @@ MAPPING_SECTION = """
         <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
           <input class="map-search" id="map-search" type="text" placeholder="Search hospital name or AA code\u2026" autocomplete="off" style="flex:1">
           <button id="map-export" style="padding:5px 14px;font-size:12px;font-weight:600;border:1px solid #d1d5db;border-radius:6px;background:#fff;cursor:pointer;white-space:nowrap">Export CSV</button>
+          <button id="map-suggest-btn" style="padding:5px 14px;font-size:12px;font-weight:600;border:1px solid #d1d5db;border-radius:6px;background:#fff;cursor:pointer;white-space:nowrap">Suggest a Change</button>
         </div>
         <div class="hosp-wrap">
           <table class="hosp-tbl map-tbl">
@@ -852,7 +895,76 @@ MAPPING_SECTION = """
           &middot; S3: <code>s3://pdr-nyec-local/Lookup-AABydataType/UnifiedHospitalAALookup.csv</code>
         </div>
       </div>
-    </div><!-- /report-grid -->"""
+    </div><!-- /report-grid -->
+
+    <!-- Suggest-a-Change modal -->
+    <div class="suggest-overlay" id="suggest-overlay">
+      <div class="suggest-modal">
+        <button class="suggest-close" id="suggest-close" aria-label="Close">&times;</button>
+        <h2>Suggest a Change</h2>
+
+        <div class="suggest-field">
+          <label for="suggest-hospital">Hospital</label>
+          <select id="suggest-hospital"><option value="">Select a hospital\u2026</option></select>
+        </div>
+
+        <div class="suggest-aa-info" id="suggest-aa-info" style="display:none">
+          <div class="aa-row"><span class="aa-label">CCD</span><span class="aa-val" id="suggest-aa-ccd">\u2014</span></div>
+          <div class="aa-row"><span class="aa-label">TRN</span><span class="aa-val" id="suggest-aa-trn">\u2014</span></div>
+          <div class="aa-row"><span class="aa-label">LAB</span><span class="aa-val" id="suggest-aa-lab">\u2014</span></div>
+          <div class="aa-row"><span class="aa-label">ADT</span><span class="aa-val" id="suggest-aa-adt">\u2014</span></div>
+        </div>
+
+        <div class="suggest-field">
+          <label>Action</label>
+          <div class="suggest-radio-group">
+            <label><input type="radio" name="suggest-action" value="add" checked> Add</label>
+            <label><input type="radio" name="suggest-action" value="remove"> Remove</label>
+          </div>
+        </div>
+
+        <div id="suggest-add-fields">
+          <div class="suggest-field">
+            <label for="suggest-add-dtype">Data Type</label>
+            <select id="suggest-add-dtype">
+              <option value="CCD">CCD</option><option value="TRN">TRN</option>
+              <option value="LAB">LAB</option><option value="ADT">ADT</option>
+            </select>
+          </div>
+          <div class="suggest-field">
+            <label for="suggest-add-aa">New AA Code</label>
+            <input type="text" id="suggest-add-aa" placeholder="e.g. NYCHH">
+          </div>
+        </div>
+
+        <div id="suggest-remove-fields" style="display:none">
+          <div class="suggest-field">
+            <label for="suggest-rm-dtype">Data Type</label>
+            <select id="suggest-rm-dtype">
+              <option value="">Select\u2026</option>
+            </select>
+          </div>
+          <div class="suggest-field">
+            <label for="suggest-rm-aa">Existing AA</label>
+            <select id="suggest-rm-aa">
+              <option value="">Select a data type first</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="suggest-field">
+          <label for="suggest-by">Submitted By (optional)</label>
+          <input type="text" id="suggest-by" placeholder="Name or email">
+        </div>
+        <div class="suggest-field">
+          <label for="suggest-notes">Notes (optional)</label>
+          <textarea id="suggest-notes" placeholder="Any additional context\u2026"></textarea>
+        </div>
+
+        <button class="suggest-submit" id="suggest-submit">Submit Suggestion</button>
+        <div id="suggest-msg" style="display:none"></div>
+      </div>
+    </div>"""
 
 # ============================================================
 # AA Mappings render script — plain string
@@ -1012,7 +1124,200 @@ MAPPING_SCRIPT = """
   </script>"""
 
 # ============================================================
-# Assemble index.html
+# Suggest-a-Change form script — plain string
+# ============================================================
+SUGGEST_SCRIPT = """
+  <script>
+  /* Suggest-a-Change form for AA Mappings */
+  (function () {
+    var AA_SUGGEST_URL = 'PLACEHOLDER_LAMBDA_URL';
+    if (!window.MAPPINGS) return;
+    var D = window.MAPPINGS;
+
+    var overlay  = document.getElementById('suggest-overlay');
+    var openBtn  = document.getElementById('map-suggest-btn');
+    var closeBtn = document.getElementById('suggest-close');
+    var hospSel  = document.getElementById('suggest-hospital');
+    var aaInfo   = document.getElementById('suggest-aa-info');
+    var aaCcd    = document.getElementById('suggest-aa-ccd');
+    var aaTrn    = document.getElementById('suggest-aa-trn');
+    var aaLab    = document.getElementById('suggest-aa-lab');
+    var aaAdt    = document.getElementById('suggest-aa-adt');
+    var addFlds  = document.getElementById('suggest-add-fields');
+    var rmFlds   = document.getElementById('suggest-remove-fields');
+    var rmDtype  = document.getElementById('suggest-rm-dtype');
+    var rmAa     = document.getElementById('suggest-rm-aa');
+    var submitBtn = document.getElementById('suggest-submit');
+    var msgEl    = document.getElementById('suggest-msg');
+
+    /* Current QE — read from the active mapping tab */
+    function currentQE() {
+      var active = document.querySelector('#map-tabs .qe-tab.active');
+      return active ? active.dataset.qe : D.qes[0];
+    }
+
+    /* Build hospital dropdown for a given QE */
+    function populateHospitals() {
+      var qe = currentQE();
+      var opts = '<option value="">Select a hospital\\u2026</option>';
+      var seen = {};
+      D.rows.forEach(function(r) {
+        if (r[0] !== qe) return;
+        var key = r[2]; // facility_id as unique key
+        if (seen[key]) return;
+        seen[key] = true;
+        opts += '<option value="' + r[2] + '">' + r[1] + ' (#' + r[2] + ')</option>';
+      });
+      hospSel.innerHTML = opts;
+      aaInfo.style.display = 'none';
+      clearRemoveFields();
+    }
+
+    /* Find the mapping row for a facility */
+    function findRow(facilityId) {
+      var qe = currentQE();
+      for (var i = 0; i < D.rows.length; i++) {
+        if (D.rows[i][0] === qe && D.rows[i][2] === facilityId) return D.rows[i];
+      }
+      return null;
+    }
+
+    function aaDisplay(el, val) {
+      if (val) { el.textContent = val; el.className = 'aa-val'; }
+      else { el.textContent = '\\u2014'; el.className = 'aa-val empty'; }
+    }
+
+    function clearRemoveFields() {
+      rmDtype.innerHTML = '<option value="">Select\\u2026</option>';
+      rmAa.innerHTML = '<option value="">Select a data type first</option>';
+    }
+
+    /* When a hospital is selected, show its current AAs */
+    hospSel.addEventListener('change', function() {
+      msgEl.style.display = 'none';
+      var fid = hospSel.value;
+      if (!fid) { aaInfo.style.display = 'none'; clearRemoveFields(); return; }
+      var r = findRow(fid);
+      if (!r) { aaInfo.style.display = 'none'; clearRemoveFields(); return; }
+      aaDisplay(aaCcd, r[3]);
+      aaDisplay(aaTrn, r[4]);
+      aaDisplay(aaLab, r[5]);
+      aaDisplay(aaAdt, r[6]);
+      aaInfo.style.display = '';
+      populateRemoveDtype(r);
+    });
+
+    /* Populate remove data-type dropdown based on what AAs exist */
+    function populateRemoveDtype(r) {
+      var types = [['CCD', r[3]], ['TRN', r[4]], ['LAB', r[5]], ['ADT', r[6]]];
+      var html = '<option value="">Select\\u2026</option>';
+      types.forEach(function(t) {
+        if (t[1]) html += '<option value="' + t[0] + '">' + t[0] + '</option>';
+      });
+      rmDtype.innerHTML = html;
+      rmAa.innerHTML = '<option value="">Select a data type first</option>';
+    }
+
+    /* When remove data-type changes, populate the AA select */
+    rmDtype.addEventListener('change', function() {
+      var fid = hospSel.value;
+      var r = findRow(fid);
+      if (!r || !rmDtype.value) {
+        rmAa.innerHTML = '<option value="">Select a data type first</option>';
+        return;
+      }
+      var idx = {CCD: 3, TRN: 4, LAB: 5, ADT: 6}[rmDtype.value];
+      var val = r[idx] || '';
+      var aas = val.split(',').map(function(s) { return s.trim(); }).filter(Boolean);
+      var html = '<option value="">Select\\u2026</option>';
+      aas.forEach(function(a) { html += '<option value="' + a + '">' + a + '</option>'; });
+      rmAa.innerHTML = html;
+    });
+
+    /* Toggle add/remove fields */
+    document.querySelectorAll('input[name="suggest-action"]').forEach(function(radio) {
+      radio.addEventListener('change', function() {
+        var isAdd = radio.value === 'add';
+        addFlds.style.display = isAdd ? '' : 'none';
+        rmFlds.style.display  = isAdd ? 'none' : '';
+      });
+    });
+
+    /* Open/close modal */
+    openBtn.addEventListener('click', function() {
+      populateHospitals();
+      msgEl.style.display = 'none';
+      submitBtn.disabled = false;
+      overlay.classList.add('open');
+    });
+    closeBtn.addEventListener('click', function() { overlay.classList.remove('open'); });
+    overlay.addEventListener('click', function(e) {
+      if (e.target === overlay) overlay.classList.remove('open');
+    });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && overlay.classList.contains('open')) overlay.classList.remove('open');
+    });
+
+    /* Submit */
+    submitBtn.addEventListener('click', function() {
+      msgEl.style.display = 'none';
+      var fid = hospSel.value;
+      if (!fid) { showMsg('err', 'Please select a hospital.'); return; }
+      var r = findRow(fid);
+      if (!r) { showMsg('err', 'Hospital not found.'); return; }
+
+      var action = document.querySelector('input[name="suggest-action"]:checked').value;
+      var dataType, aa;
+      if (action === 'add') {
+        dataType = document.getElementById('suggest-add-dtype').value;
+        aa = document.getElementById('suggest-add-aa').value.trim();
+        if (!aa) { showMsg('err', 'Please enter an AA code.'); return; }
+      } else {
+        dataType = rmDtype.value;
+        aa = rmAa.value;
+        if (!dataType) { showMsg('err', 'Please select a data type.'); return; }
+        if (!aa) { showMsg('err', 'Please select an AA to remove.'); return; }
+      }
+
+      var payload = {
+        action: action,
+        qe: currentQE(),
+        hospital_name: r[1],
+        nys_facility_id: r[2],
+        data_type: dataType,
+        assigning_authority: aa,
+        submitted_by: document.getElementById('suggest-by').value.trim(),
+        notes: document.getElementById('suggest-notes').value.trim()
+      };
+
+      submitBtn.disabled = true;
+      fetch(AA_SUGGEST_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+      .then(function(resp) { return resp.json().then(function(d) { return { ok: resp.ok, data: d }; }); })
+      .then(function(result) {
+        submitBtn.disabled = false;
+        if (result.ok) {
+          showMsg('ok', result.data.message || 'Suggestion submitted successfully.');
+        } else {
+          showMsg('err', result.data.error || 'Submission failed.');
+        }
+      })
+      .catch(function(err) {
+        submitBtn.disabled = false;
+        showMsg('err', 'Network error: ' + err.message);
+      });
+    });
+
+    function showMsg(cls, text) {
+      msgEl.className = 'suggest-msg ' + cls;
+      msgEl.textContent = text;
+      msgEl.style.display = '';
+    }
+  })();
+  </script>"""
 # ============================================================
 INDEX = f"""<!DOCTYPE html>
 <html lang="en">
@@ -1107,6 +1412,7 @@ INDEX = f"""<!DOCTYPE html>
 {REPORT4_SCRIPT}
 {EXPAND_SCRIPT}
 {MAPPING_SCRIPT}
+{SUGGEST_SCRIPT}
 </body>
 </html>"""
 
