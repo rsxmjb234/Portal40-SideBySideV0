@@ -235,7 +235,11 @@ EXTRA_CSS = """
   .map-search { width:260px; padding:7px 12px; border:1px solid var(--line); border-radius:8px;
     font-size:12.5px; outline:none; transition:border-color .12s; margin-bottom:14px; }
   .map-search:focus { border-color:var(--brand); }
-  .map-tbl td.aa { font-family:ui-monospace,monospace; font-size:11.5px; white-space:nowrap; }
+  .map-tbl { table-layout:fixed; width:100%; }
+  .map-tbl th:nth-child(1), .map-tbl td:nth-child(1) { width:35%; overflow:hidden; text-overflow:ellipsis; }
+  .map-tbl th:nth-child(2), .map-tbl td:nth-child(2) { width:8%; }
+  .map-tbl th:nth-child(n+3), .map-tbl td:nth-child(n+3) { width:14.25%; }
+  .map-tbl td.aa { font-family:ui-monospace,monospace; font-size:11.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .map-tbl td.aa.empty { color:#d1d5db; }
 
   /* ── Suggest-a-Change modal ──────────────────────────────── */
