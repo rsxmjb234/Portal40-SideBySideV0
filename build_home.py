@@ -1134,7 +1134,7 @@ SUGGEST_SCRIPT = """
   <script>
   /* Suggest-a-Change form for AA Mappings */
   (function () {
-    var AA_SUGGEST_URL = 'PLACEHOLDER_LAMBDA_URL';
+    var AA_SUGGEST_URL = 'https://zbquwfedzgw4om3uim7rdpwc3a0zsfwq.lambda-url.us-east-1.on.aws/';
     if (!window.MAPPINGS) return;
     var D = window.MAPPINGS;
 
