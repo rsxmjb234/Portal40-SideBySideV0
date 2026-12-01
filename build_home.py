@@ -894,9 +894,13 @@ MAPPING_SECTION = """
             <tbody id="map-tbody"></tbody>
           </table>
         </div>
-        <div class="report-meta" style="margin-top:14px">
+        <div class="report-meta" style="margin-top:14px;line-height:1.6">
           Athena: <code>pdr_inventory.lookup_aa_by_data_type</code>
           &middot; S3: <code>s3://pdr-nyec-local/Lookup-AABydataType/UnifiedHospitalAALookup.csv</code>
+          &middot; SFDC: <code>pdr_inventory.lookup_hospital_assigning_authorities</code>
+          <br>A dash (<b>&mdash;</b>) means no AA is mapped for that hospital and data type, which means
+          <b>no data of that type is arriving in PDR</b> for that hospital. The lookup was cleaned to remove
+          all zero-data entries, so every AA shown here has confirmed data behind it.
         </div>
       </div>
     </div><!-- /report-grid -->
