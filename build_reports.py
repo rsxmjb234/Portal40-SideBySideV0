@@ -383,12 +383,34 @@ if unmatched_aas:
 # ============================================================
 print('\n--- Non-Hospital Report ---')
 raw = load_json('SQLExamples/reportonnonhospitals.json')
-rows = [[QE_LABEL.get(r['qe'], r['qe']), r['organization_name'], r['assigning_authority'],
+
+# Build set of all hospital AAs from the lookup — these should NOT appear in the non-hospital report
+hospital_aas = set()
+for entry in lookup:
+    for col in ('CCD_AA', 'TRN_AA', 'LAB_AA', 'ADT_AA'):
+        for aa in entry.get(col, '').split(','):
+            aa = aa.strip().upper()
+            if aa:
+                hospital_aas.add(aa)
+
+filtered_count = 0
+rows = []
+for r in raw['rows']:
+    qe_label = QE_LABEL.get(r['qe'], r['qe'])
+    if qe_label in EXCLUDE_QES:
+        continue
+    aa = r['assigning_authority'].strip().upper()
+    if aa in hospital_aas:
+        filtered_count += 1
+        continue
+    rows.append([qe_label, r['organization_name'], r['assigning_authority'],
          r['organization_type'], 1 if r['sfdc_status'] == 'In SFDC' else 0,
          int(r['sfdc_org_count']), int(r['ccd_count']), int(r['trn_count']),
-         int(r['lab_count']), int(r['adt_count'])]
-        for r in raw['rows']
-        if QE_LABEL.get(r['qe'], r['qe']) not in EXCLUDE_QES]
+         int(r['lab_count']), int(r['adt_count'])])
+
+if filtered_count:
+    print(f'  Excluded {filtered_count} rows with hospital AAs (now in hospital report)')
+
 tot = defaultdict(int)
 for r in rows:
     tot[r[0]] += r[6] + r[7] + r[8] + r[9]
