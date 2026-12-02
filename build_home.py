@@ -173,12 +173,14 @@ EXTRA_CSS = """
   .hosp-badge.miss {{ background:#fee2e2; color:#dc2626; }}
   .hosp-wrap { overflow-x:auto; max-height:460px; overflow-y:auto;
     border:1px solid var(--line); border-radius:8px; }
-  .hosp-tbl { width:100%; border-collapse:collapse; font-size:12.5px; }
+  .hosp-tbl { width:100%; border-collapse:collapse; font-size:12.5px; table-layout:fixed; }
   .hosp-tbl th { position:sticky; top:0; background:#f8fafc; text-align:left;
     color:var(--muted); font-size:11px; font-weight:700; text-transform:uppercase;
     letter-spacing:.5px; padding:8px 12px 6px; border-bottom:2px solid var(--line); }
-  .hosp-tbl th.r { text-align:right; }
-  .hosp-tbl td { padding:7px 12px; border-bottom:1px solid var(--line); }
+  .hosp-tbl th:first-child { width:40%; }
+  .hosp-tbl th.r { text-align:right; width:11%; }
+  .hosp-tbl th.r:last-child { width:12%; }
+  .hosp-tbl td { padding:7px 12px; border-bottom:1px solid var(--line); overflow:hidden; text-overflow:ellipsis; }
   .hosp-tbl td.r { text-align:right; font-variant-numeric:tabular-nums; }
   .hosp-tbl td.code { font-family:ui-monospace,monospace; font-size:11px; color:var(--muted); }
   .hosp-tbl td.tot { font-weight:700; }
