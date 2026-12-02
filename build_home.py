@@ -203,8 +203,8 @@ EXTRA_CSS = """
   .hosp-tbl td.hname { font-size:11.5px; }
   /* Non-hospital table: wider AA column, narrower source */
   .nonhosp-tbl { table-layout:fixed; }
-  .nonhosp-tbl th:nth-child(1) { width:28%; }
-  .nonhosp-tbl th:nth-child(2) { width:14%; }
+  .nonhosp-tbl th:nth-child(1) { width:14%; }
+  .nonhosp-tbl th:nth-child(2) { width:28%; }
   .nonhosp-tbl th:nth-child(n+3) { width:10%; }
   .nonhosp-tbl th:last-child { width:11%; }
   .nonhosp-tbl td { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -430,7 +430,7 @@ VOLUME_SECTION = """
         <div class="hosp-wrap">
           <table class="hosp-tbl nonhosp-tbl">
             <thead><tr>
-              <th>Source</th><th>AA&nbsp;Code</th>
+              <th>AA&nbsp;Code</th><th>Name&nbsp;in&nbsp;Salesforce</th>
               <th class="r">CCD</th><th class="r">TRN</th><th class="r">LAB</th><th class="r">ADT</th><th class="r">Total</th>
             </tr></thead>
             <tbody id="nonhosp-tbody"></tbody>
@@ -738,8 +738,8 @@ REPORT3_SCRIPT = """
           : '<span class="nosfdc">Not in SFDC</span>';
         var typ = r[4] ? esc(r[3]) : '\\u2014';
         html += '<tr>'
-          + '<td>' + name + '</td>'
           + '<td class="code">' + esc(r[2]) + '</td>'
+          + '<td>' + name + '</td>'
           + '<td class="r">' + fmt(r[6]) + '</td>'
           + '<td class="r">' + fmt(r[7]) + '</td>'
           + '<td class="r">' + fmt(r[8]) + '</td>'
