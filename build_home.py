@@ -1566,9 +1566,9 @@ VALIDATION_SCRIPT = """
       if (!validationMode) return '';
       var map = validationData[qe] || {};
       var rec = map[groupAA + '|' + dataType];
-      if (!rec || !rec.verified) return '<span class="v-ind gray" title="Not verified"></span>';
-      if (value > 0) return '<span class="v-ind green" title="Verified"></span>';
-      return '<span class="v-ind orange" title="Verified (no data)"></span>';
+      if (!rec || !rec.verified) return '<span class="v-ind gray" title="Not verified">&#9744;</span>';
+      if (value > 0) return '<span class="v-ind green" title="Verified">&#9745;</span>';
+      return '<span class="v-ind orange" title="Verified (no data)">&#9745;</span>';
     }
 
     /* ---- Expose to Report 2 render ---- */
