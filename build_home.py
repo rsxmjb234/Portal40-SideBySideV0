@@ -421,9 +421,9 @@ VOLUME_SECTION = """
 
       <!-- Report 3: Non-Hospital Sources - Last 10 Days -->
       <div class="report-card full" id="nonhosp-report" data-report-id="non-hospital">
-        <div class="report-title">Non-Hospital Sources &mdash; Last 10 Days</div>
+        <div class="report-title">Non-Hospital Sources &mdash; Prototype</div>
         <div class="report-sub" style="margin:3px 0 16px">
-          Nov&nbsp;4&nbsp;&ndash;&nbsp;Nov&nbsp;13,&nbsp;2026 &middot; every non-hospital assigning authority with data in PDR &middot; CCD&nbsp;+&nbsp;TRN&nbsp;+&nbsp;LAB&nbsp;+&nbsp;ADT &middot; filter by QE
+          Same date range as Hospital Volume above &middot; every non-hospital assigning authority with data in PDR &middot; CCD&nbsp;+&nbsp;TRN&nbsp;+&nbsp;LAB&nbsp;+&nbsp;ADT &middot; filter by QE
         </div>
         <div class="qe-tabs" id="nonhosp-tabs"></div>
         <div id="nonhosp-badge"></div>
