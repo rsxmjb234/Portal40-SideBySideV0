@@ -229,11 +229,10 @@ EXTRA_CSS = """
   .validate-toggle.on .toggle-knob { left:16px; }
   .validate-toggle.on { color:#059669; }
   /* cell indicators */
-  .v-ind { display:inline-block; width:10px; height:10px; border-radius:50%; margin-left:4px;
-    vertical-align:middle; flex-shrink:0; }
-  .v-ind.gray { background:#d1d5db; }
-  .v-ind.green { background:#059669; }
-  .v-ind.orange { background:#f59e0b; }
+  .v-ind { display:inline-block; margin-left:4px; vertical-align:middle; font-size:13px; cursor:pointer; flex-shrink:0; }
+  .v-ind.gray { color:#d1d5db; }
+  .v-ind.green { color:#059669; }
+  .v-ind.orange { color:#f59e0b; }
   /* verification panel */
   .v-panel-overlay { position:fixed; inset:0; z-index:10001; background:rgba(0,0,0,.35);
     display:none; align-items:center; justify-content:center; }
