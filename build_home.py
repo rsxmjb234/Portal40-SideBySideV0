@@ -201,6 +201,13 @@ EXTRA_CSS = """
   .more { color:var(--muted); font-size:11.5px; }
   /* polish */
   .hosp-tbl td.hname { font-size:11.5px; }
+  /* Non-hospital table: wider AA column, narrower source */
+  .nonhosp-tbl { table-layout:fixed; }
+  .nonhosp-tbl th:nth-child(1) { width:28%; }
+  .nonhosp-tbl th:nth-child(2) { width:14%; }
+  .nonhosp-tbl th:nth-child(n+3) { width:10%; }
+  .nonhosp-tbl th:last-child { width:11%; }
+  .nonhosp-tbl td { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .hosp-tbl td.hname .fid { color:#98a2b3; font-size:10px; margin-left:6px; }
   .hosp-tbl tr.aa-grp td.aa-head { font-size:11.5px; }
   .hosp-tbl tr.aa-grp .aa-count { font-size:10.5px; color:var(--muted); margin-left:8px; font-weight:400; }
@@ -421,7 +428,7 @@ VOLUME_SECTION = """
         <div class="qe-tabs" id="nonhosp-tabs"></div>
         <div id="nonhosp-badge"></div>
         <div class="hosp-wrap">
-          <table class="hosp-tbl">
+          <table class="hosp-tbl nonhosp-tbl">
             <thead><tr>
               <th>Source</th><th>AA&nbsp;Code</th>
               <th class="r">CCD</th><th class="r">TRN</th><th class="r">LAB</th><th class="r">ADT</th><th class="r">Total</th>
