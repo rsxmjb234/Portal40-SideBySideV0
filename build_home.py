@@ -377,8 +377,8 @@ VOLUME_SECTION = """
       <div class="report-card full" id="hosp-report" data-report-id="hospital-volume">
         <div class="report-title">Hospital Volume by Data Type &mdash; Prototype</div>
         <div class="report-sub" style="margin:3px 0 16px">
-          Article&nbsp;28 hospitals &middot; CCD,&nbsp;TRN,&nbsp;LAB:&nbsp;Nov&nbsp;19&ndash;Nov&nbsp;28,&nbsp;2026&nbsp;(PDR&nbsp;S3&nbsp;inventory) &middot; ADT:&nbsp;10-day&nbsp;avg&nbsp;from&nbsp;Aug&ndash;Oct&nbsp;2026&nbsp;snapshot &middot; filter by QE
-          <br><span style="color:#b45309;font-size:10.5px">Prototype: ADT data represents average 10-day volume between Aug and Oct 2026. CCD, TRN and LAB represent actual PDR data between Nov 19 and Nov 28. Production version would show a 10-day rolling window for all data types including ADT.</span>
+          Article&nbsp;28 hospitals &middot; CCD,&nbsp;TRN,&nbsp;LAB:&nbsp;Nov&nbsp;20&ndash;Nov&nbsp;29,&nbsp;2026&nbsp;(PDR&nbsp;S3&nbsp;inventory) &middot; ADT:&nbsp;10-day&nbsp;avg&nbsp;from&nbsp;Aug&ndash;Oct&nbsp;2026&nbsp;snapshot &middot; filter by QE
+          <br><span style="color:#b45309;font-size:10.5px">Prototype: ADT data represents average 10-day volume between Aug and Oct 2026. CCD, TRN and LAB represent actual PDR data between Nov 20 and Nov 29. Production version would show a 10-day rolling window for all data types including ADT.</span>
           <br><span style="font-size:10.5px;color:#6b7280;line-height:1.6;margin-top:4px;display:inline-block">
             Hospital-to-AA mappings are driven by a single
             <a href="#report=aa-mappings" style="color:#00A3E0">lookup table</a>
@@ -423,7 +423,7 @@ VOLUME_SECTION = """
         <div class="hosp-wrap">
           <table class="hosp-tbl">
             <thead><tr>
-              <th>Source</th><th>AA&nbsp;Code</th><th>Type</th>
+              <th>Source</th><th>AA&nbsp;Code</th>
               <th class="r">CCD</th><th class="r">TRN</th><th class="r">LAB</th><th class="r">ADT</th><th class="r">Total</th>
             </tr></thead>
             <tbody id="nonhosp-tbody"></tbody>
@@ -733,7 +733,6 @@ REPORT3_SCRIPT = """
         html += '<tr>'
           + '<td>' + name + '</td>'
           + '<td class="code">' + esc(r[2]) + '</td>'
-          + '<td class="typ">' + typ + '</td>'
           + '<td class="r">' + fmt(r[6]) + '</td>'
           + '<td class="r">' + fmt(r[7]) + '</td>'
           + '<td class="r">' + fmt(r[8]) + '</td>'
