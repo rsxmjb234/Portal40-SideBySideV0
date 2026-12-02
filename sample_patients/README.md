@@ -14,42 +14,42 @@ All data is 100% synthetic. Demonstration only.
 
 ### Gloria Washington (`gloria_washington`)
   DOB: 1948-12-15  Sex: F  MPID: GLORIA-GOLDEN-0002
-  4 QEs, 8 sources
+  5 QEs, 10 sources
   Conditions: Congestive heart failure, Atrial fibrillation, Coronary arteriosclerosis, Essential hypertension
 
 ### Robert Chen (`robert_chen`)
   DOB: 1955-10-30  Sex: M  MPID: ROBERT-GOLDEN-0003
-  3 QEs, 6 sources
+  5 QEs, 10 sources
   Conditions: Chronic obstructive lung disease, Asthma, Pulmonary hypertension, Essential hypertension
 
 ### Dolores Ramirez (`dolores_ramirez`)
   DOB: 1962-04-14  Sex: F  MPID: DOLORES-GOLDEN-0004
-  4 QEs, 8 sources
+  5 QEs, 10 sources
   Conditions: Chronic kidney disease stage 4, Diabetes mellitus type 2, Essential hypertension, Anemia, Hyperlipidemia
 
 ### James Thompson (`james_thompson`)
   DOB: 1958-07-22  Sex: M  MPID: JAMES-GOLDEN-0005
-  3 QEs, 6 sources
+  5 QEs, 10 sources
   Conditions: Cerebrovascular accident, Epilepsy, Essential hypertension, Hyperlipidemia
 
 ### Sonia Petrova (`sonia_petrova`)
   DOB: 1970-11-08  Sex: F  MPID: SONIA-GOLDEN-0006
-  3 QEs, 6 sources
+  5 QEs, 10 sources
   Conditions: Crohn's disease, Cirrhosis of liver, Portal hypertension, Anemia
 
 ### Angela Mitchell (`angela_mitchell`)
   DOB: 1975-03-25  Sex: F  MPID: ANGELA-GOLDEN-0007
-  4 QEs, 8 sources
+  5 QEs, 10 sources
   Conditions: Rheumatoid arthritis, Systemic lupus erythematosus, Chronic kidney disease stage 2, Essential hypertension
 
 ### David Park (`david_park`)
   DOB: 1983-09-17  Sex: M  MPID: DAVID-GOLDEN-0008
-  3 QEs, 6 sources
+  5 QEs, 10 sources
   Conditions: Diabetes mellitus type 1, Hypothyroidism, Obesity, Hyperlipidemia
 
 ### William Harris (`william_harris`)
   DOB: 1945-06-03  Sex: M  MPID: WILLIAM-GOLDEN-0009
-  4 QEs, 8 sources
+  5 QEs, 10 sources
   Conditions: Malignant neoplasm of colon, Anemia, Deep venous thrombosis, Essential hypertension
 
 ### Evelyn Rodriguez (`evelyn_rodriguez`)
