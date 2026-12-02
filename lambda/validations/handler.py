@@ -22,11 +22,7 @@ import boto3
 BUCKET = os.environ.get("S3_BUCKET", "pdr-portal-validations-304507007699")
 s3 = boto3.client("s3")
 
-CORS_HEADERS = {
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
-}
+CORS_HEADERS = {}  # Function URL handles CORS; don't duplicate headers
 
 
 def _response(status_code, body):
