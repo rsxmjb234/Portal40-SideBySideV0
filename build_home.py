@@ -217,6 +217,56 @@ EXTRA_CSS = """
   .hosp-tbl td.aa-pill.active { color:#065f46; background:#ecfdf5; border-radius:3px; }
   .hosp-tbl td.aa-pill.miss { color:#9ca3af; background:#f9fafb; border-radius:3px; }
 
+  /* ── Validation overlay ───────────────────────────────────── */
+  .validate-toggle { padding:4px 12px; font-size:11.5px; font-weight:600; border:1px solid var(--line);
+    border-radius:6px; background:#fff; color:var(--muted); cursor:pointer; transition:all .15s;
+    margin-left:10px; vertical-align:middle; }
+  .validate-toggle:hover { border-color:var(--brand); color:var(--brand); }
+  .validate-toggle.on { background:#059669; color:#fff; border-color:#059669; }
+  /* cell indicators */
+  .v-ind { display:inline-block; width:10px; height:10px; border-radius:50%; margin-left:4px;
+    vertical-align:middle; flex-shrink:0; }
+  .v-ind.gray { background:#d1d5db; }
+  .v-ind.green { background:#059669; }
+  .v-ind.orange { background:#f59e0b; }
+  /* verification panel */
+  .v-panel-overlay { position:fixed; inset:0; z-index:10001; background:rgba(0,0,0,.35);
+    display:none; align-items:center; justify-content:center; }
+  .v-panel-overlay.open { display:flex; }
+  .v-panel { background:#fff; border-radius:14px; width:460px; max-width:94vw;
+    max-height:90vh; overflow-y:auto; padding:24px 24px 20px;
+    box-shadow:0 20px 60px rgba(0,0,0,.25); position:relative; }
+  .v-panel h3 { margin:0 0 14px; font-size:16px; font-weight:700; color:var(--ink); }
+  .v-panel-close { position:absolute; top:12px; right:14px; background:none; border:none;
+    font-size:22px; color:var(--muted); cursor:pointer; line-height:1; }
+  .v-panel-close:hover { color:var(--ink); }
+  .v-panel .v-info { background:#f8fafc; border:1px solid var(--line); border-radius:8px;
+    padding:10px 12px; font-size:12px; margin-bottom:14px; line-height:1.6; }
+  .v-panel .v-info b { color:var(--ink); }
+  .v-field { margin-bottom:12px; }
+  .v-field label { display:block; font-size:11.5px; font-weight:600; color:var(--muted);
+    text-transform:uppercase; letter-spacing:.4px; margin-bottom:3px; }
+  .v-field input[type="text"],
+  .v-field textarea { width:100%; padding:7px 10px; border:1px solid var(--line);
+    border-radius:6px; font-size:13px; font-family:inherit; outline:none;
+    transition:border-color .12s; }
+  .v-field input[type="text"]:focus,
+  .v-field textarea:focus { border-color:var(--brand); }
+  .v-field textarea { resize:vertical; min-height:48px; }
+  .v-check-row { display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+  .v-check-row input[type="checkbox"] { width:18px; height:18px; accent-color:#059669; cursor:pointer; }
+  .v-check-row span { font-size:13px; font-weight:600; color:var(--ink); }
+  .v-save-btn { padding:8px 20px; font-size:13px; font-weight:700; border:none;
+    border-radius:8px; background:var(--brand); color:#fff; cursor:pointer;
+    transition:background .12s; }
+  .v-save-btn:hover { background:var(--brand-2); }
+  .v-save-btn:disabled { opacity:.55; cursor:default; }
+  .v-msg { margin-top:10px; font-size:12.5px; padding:8px 12px; border-radius:6px; }
+  .v-msg.ok { background:#ecfdf5; color:#059669; }
+  .v-msg.err { background:#fef2f2; color:#dc2626; }
+  .v-90d-field { display:none; }
+  .v-90d-field.show { display:block; }
+
   /* expand to fullscreen */
   .expand-btn { position:absolute; top:16px; right:16px; width:30px; height:30px;
     border-radius:8px; border:1px solid var(--line); background:#fff; color:var(--muted);
@@ -332,7 +382,10 @@ VOLUME_SECTION = """
             a hospital that stops sending, a data type that drops to zero, or a new source that comes online.
           </span>
         </div>
-        <div class="qe-tabs" id="hosp-tabs"></div>
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:16px">
+          <div class="qe-tabs" id="hosp-tabs" style="margin-bottom:0"></div>
+          <button class="validate-toggle" id="validate-toggle" title="Toggle data validation mode">Validate</button>
+        </div>
         <div id="hosp-badge" style="margin-bottom:10px"></div>
         <div class="hosp-wrap">
           <table class="hosp-tbl">
@@ -487,12 +540,14 @@ REPORT2_SCRIPT = """
       return n.toLocaleString();
     }
 
-    function countCell(val, aa) {
+    function countCell(val, aa, groupAA, dtype) {
       var cls = val <= 0 ? 'r no-data' : 'r has-data';
       var txt = fmtC(val);
       var clr = val > 0 ? '#98a2b3' : '#d1d5db';
       if (aa) txt += '<br><span style="font-family:ui-monospace,monospace;font-size:9px;color:' + clr + '">' + aa + '</span>';
-      return '<td class="' + cls + '">' + txt + '</td>';
+      var vattr = '';
+      if (groupAA && dtype) vattr = ' data-vkey="' + groupAA + '|' + dtype + '|' + val + '"';
+      return '<td class="' + cls + '"' + vattr + '>' + txt + '</td>';
     }
 
     function badgeCls(count, total) {
@@ -559,23 +614,25 @@ REPORT2_SCRIPT = """
           // Single hospital — clean flat row
           var it = g.items[0];
           var pct = maxTot > 0 ? (tot / maxTot * 100).toFixed(1) : 0;
+          var vname = titleCase(it.name) + (g.chain ? ' (' + g.chain + ')' : '');
           html += '<tr>'
             + '<td class="hname">' + titleCase(it.name) + (it.fid ? '<span class="fid">#' + it.fid + '</span>' : '') + '</td>'
-            + countCell(g.ccd, g.ccd_aa)
-            + countCell(g.trn, g.trn_aa)
-            + countCell(g.lab, g.lab_aa)
-            + countCell(g.adt, g.adt_aa)
+            + countCell(g.ccd, g.ccd_aa, g.aa, 'CCD').replace('>', ' data-vname="' + vname.replace(/"/g, '&quot;') + '">')
+            + countCell(g.trn, g.trn_aa, g.aa, 'TRN').replace('>', ' data-vname="' + vname.replace(/"/g, '&quot;') + '">')
+            + countCell(g.lab, g.lab_aa, g.aa, 'LAB').replace('>', ' data-vname="' + vname.replace(/"/g, '&quot;') + '">')
+            + countCell(g.adt, g.adt_aa, g.aa, 'ADT').replace('>', ' data-vname="' + vname.replace(/"/g, '&quot;') + '">')
             + '<td class="r tot bar-cell"><div class="bar-bg" style="width:' + pct + '%"></div><span>' + fmt(tot) + '</span></td>'
             + '</tr>';
         } else {
           // Multiple hospitals share this AA — group header + sub-rows
           var pctG = maxTot > 0 ? (tot / maxTot * 100).toFixed(1) : 0;
+          var vname = (g.chain || g.aa) + ' (' + g.items.length + ' hospitals)';
           html += '<tr class="aa-grp">'
             + '<td class="aa-head">' + (g.chain ? '<b>' + g.chain + '</b> ' : '') + '<span class="aa-label">' + g.aa + '</span><span class="aa-count">' + g.items.length + ' hospitals</span></td>'
-            + countCell(g.ccd, g.ccd_aa)
-            + countCell(g.trn, g.trn_aa)
-            + countCell(g.lab, g.lab_aa)
-            + countCell(g.adt, g.adt_aa)
+            + countCell(g.ccd, g.ccd_aa, g.aa, 'CCD').replace('>', ' data-vname="' + vname.replace(/"/g, '&quot;') + '">')
+            + countCell(g.trn, g.trn_aa, g.aa, 'TRN').replace('>', ' data-vname="' + vname.replace(/"/g, '&quot;') + '">')
+            + countCell(g.lab, g.lab_aa, g.aa, 'LAB').replace('>', ' data-vname="' + vname.replace(/"/g, '&quot;') + '">')
+            + countCell(g.adt, g.adt_aa, g.aa, 'ADT').replace('>', ' data-vname="' + vname.replace(/"/g, '&quot;') + '">')
             + '<td class="r tot bar-cell"><div class="bar-bg" style="width:' + pctG + '%"></div><span>' + fmt(tot) + '</span></td>'
             + '</tr>';
           g.items.forEach(function(it) {
@@ -588,6 +645,16 @@ REPORT2_SCRIPT = """
       });
       document.getElementById('hosp-tbody').innerHTML = html;
 
+      // Inject validation indicators if validation mode is on
+      if (window._valMode && window._valMode()) {
+        document.querySelectorAll('#hosp-tbody td[data-vkey]').forEach(function (td) {
+          var parts = td.getAttribute('data-vkey').split('|');
+          var gAA = parts[0], dt = parts[1], val = parseInt(parts[2] || '0', 10);
+          var ind = window._valIndicator(qe, gAA, dt, val);
+          if (ind) td.insertAdjacentHTML('beforeend', ind);
+        });
+      }
+
       var color = QE_COLORS[qe] || 'var(--brand)';
       document.querySelectorAll('#hosp-tabs .qe-tab').forEach(function(btn) {
         var on = btn.dataset.qe === qe;
@@ -595,6 +662,9 @@ REPORT2_SCRIPT = """
         btn.style.background  = on ? color : '';
         btn.style.borderColor = on ? color : '';
       });
+
+      // Notify validation system of QE change
+      if (window._valSetQE) window._valSetQE(qe);
     }
 
     var tabs = document.getElementById('hosp-tabs');
@@ -911,6 +981,37 @@ MAPPING_SECTION = """
         </div>
       </div>
     </div><!-- /report-grid -->
+
+    <!-- Verification panel overlay -->
+    <div class="v-panel-overlay" id="v-panel-overlay">
+      <div class="v-panel">
+        <button class="v-panel-close" id="v-panel-close" aria-label="Close">&times;</button>
+        <h3>Verify Data Point</h3>
+        <div class="v-info" id="v-panel-info"></div>
+        <div class="v-check-row">
+          <input type="checkbox" id="v-verified">
+          <span>Verified</span>
+        </div>
+        <div class="v-field">
+          <label for="v-by">Verified By</label>
+          <input type="text" id="v-by" placeholder="Name">
+        </div>
+        <div class="v-field">
+          <label>When</label>
+          <input type="text" id="v-when" readonly style="background:#f8fafc;color:var(--muted)">
+        </div>
+        <div class="v-field">
+          <label for="v-notes">Notes</label>
+          <textarea id="v-notes" placeholder="Any observations or context&hellip;"></textarea>
+        </div>
+        <div class="v-field v-90d-field" id="v-90d-wrap">
+          <label for="v-90d">Path to get this data in next 90 days?</label>
+          <textarea id="v-90d" placeholder="Describe the plan or contact&hellip;"></textarea>
+        </div>
+        <button class="v-save-btn" id="v-save-btn">Save Verification</button>
+        <div id="v-msg" style="display:none"></div>
+      </div>
+    </div>
 
     <!-- Suggest-a-Change modal -->
     <div class="suggest-overlay" id="suggest-overlay">
@@ -1394,6 +1495,191 @@ SUGGEST_SCRIPT = """
   })();
   </script>"""
 # ============================================================
+# Validation workflow script — plain string
+# ============================================================
+VALIDATION_SCRIPT = """
+  <script>
+  /* Hospital Volume — data validation overlay */
+  (function () {
+    var VALIDATION_URL = 'https://lm3e7gkyk3hjlc7unz5s7vp6ey0drysq.lambda-url.us-east-1.on.aws/';
+    if (!window.HOSP) return;
+
+    var validationMode = false;
+    var validationData = {};   // keyed by qe -> { "group_aa|data_type": record }
+    var currentQE = '';        // set when Report 2 renders
+    var loadedQEs = {};        // track which QEs we've loaded from Lambda
+
+    var toggleBtn = document.getElementById('validate-toggle');
+    var overlay   = document.getElementById('v-panel-overlay');
+    var closeBtn  = document.getElementById('v-panel-close');
+    var infoEl    = document.getElementById('v-panel-info');
+    var chkBox    = document.getElementById('v-verified');
+    var byEl      = document.getElementById('v-by');
+    var whenEl    = document.getElementById('v-when');
+    var notesEl   = document.getElementById('v-notes');
+    var d90Wrap   = document.getElementById('v-90d-wrap');
+    var d90El     = document.getElementById('v-90d');
+    var saveBtn   = document.getElementById('v-save-btn');
+    var msgEl     = document.getElementById('v-msg');
+
+    var panelCtx  = {};  // current panel context: qe, group_aa, hospital_name, data_type, value
+
+    /* ---- Toggle ---- */
+    toggleBtn.addEventListener('click', function () {
+      validationMode = !validationMode;
+      toggleBtn.classList.toggle('on', validationMode);
+      toggleBtn.textContent = validationMode ? 'Hide Validation' : 'Validate';
+      if (validationMode && currentQE && !loadedQEs[currentQE]) {
+        loadValidations(currentQE, function () { refreshIndicators(); });
+      } else {
+        refreshIndicators();
+      }
+    });
+
+    /* ---- Load from Lambda ---- */
+    function loadValidations(qe, cb) {
+      fetch(VALIDATION_URL + '?qe=' + encodeURIComponent(qe))
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          var map = {};
+          (d.validations || []).forEach(function (v) {
+            var key = v.group_aa + '|' + v.data_type;
+            map[key] = v;
+          });
+          validationData[qe] = map;
+          loadedQEs[qe] = true;
+          if (cb) cb();
+        })
+        .catch(function () { if (cb) cb(); });
+    }
+
+    /* ---- Indicator helper ---- */
+    function indicatorHTML(qe, groupAA, dataType, value) {
+      if (!validationMode) return '';
+      var map = validationData[qe] || {};
+      var rec = map[groupAA + '|' + dataType];
+      if (!rec || !rec.verified) return '<span class="v-ind gray" title="Not verified"></span>';
+      if (value > 0) return '<span class="v-ind green" title="Verified"></span>';
+      return '<span class="v-ind orange" title="Verified (no data)"></span>';
+    }
+
+    /* ---- Expose to Report 2 render ---- */
+    window._valIndicator = indicatorHTML;
+    window._valMode = function () { return validationMode; };
+    window._valSetQE = function (qe) {
+      currentQE = qe;
+      if (validationMode && !loadedQEs[qe]) {
+        loadValidations(qe, function () { refreshIndicators(); });
+      }
+    };
+
+    /* ---- Refresh indicators on existing rendered table ---- */
+    function refreshIndicators() {
+      var tbody = document.getElementById('hosp-tbody');
+      if (!tbody) return;
+      tbody.querySelectorAll('.v-ind').forEach(function (el) { el.remove(); });
+      if (!validationMode) return;
+      tbody.querySelectorAll('td[data-vkey]').forEach(function (td) {
+        var parts = td.getAttribute('data-vkey').split('|');
+        var groupAA = parts[0], dtype = parts[1], val = parseInt(parts[2] || '0', 10);
+        var html = indicatorHTML(currentQE, groupAA, dtype, val);
+        if (html) td.insertAdjacentHTML('beforeend', html);
+      });
+    }
+
+    /* ---- Cell click -> open panel ---- */
+    document.getElementById('hosp-tbody').addEventListener('click', function (e) {
+      if (!validationMode) return;
+      var td = e.target.closest('td[data-vkey]');
+      if (!td) return;
+      var parts = td.getAttribute('data-vkey').split('|');
+      var groupAA = parts[0], dtype = parts[1], val = parseInt(parts[2] || '0', 10);
+      var hospName = td.getAttribute('data-vname') || groupAA;
+      openPanel(currentQE, groupAA, hospName, dtype, val);
+    });
+
+    /* ---- Open panel ---- */
+    function openPanel(qe, groupAA, hospName, dtype, value) {
+      panelCtx = { qe: qe, group_aa: groupAA, hospital_name: hospName, data_type: dtype, value: value };
+      infoEl.innerHTML = '<b>QE:</b> ' + esc(qe) + '<br><b>Hospital / Group:</b> ' + esc(hospName)
+        + '<br><b>Data Type:</b> ' + dtype + '<br><b>Current Value:</b> '
+        + (value > 0 ? value.toLocaleString() : '0 (no data)');
+
+      // Pre-fill from existing record
+      var map = validationData[qe] || {};
+      var rec = map[groupAA + '|' + dtype] || {};
+      chkBox.checked = !!rec.verified;
+      byEl.value = rec.verified_by || '';
+      whenEl.value = rec.verified_at || new Date().toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
+      notesEl.value = rec.notes || '';
+      d90El.value = rec.path_to_data_90d || '';
+      d90Wrap.className = value <= 0 ? 'v-field v-90d-field show' : 'v-field v-90d-field';
+
+      msgEl.style.display = 'none';
+      saveBtn.disabled = false;
+      overlay.classList.add('open');
+    }
+
+    function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+    /* ---- Close panel ---- */
+    closeBtn.addEventListener('click', function () { overlay.classList.remove('open'); });
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) overlay.classList.remove('open'); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && overlay.classList.contains('open')) overlay.classList.remove('open');
+    });
+
+    /* ---- Save ---- */
+    saveBtn.addEventListener('click', function () {
+      msgEl.style.display = 'none';
+      var now = new Date().toISOString();
+      var payload = {
+        action: 'save',
+        qe: panelCtx.qe,
+        group_aa: panelCtx.group_aa,
+        hospital_name: panelCtx.hospital_name,
+        data_type: panelCtx.data_type,
+        value: panelCtx.value,
+        verified: chkBox.checked,
+        verified_by: byEl.value.trim(),
+        verified_at: now,
+        notes: notesEl.value.trim(),
+        path_to_data_90d: d90El.value.trim()
+      };
+      saveBtn.disabled = true;
+      fetch(VALIDATION_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+      .then(function (res) {
+        saveBtn.disabled = false;
+        if (res.ok) {
+          // Update local cache
+          if (!validationData[panelCtx.qe]) validationData[panelCtx.qe] = {};
+          validationData[panelCtx.qe][panelCtx.group_aa + '|' + panelCtx.data_type] = payload;
+          refreshIndicators();
+          showMsg('ok', res.data.message || 'Saved.');
+        } else {
+          showMsg('err', res.data.error || 'Save failed.');
+        }
+      })
+      .catch(function (err) {
+        saveBtn.disabled = false;
+        showMsg('err', 'Network error: ' + err.message);
+      });
+    });
+
+    function showMsg(cls, text) {
+      msgEl.className = 'v-msg ' + cls;
+      msgEl.textContent = text;
+      msgEl.style.display = '';
+    }
+  })();
+  </script>"""
+
+# ============================================================
 INDEX = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1488,6 +1774,7 @@ INDEX = f"""<!DOCTYPE html>
 {EXPAND_SCRIPT}
 {MAPPING_SCRIPT}
 {SUGGEST_SCRIPT}
+{VALIDATION_SCRIPT}
 </body>
 </html>"""
 
