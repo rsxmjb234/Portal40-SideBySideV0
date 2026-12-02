@@ -218,11 +218,16 @@ EXTRA_CSS = """
   .hosp-tbl td.aa-pill.miss { color:#9ca3af; background:#f9fafb; border-radius:3px; }
 
   /* ── Validation overlay ───────────────────────────────────── */
-  .validate-toggle { padding:4px 12px; font-size:11.5px; font-weight:600; border:1px solid var(--line);
-    border-radius:6px; background:#fff; color:var(--muted); cursor:pointer; transition:all .15s;
-    margin-left:10px; vertical-align:middle; }
-  .validate-toggle:hover { border-color:var(--brand); color:var(--brand); }
-  .validate-toggle.on { background:#059669; color:#fff; border-color:#059669; }
+  .validate-toggle { position:relative; display:inline-flex; align-items:center; gap:6px;
+    font-size:11px; font-weight:600; color:var(--muted); cursor:pointer; user-select:none;
+    padding:4px 0; margin-left:12px; vertical-align:middle; }
+  .validate-toggle .toggle-track { width:32px; height:18px; border-radius:9px; background:#d1d5db;
+    position:relative; transition:background .2s; flex-shrink:0; }
+  .validate-toggle .toggle-knob { width:14px; height:14px; border-radius:50%; background:#fff;
+    position:absolute; top:2px; left:2px; transition:left .2s; box-shadow:0 1px 2px rgba(0,0,0,.15); }
+  .validate-toggle.on .toggle-track { background:#059669; }
+  .validate-toggle.on .toggle-knob { left:16px; }
+  .validate-toggle.on { color:#059669; }
   /* cell indicators */
   .v-ind { display:inline-block; width:10px; height:10px; border-radius:50%; margin-left:4px;
     vertical-align:middle; flex-shrink:0; }
@@ -384,7 +389,10 @@ VOLUME_SECTION = """
         </div>
         <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:16px">
           <div class="qe-tabs" id="hosp-tabs" style="margin-bottom:0"></div>
-          <button class="validate-toggle" id="validate-toggle" title="Toggle data validation mode">Validate</button>
+          <label class="validate-toggle" id="validate-toggle" title="Toggle data validation mode">
+            <span class="toggle-track"><span class="toggle-knob"></span></span>
+            Validate
+          </label>
         </div>
         <div id="hosp-badge" style="margin-bottom:10px"></div>
         <div class="hosp-wrap">
