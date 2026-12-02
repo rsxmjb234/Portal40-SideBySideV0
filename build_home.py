@@ -1657,6 +1657,7 @@ VALIDATION_SCRIPT = """
       saveBtn.disabled = true;
       fetch(VALIDATION_URL, {
         method: 'POST',
+        mode: 'cors',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       })
