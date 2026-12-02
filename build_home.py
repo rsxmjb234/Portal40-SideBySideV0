@@ -1535,7 +1535,11 @@ VALIDATION_SCRIPT = """
     toggleBtn.addEventListener('click', function () {
       validationMode = !validationMode;
       toggleBtn.classList.toggle('on', validationMode);
-      toggleBtn.textContent = validationMode ? 'Hide Validation' : 'Validate';
+      /* Ensure we have the QE */
+      if (!currentQE) {
+        var activeTab = document.querySelector('#hosp-tabs .qe-tab.active');
+        if (activeTab) currentQE = activeTab.dataset.qe || '';
+      }
       if (validationMode && currentQE && !loadedQEs[currentQE]) {
         loadValidations(currentQE, function () { refreshIndicators(); });
       } else {
