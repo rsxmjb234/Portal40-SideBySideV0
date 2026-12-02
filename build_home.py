@@ -1603,7 +1603,14 @@ VALIDATION_SCRIPT = """
       var parts = td.getAttribute('data-vkey').split('|');
       var groupAA = parts[0], dtype = parts[1], val = parseInt(parts[2] || '0', 10);
       var hospName = td.getAttribute('data-vname') || groupAA;
-      openPanel(currentQE, groupAA, hospName, dtype, val);
+      /* Ensure we have the QE — read from active tab if currentQE is empty */
+      var qe = currentQE;
+      if (!qe) {
+        var activeTab = document.querySelector('#hosp-tabs .qe-tab.active');
+        if (activeTab) qe = activeTab.dataset.qe || '';
+        currentQE = qe;
+      }
+      openPanel(qe, groupAA, hospName, dtype, val);
     });
 
     /* ---- Open panel ---- */
