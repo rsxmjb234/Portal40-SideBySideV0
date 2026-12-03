@@ -44,8 +44,10 @@ if (-not $SkipRefresh) {
 
 # ---- Build reports and HTML ----
 Write-Host "Building reports..."
-python build_reports.py 2>&1 | Out-Null
-python build_home.py 2>&1 | Out-Null
+$ErrorActionPreference = 'Continue'
+python build_reports.py 2>$null
+python build_home.py 2>$null
+$ErrorActionPreference = 'Stop'
 
 # ---- Deploy ----
 Write-Host "Deploying to Amplify..."

@@ -18,11 +18,7 @@ import boto3
 BUCKET = os.environ.get("S3_BUCKET", "pdr-aa-suggestions-sandbox")
 s3 = boto3.client("s3")
 
-CORS_HEADERS = {
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "POST,OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
-}
+CORS_HEADERS = {}  # Function URL handles CORS; don't duplicate headers
 
 REQUIRED_FIELDS = [
     "action",
