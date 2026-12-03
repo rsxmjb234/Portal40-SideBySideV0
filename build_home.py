@@ -637,7 +637,7 @@ REPORT2_SCRIPT = """
             + countCell(g.trn, g.trn_aa, g.aa, 'TRN').replace('>', ' data-vname="' + vname.replace(/"/g, '&quot;') + '">')
             + countCell(g.lab, g.lab_aa, g.aa, 'LAB').replace('>', ' data-vname="' + vname.replace(/"/g, '&quot;') + '">')
             + countCell(g.adt, g.adt_aa, g.aa, 'ADT').replace('>', ' data-vname="' + vname.replace(/"/g, '&quot;') + '">')
-            + '<td class="r tot bar-cell"><div class="bar-bg" style="width:' + pct + '%"></div><span>' + fmt(tot) + '</span></td>'
+            + '<td class="r tot bar-cell"><div class="bar-bg" style="width:' + pct + '%"></div><span>' + fmtC(tot) + '</span></td>'
             + '</tr>';
         } else {
           // Multiple hospitals share this AA — group header + sub-rows
@@ -649,7 +649,7 @@ REPORT2_SCRIPT = """
             + countCell(g.trn, g.trn_aa, g.aa, 'TRN').replace('>', ' data-vname="' + vname.replace(/"/g, '&quot;') + '">')
             + countCell(g.lab, g.lab_aa, g.aa, 'LAB').replace('>', ' data-vname="' + vname.replace(/"/g, '&quot;') + '">')
             + countCell(g.adt, g.adt_aa, g.aa, 'ADT').replace('>', ' data-vname="' + vname.replace(/"/g, '&quot;') + '">')
-            + '<td class="r tot bar-cell"><div class="bar-bg" style="width:' + pctG + '%"></div><span>' + fmt(tot) + '</span></td>'
+            + '<td class="r tot bar-cell"><div class="bar-bg" style="width:' + pctG + '%"></div><span>' + fmtC(tot) + '</span></td>'
             + '</tr>';
           g.items.forEach(function(it) {
             html += '<tr class="aa-sub">'
@@ -744,7 +744,7 @@ REPORT3_SCRIPT = """
           + '<td class="r">' + fmt(r[7]) + '</td>'
           + '<td class="r">' + fmt(r[8]) + '</td>'
           + '<td class="r">' + fmt(r[9]) + '</td>'
-          + '<td class="r tot">' + fmt(tot) + '</td>'
+          + '<td class="r tot">' + fmtC(tot) + '</td>'
           + '</tr>';
       });
       document.getElementById('nonhosp-tbody').innerHTML = html;
