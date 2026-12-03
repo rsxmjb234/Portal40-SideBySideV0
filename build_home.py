@@ -187,6 +187,7 @@ EXTRA_CSS = """
   .hosp-tbl tbody tr:hover td { background:#f8fafc; }
   /* AA group header (multiple hospitals share one AA) */
   .hosp-tbl tr.aa-grp td { background:#f1f5f9; border-top:2px solid var(--line); }
+  .hosp-tbl tr.aa-grp td.no-data { background:#fef2f2; }
   .hosp-tbl tr.aa-grp .aa-label { font-family:ui-monospace,monospace; font-size:11.5px;
     font-weight:700; color:var(--brand-2); }
   .hosp-tbl tr.aa-grp .aa-count { font-size:11px; color:var(--muted); margin-left:8px; font-weight:400; }
