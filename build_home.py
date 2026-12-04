@@ -193,6 +193,10 @@ EXTRA_CSS = """
   .hosp-tbl tr.aa-grp .aa-count { font-size:11px; color:var(--muted); margin-left:8px; font-weight:400; }
   /* Sub-rows under a grouped AA */
   .hosp-tbl tr.aa-sub td { border-bottom:1px solid #f3f4f6; }
+  .hosp-tbl tr.aa-sub.collapsed { display:none; }
+  .aa-toggle { cursor:pointer; font-size:10px; color:var(--muted); margin-right:4px; display:inline-block;
+    transition:transform .15s; }
+  .aa-toggle.open { transform:rotate(90deg); }
   .hosp-tbl td.sub-name { padding-left:26px; color:var(--muted); font-size:12px; }
 
   /* ── Non-hospital report (Report 3) ─────────────────────────────── */
@@ -664,8 +668,9 @@ REPORT2_SCRIPT = """
           // Multiple hospitals share this AA — group header + sub-rows
           var pctG = maxTot > 0 ? (tot / maxTot * 100).toFixed(1) : 0;
           var vname = (g.chain || g.aa) + ' (' + g.items.length + ' hospitals)';
-          html += '<tr class="aa-grp">'
-            + '<td class="aa-head">' + (g.chain ? '<b>' + g.chain + '</b> ' : '') + '<span class="aa-label">' + g.aa + '</span><span class="aa-count">' + g.items.length + ' hospitals</span></td>'
+          var grpId = 'grp_' + g.aa.replace(/[^a-zA-Z0-9]/g, '_');
+          html += '<tr class="aa-grp" data-grp="' + grpId + '">'
+            + '<td class="aa-head"><span class="aa-toggle open" data-grp="' + grpId + '">&#9654;</span>' + (g.chain ? '<b>' + g.chain + '</b> ' : '') + '<span class="aa-label">' + g.aa + '</span><span class="aa-count">' + g.items.length + ' hospitals</span></td>'
             + countCell(g.ccd, g.ccd_aa, g.aa, 'CCD').replace('>', ' data-vname="' + vname.replace(/"/g, '&quot;') + '">')
             + countCell(g.trn, g.trn_aa, g.aa, 'TRN').replace('>', ' data-vname="' + vname.replace(/"/g, '&quot;') + '">')
             + countCell(g.lab, g.lab_aa, g.aa, 'LAB').replace('>', ' data-vname="' + vname.replace(/"/g, '&quot;') + '">')
@@ -673,7 +678,7 @@ REPORT2_SCRIPT = """
             + '<td class="r tot bar-cell"><div class="bar-bg" style="width:' + pctG + '%"></div><span>' + fmtC(tot) + '</span></td>'
             + '</tr>';
           g.items.forEach(function(it) {
-            html += '<tr class="aa-sub">'
+            html += '<tr class="aa-sub" data-parent="' + grpId + '">'
               + '<td class="sub-name">' + titleCase(it.name) + (it.fid ? '<span class="fid">#' + it.fid + '</span>' : '') + '</td>'
               + '<td colspan="5"></td>'
               + '</tr>';
@@ -681,6 +686,19 @@ REPORT2_SCRIPT = """
         }
       });
       document.getElementById('hosp-tbody').innerHTML = html;
+
+      // Group collapse/expand toggle
+      document.querySelectorAll('.aa-toggle').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          var grpId = btn.getAttribute('data-grp');
+          var isOpen = btn.classList.contains('open');
+          btn.classList.toggle('open');
+          document.querySelectorAll('tr[data-parent="' + grpId + '"]').forEach(function(row) {
+            row.classList.toggle('collapsed', isOpen);
+          });
+        });
+      });
 
       // Inject validation indicators if validation mode is on
       if (window._valMode && window._valMode()) {
