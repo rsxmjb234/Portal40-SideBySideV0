@@ -708,7 +708,7 @@ HTML = f"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PDR Data Validation Portal &mdash; {E(VIEW_QE)} View</title>
+<title>PDR Data Validation - {E(VIEW_QE)} Emulator</title>
 <style>{CSS}</style>
 </head>
 <body data-view-qe="{E(VIEW_QE)}">

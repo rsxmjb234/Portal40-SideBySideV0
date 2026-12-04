@@ -904,6 +904,26 @@ EXPAND_SCRIPT = """
       }
     });
 
+    // Title map for deep links
+    var TITLES = {
+      'volume-by-qe': 'PDR Data Validation - Volume by QE',
+      'hospital-volume': 'PDR Data Validation - Hospital Volume',
+      'non-hospital': 'PDR Data Validation - Non-Hospital Sources',
+      'adt-volume': 'PDR Data Validation - ADT Volume',
+      'aa-mappings': 'PDR Data Validation - AA Mappings'
+    };
+    var BASE_TITLE = 'PDR Data Validation Portal';
+    function updateTitle() {
+      var h = location.hash;
+      if (h && h.indexOf('#report=') === 0) {
+        var id = h.substring(8);
+        document.title = TITLES[id] || BASE_TITLE;
+      } else {
+        document.title = BASE_TITLE;
+      }
+    }
+    updateTitle();
+
     // On load: open the report named in the URL hash
     function openFromHash() {
       var h = location.hash;
@@ -921,6 +941,7 @@ EXPAND_SCRIPT = """
 
     // Handle browser back / forward
     window.addEventListener('hashchange', function() {
+      updateTitle();
       var h = location.hash;
       var fs = document.querySelector('.report-card.fullscreen');
       if (h && h.indexOf('#report=') === 0) {

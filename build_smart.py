@@ -331,7 +331,7 @@ HTML = f"""<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PDR Data Validation Portal &mdash; {E(VIEW_QE)} View</title>
+<title>PDR Data Validation - {E(VIEW_QE)} Emulator</title>
 <style>
   :root {{
     --brand:#00A3E0; --brand-d:#1B365D; --brand-2:#1B365D; --accent:#6CBE45;
