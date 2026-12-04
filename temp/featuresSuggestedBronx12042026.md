@@ -1,16 +1,18 @@
 # Features Suggested — Bronx RHIO Meeting, Dec 4, 2026
 
 ## 1. Date Format: MM/DD/YY HH:MM
-**Status:** Open  
+**Status:** ✅ Complete — implemented in prototype  
 **Jira:** [IN-3779](https://nyec.atlassian.net/browse/IN-3779)  
-**Description:** All dates in QE emulator patient views should use `MM/DD/YY HH:MM` format, both in summary cards and detail/drill-in tables. Dates without time show `MM/DD/YY` only. Does not apply to volume reports.
+**Where in portal:** All emulator pages (HixnyEmulator.html, etc.)  
+**Description:** All dates in QE emulator patient views display as `MM/DD/YY HH:MM`. Dates without time show `MM/DD/YY` only. DOB stays MM/DD/YYYY. Does not apply to volume reports.
 
 ---
 
 ## 2. "Other Discrepancy" — 3rd Category for Data Issues
-**Status:** Open  
+**Status:** ✅ Complete — implemented in prototype  
 **Jira:** [IN-3780](https://nyec.atlassian.net/browse/IN-3780)  
-**Description:** Add a third discrepancy direction: "Other Discrepancy" for cases where data exists in both PDR and QE but doesn't match (wrong values, formatting, data quality). Same fields as the other two directions.
+**Where in portal:** All emulator pages — Missing Data widget  
+**Description:** Third discrepancy direction added: "Other Discrepancy" for cases where data exists in both PDR and QE but doesn't match. Same fields as the other two directions. Direction value: `OTHER_DISCREPANCY`.
 
 ---
 
@@ -21,19 +23,6 @@
 
 **Research finding:** C-CDA *does* have result status (required `statusCode` field on Result Observation, bound to Result Status value set). However, in practice CCDs almost always contain "completed" results. Preliminary and Corrected are primarily seen in real-time ORU feeds. The portal should parse status from both sources.
 
----
-
-## 4. Timestamp on Date/Time Fields
-**Status:** Duplicate of #1  
-**Description:** Same as item 1 — add time (HH:MM) to date fields throughout the portal.
-
----
-
-## 5. Ancillary Data: Result Status
-**Status:** Open — merged with #3  
-**Description:** Same as item 3. "Ancillary" refers to lab results. Standard HL7 v2 result statuses (Final, Updated/Corrected, Preliminary) should be displayed in both summary and detail views.
-
----
 
 ## 6. Sample JSON Error Messages
 **Status:** Complete — examples below  
@@ -115,9 +104,6 @@
 **Where in portal:** https://main.d3pz3oj6iuj9t4.amplifyapp.com/#report=hospital-volume  
 **Description:** "Export CSV" button downloads the Hospital Volume data for the selected QE. Columns: QE, Hospital, Facility_ID, Primary_AA, CCD, TRN, LAB, ADT, Total, CCD_AA, TRN_AA, LAB_AA, ADT_AA, Chain.
 
----
-
-## Previously Completed (referenced in meeting)
 
 ### Date Range Filter for Patient Views
 **Status:** ✅ Complete — implemented in prototype  
