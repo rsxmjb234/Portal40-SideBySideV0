@@ -43,14 +43,15 @@ def tbl(headers, rows_html):
     return f'<table class="bx-tbl"><thead><tr>{head}</tr></thead><tbody>{rows_html}</tbody></table>'
 
 
-def row(cells, cls='', extra=None, date=''):
+def row(cells, cls='', extra=None, date='', section=''):
     tds = '<td class="ic">&#128269;</td>' + ''.join(f'<td>{c}</td>' for c in cells)
     attr = ''
     pairs = [[k, v] for k, v in (extra or []) if v]
     if pairs:
         attr = f' data-extra="{E(json.dumps(pairs))}"'
     dattr = f' data-date="{date}"' if date else ''
-    return f'<tr class="{cls}"{attr}{dattr}>{tds}</tr>'
+    sattr = f' data-section="{section}"' if section else ''
+    return f'<tr class="{cls}"{attr}{dattr}{sattr}>{tds}</tr>'
 
 
 def empty(msg):
@@ -94,7 +95,7 @@ def enc_tbl(P):
                     extra=[('Discharge disposition', e.get('disposition', '')),
                            ('Reason for visit', e.get('reason', '')),
                            ('Encounter type', e.get('etype', ''))],
-                    date=iso_date(e['start']))
+                    date=iso_date(e['start']), section='enc')
                 for e in P['encs'])
     return tbl(['ADT / Encounter', 'Facility', 'Admit Date', 'Discharge Date', 'Attending', 'PCP'], r) \
         if r else empty('No admits/discharges/registrations on file.')
@@ -113,7 +114,7 @@ def labs_tbl(P):
             r += row([f'{oru} <b>{E(o["test"])}</b> {tag} {result_status_badge(o.get("result_status", ""))}', f'<b>{E(str(o["value"]))}</b>', E(o['unit']),
                       E(o.get('range', '')) or '&ndash;',
                       (f'<span class="abn">{E(o.get("flag",""))}</span>' if abn else E(o.get('flag', '')) or '&ndash;'),
-                      E(o['date'])], 'oru-row', extra=oru_extra(o), date=iso_date(o['date']))
+                      E(o['date'])], 'oru-row', extra=oru_extra(o), date=iso_date(o['date']), section='lab')
     for p in P['labs']:
         r += (f'<tr class="grp"><td class="ic"></td><td colspan="6">{E(p["panel"])}'
               f'<span class="gdate">{E(p["date"])}</span></td></tr>')
@@ -124,7 +125,7 @@ def labs_tbl(P):
             r += row([f'{ccd} <span>{E(c["test"])}</span> {note}',
                       f'<span class="{"abnval" if abn else ""}">{E(c["value"])}</span>', E(c['unit']),
                       E(c['range']) or '&ndash;', (f'<span class="abn">{E(c["flag"])}</span>' if abn else E(c['flag']) or '&ndash;'),
-                      E(c['date'])], 'sup' if sup else '', extra=lab_extra(c), date=iso_date(c['date']))
+                      E(c['date'])], 'sup' if sup else '', extra=lab_extra(c), date=iso_date(c['date']), section='lab')
     legend = (f'<div class="bx-legend">{ccd} C-CDA &nbsp; {oru} ORU feed (HIE) &nbsp; '
               '<span class="sup-ex">strikethrough</span> = CCD result superseded by a duplicate ORU result</div>'
               if P.get('oru') else '')
@@ -280,6 +281,33 @@ DATE_FILTER_JS = """
     }
     return pats[0]||null;
   }
+  function setDateRange(){
+    var pat=getVisiblePatient();
+    if(!pat) return;
+    var startD='', endD='';
+    var encs=pat.querySelectorAll('[data-section="enc"][data-date]');
+    if(encs.length){
+      var minE='9999-12-31';
+      encs.forEach(function(r){ var d=r.getAttribute('data-date'); if(d && d<minE) minE=d; });
+      startD=minE;
+    }
+    if(!startD){
+      var labs=pat.querySelectorAll('[data-section="lab"][data-date]');
+      if(labs.length){
+        var minL='9999-12-31';
+        labs.forEach(function(r){ var d=r.getAttribute('data-date'); if(d && d<minL) minL=d; });
+        startD=minL;
+      }
+    }
+    if(startD){
+      var dt=new Date(startD+'T00:00:00');
+      dt.setDate(dt.getDate()+3);
+      endD=dt.toISOString().slice(0,10);
+      fromEl.value=startD;
+      toEl.value=endD;
+      statusEl.textContent='';
+    }
+  }
   function applyDateFilter(){
     var from=fromEl.value;
     var to=toEl.value;
@@ -326,10 +354,11 @@ DATE_FILTER_JS = """
   }
   if(applyBtn) applyBtn.addEventListener('click',applyDateFilter);
   if(clearBtn) clearBtn.addEventListener('click',clearDateFilter);
+  setDateRange();
   var psel=document.getElementById('psel')||document.getElementById('patientSel');
   if(psel){
     psel.addEventListener('change',function(){
-      setTimeout(applyDateFilter,50);
+      setTimeout(function(){ setDateRange(); },50);
     });
   }
 })();
@@ -462,7 +491,7 @@ HTML = f"""<!DOCTYPE html>
       <button id="dateClear" class="df-clear">Clear</button>
       <span id="dateStatus" class="date-status"></span>
     </div>
-    <div class="user">SIR LANCELOT &#9662;</div>
+    <div class="user">NYeC User &#9662;</div>
   </div>
   {blocks}
 <script>

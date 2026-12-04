@@ -815,18 +815,19 @@
       // Collapse All / Expand All
       var colBtn = document.getElementById('collapse-all-btn');
       if (colBtn) {
-        colBtn._allOpen = true;
-        colBtn.addEventListener('click', function() {
-          var open = colBtn._allOpen;
-          document.querySelectorAll('.aa-toggle').forEach(function(t) {
-            t.classList.toggle('open', !open);
+        colBtn.textContent = 'Collapse All';
+        colBtn.onclick = function() {
+          var toggles = document.querySelectorAll('.aa-toggle');
+          var anyOpen = false;
+          toggles.forEach(function(t) { if (t.classList.contains('open')) anyOpen = true; });
+          toggles.forEach(function(t) {
+            t.classList.toggle('open', !anyOpen);
           });
           document.querySelectorAll('tr.aa-sub').forEach(function(r) {
-            r.classList.toggle('collapsed', open);
+            r.classList.toggle('collapsed', anyOpen);
           });
-          colBtn._allOpen = !open;
-          colBtn.textContent = open ? 'Expand All' : 'Collapse All';
-        });
+          colBtn.textContent = anyOpen ? 'Expand All' : 'Collapse All';
+        };
       }
 
       // Export Hospital Volume as CSV

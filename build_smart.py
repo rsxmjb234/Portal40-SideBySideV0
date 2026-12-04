@@ -95,7 +95,7 @@ def labs_section(P):
             tag = (chip('preferred', 'oru') if o['dup'] else chip('new', 'ok'))
             oflag = o.get('flag', '')
             oabn = oflag in ('Low', 'High', 'Abnormal', 'Critical High', 'Critical Low')
-            rows += (f'<tr class="oru-row"{extra_attr(oru_extra(o))} data-date="{iso_date(o["date"])}"><td>{oru_badge} <span class="strong blue">{E(o["test"])}</span> {tag} {result_status_badge(o.get("result_status", ""))}</td>'
+            rows += (f'<tr class="oru-row"{extra_attr(oru_extra(o))} data-date="{iso_date(o["date"])}" data-section="lab"><td>{oru_badge} <span class="strong blue">{E(o["test"])}</span> {tag} {result_status_badge(o.get("result_status", ""))}</td>'
                      f'<td class="strong {"abnval" if oabn else "blue"}">{E(str(o["value"]))}</td><td>{E(o["unit"])}</td>'
                      f'<td>{E(oflag) or "&ndash;"}</td><td>{E(o.get("range", "")) or "&ndash;"}</td>'
                      f'<td>{E(o["date"])}</td></tr>')
@@ -107,7 +107,7 @@ def labs_section(P):
             sup = c.get('superseded')
             cls = ' '.join(x for x in [('abn' if abn else ''), ('sup' if sup else '')] if x)
             supnote = chip('superseded by ORU', 'warn') if sup else ''
-            rows += (f'<tr class="{cls}"{extra_attr(lab_extra(c))} data-date="{iso_date(c["date"])}"><td>{ccd_badge} <span>{E(c["test"])}</span> {supnote}</td>'
+            rows += (f'<tr class="{cls}"{extra_attr(lab_extra(c))} data-date="{iso_date(c["date"])}" data-section="lab"><td>{ccd_badge} <span>{E(c["test"])}</span> {supnote}</td>'
                      f'<td class="{"abnval" if abn else ""}">{E(c["value"])}</td><td>{E(c["unit"])}</td>'
                      f'<td>{E(c["flag"]) or "&ndash;"}</td><td>{E(c["range"]) or "&ndash;"}</td>'
                      f'<td>{E(c["date"])}</td></tr>')
@@ -134,7 +134,7 @@ def proc_rows(P):
 
 
 def enc_rows(P):
-    return ''.join(f'<tr{dextra([("Facility", e.get("facility", "")), ("Attending", e.get("attending", "")), ("PCP", e.get("pcp", "")), ("Discharge disposition", e.get("disposition", "")), ("Reason for visit", e.get("reason", "")), ("Encounter type", e.get("etype", ""))])} data-date="{iso_date(e["start"])}">'
+    return ''.join(f'<tr{dextra([("Facility", e.get("facility", "")), ("Attending", e.get("attending", "")), ("PCP", e.get("pcp", "")), ("Discharge disposition", e.get("disposition", "")), ("Reason for visit", e.get("reason", "")), ("Encounter type", e.get("etype", ""))])} data-date="{iso_date(e["start"])}" data-section="enc">'
                    f'<td class="strong">{E(e["name"])}</td><td>{E(e["start"])}</td>'
                    f'<td>{E(e["stop"]) or "&ndash;"}</td></tr>' for e in P['encs'])
 
@@ -340,6 +340,35 @@ DATE_FILTER_JS = """
     }
     return pats[0]||null;
   }
+  function setDateRange(){
+    var pat=getVisiblePatient();
+    if(!pat) return;
+    var startD='', endD='';
+    // Priority 1: first encounter/ADT date
+    var encs=pat.querySelectorAll('[data-section="enc"][data-date]');
+    if(encs.length){
+      var minE='9999-12-31';
+      encs.forEach(function(r){ var d=r.getAttribute('data-date'); if(d && d<minE) minE=d; });
+      startD=minE;
+    }
+    // Priority 2: first lab date (if no encounters)
+    if(!startD){
+      var labs=pat.querySelectorAll('[data-section="lab"][data-date]');
+      if(labs.length){
+        var minL='9999-12-31';
+        labs.forEach(function(r){ var d=r.getAttribute('data-date'); if(d && d<minL) minL=d; });
+        startD=minL;
+      }
+    }
+    if(startD){
+      var dt=new Date(startD+'T00:00:00');
+      dt.setDate(dt.getDate()+3);
+      endD=dt.toISOString().slice(0,10);
+      fromEl.value=startD;
+      toEl.value=endD;
+      statusEl.textContent='';
+    }
+  }
   function applyDateFilter(){
     var from=fromEl.value;
     var to=toEl.value;
@@ -386,10 +415,11 @@ DATE_FILTER_JS = """
   }
   if(applyBtn) applyBtn.addEventListener('click',applyDateFilter);
   if(clearBtn) clearBtn.addEventListener('click',clearDateFilter);
+  setDateRange();
   var psel=document.getElementById('psel')||document.getElementById('patientSel');
   if(psel){
     psel.addEventListener('change',function(){
-      setTimeout(applyDateFilter,50);
+      setTimeout(function(){ setDateRange(); },50);
     });
   }
 })();

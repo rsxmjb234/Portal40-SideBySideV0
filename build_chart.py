@@ -351,7 +351,7 @@ def render_tables(P):
                     if o['dup'] else '<span class="newnote">new result</span>')
             oflag = o.get('flag', '')
             oabn = oflag in ('Low', 'High', 'Abnormal', 'Critical High', 'Critical Low')
-            rows += (f'<tr class="oru-row"{extra_attr(oru_extra(o))} data-date="{iso_date(o["date"])}">'
+            rows += (f'<tr class="oru-row"{extra_attr(oru_extra(o))} data-date="{iso_date(o["date"])}" data-section="lab">'
                      f'<td class="flagcell">{oru_badge} <span class="lnk strong">{E(o["test"])}</span> {note} {result_status_badge(o.get("result_status", ""))}</td>'
                      f'<td class="strong {"abnval" if oabn else ""}">{E(str(o["value"]))}</td>'
                      f'<td>{E(o["unit"])}</td><td>{E(oflag) or "&mdash;"}</td>'
@@ -366,7 +366,7 @@ def render_tables(P):
             sup = c.get('superseded')
             cls = ' '.join(x for x in [('abn' if abn else ''), ('superseded' if sup else '')] if x)
             supnote = '<span class="supnote">superseded by ORU</span>' if sup else ''
-            rows += (f'<tr class="{cls}"{extra_attr(lab_extra(c))} data-date="{iso_date(c["date"])}">'
+            rows += (f'<tr class="{cls}"{extra_attr(lab_extra(c))} data-date="{iso_date(c["date"])}" data-section="lab">'
                      f'<td class="flagcell">{"<span class=bar></span>" if abn else ""}'
                      f'{ccd_badge} <span class="lnk">{E(c["test"])}</span> {supnote}</td>'
                      f'<td class="{"abnval" if abn else ""}">{E(c["value"])}</td>'
@@ -400,7 +400,7 @@ def render_tables(P):
             ('PCP', e.get('pcp', '')), ('Discharge disposition', e.get('disposition', '')),
             ('Reason for visit', e.get('reason', '')), ('Encounter type', e.get('etype', ''))) if v]
         return f' data-extra="{E(json.dumps(p))}"' if p else ''
-    rows = ''.join(f'<tr{_ex(e)} data-date="{iso_date(e["start"])}"><td class="lnk">{E(e["name"])}</td><td>{E(e["start"])}</td>'
+    rows = ''.join(f'<tr{_ex(e)} data-date="{iso_date(e["start"])}" data-section="enc"><td class="lnk">{E(e["name"])}</td><td>{E(e["start"])}</td>'
                    f'<td>{E(e["stop"]) or "&mdash;"}</td></tr>' for e in P['encs'])
     enc_tbl = f'<table><thead><tr>{th(["Encounter", "Start Date", "End Date"])}</tr></thead><tbody>{rows}</tbody></table>'
 
@@ -600,6 +600,33 @@ DATE_FILTER_JS = """
     }
     return pats[0]||null;
   }
+  function setDateRange(){
+    var pat=getVisiblePatient();
+    if(!pat) return;
+    var startD='', endD='';
+    var encs=pat.querySelectorAll('[data-section="enc"][data-date]');
+    if(encs.length){
+      var minE='9999-12-31';
+      encs.forEach(function(r){ var d=r.getAttribute('data-date'); if(d && d<minE) minE=d; });
+      startD=minE;
+    }
+    if(!startD){
+      var labs=pat.querySelectorAll('[data-section="lab"][data-date]');
+      if(labs.length){
+        var minL='9999-12-31';
+        labs.forEach(function(r){ var d=r.getAttribute('data-date'); if(d && d<minL) minL=d; });
+        startD=minL;
+      }
+    }
+    if(startD){
+      var dt=new Date(startD+'T00:00:00');
+      dt.setDate(dt.getDate()+3);
+      endD=dt.toISOString().slice(0,10);
+      fromEl.value=startD;
+      toEl.value=endD;
+      statusEl.textContent='';
+    }
+  }
   function applyDateFilter(){
     var from=fromEl.value;
     var to=toEl.value;
@@ -646,10 +673,11 @@ DATE_FILTER_JS = """
   }
   if(applyBtn) applyBtn.addEventListener('click',applyDateFilter);
   if(clearBtn) clearBtn.addEventListener('click',clearDateFilter);
+  setDateRange();
   var psel=document.getElementById('psel')||document.getElementById('patientSel');
   if(psel){
     psel.addEventListener('change',function(){
-      setTimeout(applyDateFilter,50);
+      setTimeout(function(){ setDateRange(); },50);
     });
   }
 })();

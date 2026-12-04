@@ -53,14 +53,15 @@ def _tbl(headers, rows_html, table_id=''):
             f'<tbody>{rows_html}</tbody></table>')
 
 
-def _row(cells, cls='', extra=None, date=''):
+def _row(cells, cls='', extra=None, date='', section=''):
     tds = ''.join(f'<td>{c}</td>' for c in cells)
     attr = ''
     pairs = [[k, v] for k, v in (extra or []) if v]
     if pairs:
         attr = f' data-extra="{E(json.dumps(pairs))}"'
     dattr = f' data-date="{date}"' if date else ''
-    return f'<tr class="{cls}"{attr}{dattr}>{tds}</tr>'
+    sattr = f' data-section="{section}"' if section else ''
+    return f'<tr class="{cls}"{attr}{dattr}{sattr}>{tds}</tr>'
 
 
 def _empty(msg):
@@ -128,7 +129,7 @@ def enc_tbl(P):
                          ('Discharge date', e.get('stop', '')),
                          ('Discharge disposition', e.get('disposition', '')),
                          ('Reason', e.get('reason', ''))],
-                  date=iso_date(e['start']))
+                  date=iso_date(e['start']), section='enc')
     table = _tbl(['Date', 'Status', 'Type', 'Admit Reason', 'Encounter Location', 'Source'], r) \
         if r else _empty('No encounters on file.')
 
@@ -190,7 +191,7 @@ def labs_tbl(P):
             r += _row([f'{oru_badge} <b>{E(o["test"])}</b> {tag} {result_status_badge(o.get("result_status", ""))}', E(o['date']),
                        status_dot, '&#128196;', 'ORU Feed (HIE)',
                        '&#128229;'],
-                      'oru-row', extra=oru_extra(o), date=iso_date(o['date']))
+                      'oru-row', extra=oru_extra(o), date=iso_date(o['date']), section='lab')
 
     # CCD panels
     for p in P['labs']:
@@ -204,7 +205,7 @@ def labs_tbl(P):
             r += _row([f'{ccd_badge} <span>{E(c["test"])}</span> {note}', E(c['date']),
                        status_dot, '&#128196;', E(ql),
                        '&#128229;'],
-                      'sup' if sup else '', extra=lab_extra(c), date=iso_date(c['date']))
+                      'sup' if sup else '', extra=lab_extra(c), date=iso_date(c['date']), section='lab')
 
     legend = ''
     if P.get('oru'):
@@ -700,6 +701,33 @@ JS = """
     }
     return pats[0]||null;
   }
+  function setDateRange(){
+    var pat=getVisiblePatient();
+    if(!pat) return;
+    var startD='', endD='';
+    var encs=pat.querySelectorAll('[data-section="enc"][data-date]');
+    if(encs.length){
+      var minE='9999-12-31';
+      encs.forEach(function(r){ var d=r.getAttribute('data-date'); if(d && d<minE) minE=d; });
+      startD=minE;
+    }
+    if(!startD){
+      var labs=pat.querySelectorAll('[data-section="lab"][data-date]');
+      if(labs.length){
+        var minL='9999-12-31';
+        labs.forEach(function(r){ var d=r.getAttribute('data-date'); if(d && d<minL) minL=d; });
+        startD=minL;
+      }
+    }
+    if(startD){
+      var dt=new Date(startD+'T00:00:00');
+      dt.setDate(dt.getDate()+3);
+      endD=dt.toISOString().slice(0,10);
+      fromEl.value=startD;
+      toEl.value=endD;
+      dateStatusEl.textContent='';
+    }
+  }
   function applyDateFilter(){
     var from=fromEl.value;
     var to=toEl.value;
@@ -746,9 +774,10 @@ JS = """
   }
   if(dateApplyBtn) dateApplyBtn.addEventListener('click',applyDateFilter);
   if(dateClearBtn) dateClearBtn.addEventListener('click',clearDateFilter);
+  setDateRange();
   if(sel){
     sel.addEventListener('change',function(){
-      setTimeout(applyDateFilter,50);
+      setTimeout(function(){ setDateRange(); },50);
     });
   }
 })();
