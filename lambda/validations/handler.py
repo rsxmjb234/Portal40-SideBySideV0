@@ -144,7 +144,7 @@ def _handle_post(event):
         return _response(500, {"error": f"Failed to write to S3: {str(exc)}"})
 
     return _response(200, {
-        "message": "Your verification has been saved. When you are done, let Michael Berger know.",
+        "message": "Your verification has been saved.",
         "record": record,
     })
 
