@@ -111,6 +111,10 @@ BUG_MODAL = """
         <b>PDR has it &mdash; QE does not</b>
         <span>It's on this PDR screen but the QE is missing it. Copy the Data ID from the row (hover a row, click the copy icon) and paste it here.</span>
       </button>
+      <button type="button" class="md-choice" id="mdOther">
+        <b>Other Discrepancy</b>
+        <span>Data exists in both PDR and QE but doesn't match &mdash; wrong values, formatting differences, or other data quality issues.</span>
+      </button>
     </div>
 
     <div class="bug-body md-step" id="stepA" style="display:none">
@@ -165,6 +169,36 @@ BUG_MODAL = """
       <div class="bug-foot">
         <button type="button" class="bug-secondary md-back">&larr; Back</button>
         <button type="button" class="bug-primary" id="bugGoB">Go</button>
+      </div>
+    </div>
+
+    <div class="bug-body md-step" id="stepC" style="display:none">
+      <div class="bug-grid">
+        <div class="bug-row"><span>First</span><input id="cFirst" readonly></div>
+        <div class="bug-row"><span>Last</span><input id="cLast" readonly></div>
+        <div class="bug-row"><span>DOB</span><input id="cDob" readonly></div>
+        <div class="bug-row"><span>Screen</span><input id="cScreen" readonly></div>
+      </div>
+      <div class="bug-sep">Which QE / source has the mismatched data?</div>
+      <div class="bug-grid">
+        <div class="bug-row"><span>QE</span><input id="cQe" class="edit" placeholder="if known"></div>
+        <div class="bug-row"><span>Source</span><input id="cSource" class="edit" placeholder="if known"></div>
+        <div class="bug-row"><span>MRN</span><input id="cMrn" class="edit" placeholder="if known"></div>
+      </div>
+      <div class="bug-sep">What data doesn't match?</div>
+      <div class="bug-grid">
+        <div class="bug-row"><span id="cItemLbl">Item</span><input id="cItem" class="edit"></div>
+        <div class="bug-row"><span>Date</span><input id="cDate" class="edit" placeholder="MM/DD/YYYY"></div>
+        <div class="bug-row" style="grid-column:1 / -1"><span id="cResultLbl">Result</span><input id="cResult" class="edit"></div>
+      </div>
+      <label class="bug-label">Describe the discrepancy</label>
+      <textarea id="cNotes" placeholder="What differs between PDR and QE..."></textarea>
+      <div class="bug-sep">Auto-captured on every ticket</div>
+      <div class="bug-row"><span>Date</span><input id="cRptDate" readonly></div>
+      <div class="bug-row mrnrow"><span>MRN array</span><textarea id="cMrnArr" class="mrnbox" readonly></textarea></div>
+      <div class="bug-foot">
+        <button type="button" class="bug-secondary md-back">&larr; Back</button>
+        <button type="button" class="bug-primary" id="bugGoC">Go</button>
       </div>
     </div>
 
@@ -232,7 +266,7 @@ BUG_MODAL = """
     return m.qe+(m.source?'|'+m.source:'')+'|'+m.mrn; }).join('\\n'); }
   var curP=null, curScr='';
   function steps(id){
-    ['step0','stepA','stepB','bugDone'].forEach(function(s){ g(s).style.display=(s===id?'':'none'); });
+    ['step0','stepA','stepB','stepC','bugDone'].forEach(function(s){ g(s).style.display=(s===id?'':'none'); });
   }
   function close(){ modal.style.display='none'; }
 
@@ -262,16 +296,23 @@ BUG_MODAL = """
     g('bMrn').value=_vm?_vm.mrn:(curP.getAttribute('data-mrn')||'');
     g('bQeInline').textContent=(viewQe||curP.getAttribute('data-qe')||'QE');
     g('bPaste').value=''; g('bNotes').value='';
+    // step C fields (Other Discrepancy)
+    g('cFirst').value=g('aFirst').value; g('cLast').value=g('aLast').value;
+    g('cDob').value=g('aDob').value; g('cScreen').value=curScr;
+    g('cQe').value=viewQe; g('cSource').value=_vm?_vm.source:''; g('cMrn').value=_vm?_vm.mrn:'';
+    g('cItem').value=''; g('cDate').value=''; g('cResult').value=''; g('cNotes').value='';
     // auto-captured metadata for every ticket, regardless of direction
     var _mrns=parseMrns(curP); var _disp=mrnsDisplay(_mrns); var _today=new Date().toLocaleDateString();
     window.__mrnArr=_mrns; window.__today=_today;
     g('aRptDate').value=_today; g('aMrnArr').value=_disp;
     g('bRptDate').value=_today; g('bMrnArr').value=_disp;
+    g('cRptDate').value=_today; g('cMrnArr').value=_disp;
     steps('step0');
     modal.style.display='flex';
   });
   g('mdQe').addEventListener('click',function(){ steps('stepA'); });
   g('mdPdr').addEventListener('click',function(){ steps('stepB'); });
+  g('mdOther').addEventListener('click',function(){ steps('stepC'); });
   Array.prototype.forEach.call(document.querySelectorAll('.md-back'),function(b){
     b.addEventListener('click',function(){ steps('step0'); });
   });
@@ -311,6 +352,16 @@ BUG_MODAL = """
       qeMissingIt:g('bQe').value, source:g('bSource').value, mrn:g('bMrn').value,
       screen:g('bScreen').value, dataId:g('bPaste').value,
       notes:g('bNotes').value,
+      reportDate:window.__today, mrnArray:window.__mrnArr,
+      createdAt:new Date().toISOString() });
+  });
+  g('bugGoC').addEventListener('click',function(){
+    done({ ticket:tid(), direction:'OTHER_DISCREPANCY',
+      patient:{first:g('cFirst').value,last:g('cLast').value,dob:g('cDob').value},
+      qe:g('cQe').value, source:g('cSource').value, mrn:g('cMrn').value,
+      screen:g('cScreen').value, dataType:g('aItemLbl').textContent,
+      item:g('cItem').value, date:g('cDate').value, result:g('cResult').value,
+      notes:g('cNotes').value,
       reportDate:window.__today, mrnArray:window.__mrnArr,
       createdAt:new Date().toISOString() });
   });
