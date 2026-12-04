@@ -425,6 +425,7 @@ VOLUME_SECTION = """
             <span class="toggle-track"><span class="toggle-knob"></span></span>
             Validate
           </label>
+          <button id="collapse-all-btn" style="padding:3px 10px;font-size:11px;font-weight:600;border:1px solid #d1d5db;border-radius:6px;background:#fff;color:var(--muted);cursor:pointer;white-space:nowrap;margin-left:4px" title="Collapse or expand all hospital groups">Collapse All</button>
         </div>
         <div id="hosp-badge" style="margin-bottom:10px"></div>
         <div class="v-summary" id="v-summary"></div>
@@ -699,6 +700,23 @@ REPORT2_SCRIPT = """
           });
         });
       });
+
+      // Collapse All / Expand All
+      var colBtn = document.getElementById('collapse-all-btn');
+      if (colBtn) {
+        colBtn._allOpen = true;
+        colBtn.addEventListener('click', function() {
+          var open = colBtn._allOpen;
+          document.querySelectorAll('.aa-toggle').forEach(function(t) {
+            t.classList.toggle('open', !open);
+          });
+          document.querySelectorAll('tr.aa-sub').forEach(function(r) {
+            r.classList.toggle('collapsed', open);
+          });
+          colBtn._allOpen = !open;
+          colBtn.textContent = open ? 'Expand All' : 'Collapse All';
+        });
+      }
 
       // Inject validation indicators if validation mode is on
       if (window._valMode && window._valMode()) {
