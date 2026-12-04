@@ -28,6 +28,16 @@ def fmt_date(v):
     return v
 
 
+def iso_date(d):
+    """Convert MM/DD/YYYY to YYYY-MM-DD for data-date attributes."""
+    if not d:
+        return ''
+    parts = d.split('/')
+    if len(parts) == 3:
+        return f'{parts[2]}-{parts[0].zfill(2)}-{parts[1].zfill(2)}'
+    return ''
+
+
 def _med_more(sa, dose):
     """Route, frequency, prescriber, refills, indication and a readable sig."""
     route_el = sa.find('v3:routeCode', ns)

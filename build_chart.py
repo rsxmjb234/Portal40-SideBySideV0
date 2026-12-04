@@ -13,7 +13,7 @@ import html
 
 from ccda_parse import load_oru_hl7   # shared HL7 ORU loader + dedup rules
 from bug_widget import inject as inject_bug
-from ccda_parse import med_extra, lab_extra, oru_extra, extra_attr
+from ccda_parse import med_extra, lab_extra, oru_extra, extra_attr, iso_date
 
 V3 = 'urn:hl7-org:v3'
 ns = {'v3': V3}
@@ -310,7 +310,7 @@ def render_tables(P):
     rows = ''
     for m in P['meds']:
         active = not m['stop']
-        rows += (f'<tr{extra_attr(med_extra(m))}><td class="lnk">{E(m["name"])}</td><td>{E(m["start"])}</td>'
+        rows += (f'<tr{extra_attr(med_extra(m))} data-date="{iso_date(m["start"])}"><td class="lnk">{E(m["name"])}</td><td>{E(m["start"])}</td>'
                  f'<td>{E(m["stop"]) or "&mdash;"}</td>'
                  f'<td><span class="status {"active" if active else "resolved"}">'
                  f'{"Active" if active else "Completed"}</span></td></tr>')
@@ -330,7 +330,7 @@ def render_tables(P):
                     if o['dup'] else '<span class="newnote">new result</span>')
             oflag = o.get('flag', '')
             oabn = oflag in ('Low', 'High', 'Abnormal', 'Critical High', 'Critical Low')
-            rows += (f'<tr class="oru-row"{extra_attr(oru_extra(o))}>'
+            rows += (f'<tr class="oru-row"{extra_attr(oru_extra(o))} data-date="{iso_date(o["date"])}">'
                      f'<td class="flagcell">{oru_badge} <span class="lnk strong">{E(o["test"])}</span> {note}</td>'
                      f'<td class="strong {"abnval" if oabn else ""}">{E(str(o["value"]))}</td>'
                      f'<td>{E(o["unit"])}</td><td>{E(oflag) or "&mdash;"}</td>'
@@ -345,7 +345,7 @@ def render_tables(P):
             sup = c.get('superseded')
             cls = ' '.join(x for x in [('abn' if abn else ''), ('superseded' if sup else '')] if x)
             supnote = '<span class="supnote">superseded by ORU</span>' if sup else ''
-            rows += (f'<tr class="{cls}"{extra_attr(lab_extra(c))}>'
+            rows += (f'<tr class="{cls}"{extra_attr(lab_extra(c))} data-date="{iso_date(c["date"])}">'
                      f'<td class="flagcell">{"<span class=bar></span>" if abn else ""}'
                      f'{ccd_badge} <span class="lnk">{E(c["test"])}</span> {supnote}</td>'
                      f'<td class="{"abnval" if abn else ""}">{E(c["value"])}</td>'
@@ -359,17 +359,17 @@ def render_tables(P):
     labs_tbl = legend + f'<table class="labs"><thead><tr>{th(["Lab Test", "Result", "Units", "Flag", "Reference Range", "Collection Date"])}</tr></thead><tbody>{rows}</tbody></table>'
 
     # Vitals
-    rows = ''.join(f'<tr><td class="lnk">{E(v["test"])}</td><td>{E(v["value"])}</td>'
+    rows = ''.join(f'<tr data-date="{iso_date(v["date"])}"><td class="lnk">{E(v["test"])}</td><td>{E(v["value"])}</td>'
                    f'<td>{E(v["unit"])}</td><td>{E(v["date"])}</td></tr>' for v in P['vitals'])
     vitals_tbl = f'<table><thead><tr>{th(["Vital", "Value", "Units", "Date"])}</tr></thead><tbody>{rows}</tbody></table>'
 
     # Immunizations
-    rows = ''.join(f'<tr><td class="lnk">{E(i["name"])}</td><td>{E(i["date"])}</td>'
+    rows = ''.join(f'<tr data-date="{iso_date(i["date"])}"><td class="lnk">{E(i["name"])}</td><td>{E(i["date"])}</td>'
                    f'<td><span class="status active">Completed</span></td></tr>' for i in P['imms'])
     imm_tbl = f'<table><thead><tr>{th(["Immunization", "Date Administered", "Status"])}</tr></thead><tbody>{rows}</tbody></table>'
 
     # Procedures
-    rows = ''.join(f'<tr><td class="lnk">{E(p["name"])}</td><td>{E(p["date"])}</td></tr>' for p in P['procs'])
+    rows = ''.join(f'<tr data-date="{iso_date(p["date"])}"><td class="lnk">{E(p["name"])}</td><td>{E(p["date"])}</td></tr>' for p in P['procs'])
     proc_tbl = f'<table><thead><tr>{th(["Procedure", "Date"])}</tr></thead><tbody>{rows}</tbody></table>'
 
     # Encounters
@@ -379,7 +379,7 @@ def render_tables(P):
             ('PCP', e.get('pcp', '')), ('Discharge disposition', e.get('disposition', '')),
             ('Reason for visit', e.get('reason', '')), ('Encounter type', e.get('etype', ''))) if v]
         return f' data-extra="{E(json.dumps(p))}"' if p else ''
-    rows = ''.join(f'<tr{_ex(e)}><td class="lnk">{E(e["name"])}</td><td>{E(e["start"])}</td>'
+    rows = ''.join(f'<tr{_ex(e)} data-date="{iso_date(e["start"])}"><td class="lnk">{E(e["name"])}</td><td>{E(e["start"])}</td>'
                    f'<td>{E(e["stop"]) or "&mdash;"}</td></tr>' for e in P['encs'])
     enc_tbl = f'<table><thead><tr>{th(["Encounter", "Start Date", "End Date"])}</tr></thead><tbody>{rows}</tbody></table>'
 
@@ -563,6 +563,75 @@ for i, P in enumerate(patients):
 blocks = '\n'.join(render_patient(P, i) for i, P in enumerate(patients))
 now_str = datetime.now().strftime('%m/%d/%Y %I:%M %p')
 
+DATE_FILTER_JS = """
+(function(){
+  var fromEl=document.getElementById('dateFrom');
+  var toEl=document.getElementById('dateTo');
+  var applyBtn=document.getElementById('dateApply');
+  var clearBtn=document.getElementById('dateClear');
+  var statusEl=document.getElementById('dateStatus');
+  function getVisiblePatient(){
+    var pats=document.querySelectorAll('.patient');
+    for(var i=0;i<pats.length;i++){
+      if(pats[i].style.display!=='none') return pats[i];
+    }
+    return pats[0]||null;
+  }
+  function applyDateFilter(){
+    var from=fromEl.value;
+    var to=toEl.value;
+    var pat=getVisiblePatient();
+    if(!pat) return;
+    var rows=pat.querySelectorAll('[data-date]');
+    var total=0,shown=0;
+    rows.forEach(function(r){
+      r.style.display='';
+      var d=r.getAttribute('data-date');
+      if(!d) return;
+      total++;
+      var hide=false;
+      if(from && d<from) hide=true;
+      if(to && d>to) hide=true;
+      r.style.display=hide?'none':'';
+      if(!hide) shown++;
+    });
+    pat.querySelectorAll('tr.grouphdr,tr.grp,tr.oru-hdr,tr.oru-grp').forEach(function(hdr){
+      hdr.style.display='';
+      if(!from && !to) return;
+      var next=hdr.nextElementSibling;
+      var anyVisible=false;
+      while(next && !next.classList.contains('grouphdr') && !next.classList.contains('grp') && !next.classList.contains('oru-hdr') && !next.classList.contains('oru-grp')){
+        if(next.style.display!=='none' && next.hasAttribute('data-date')){anyVisible=true;break;}
+        next=next.nextElementSibling;
+      }
+      hdr.style.display=anyVisible?'':'none';
+    });
+    if(from||to){
+      statusEl.textContent='Showing '+shown+' of '+total+' items';
+    } else {
+      statusEl.textContent='';
+    }
+  }
+  function clearDateFilter(){
+    fromEl.value='';
+    toEl.value='';
+    var pat=getVisiblePatient();
+    if(!pat) return;
+    pat.querySelectorAll('[data-date]').forEach(function(r){r.style.display='';});
+    pat.querySelectorAll('tr.grouphdr,tr.grp,tr.oru-hdr,tr.oru-grp').forEach(function(hdr){hdr.style.display='';});
+    statusEl.textContent='';
+  }
+  if(applyBtn) applyBtn.addEventListener('click',applyDateFilter);
+  if(clearBtn) clearBtn.addEventListener('click',clearDateFilter);
+  var psel=document.getElementById('psel')||document.getElementById('patientSel');
+  if(psel){
+    psel.addEventListener('change',function(){
+      setTimeout(applyDateFilter,50);
+    });
+  }
+})();
+"""
+
 HTML = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -695,6 +764,19 @@ HTML = f"""<!DOCTYPE html>
   .demo td {{ border-bottom:1px solid #eef1f2; }}
   .empty {{ padding:16px; color:var(--muted); font-style:italic; }}
   .footer {{ color:var(--muted); font-size:11px; padding:14px 20px; }}
+
+  /* date range filter */
+  .date-filter {{ display:flex; align-items:center; gap:8px; margin-left:12px; border-left:1px solid var(--line); padding-left:12px; }}
+  .date-filter label {{ font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; }}
+  .date-filter input[type="date"] {{ font-size:12px; padding:4px 8px; border:1px solid #cfd8dc;
+    border-radius:4px; background:#fff; color:#263238; }}
+  .date-filter .df-btn {{ font-size:11px; font-weight:600; padding:4px 12px; border-radius:4px;
+    cursor:pointer; border:1px solid var(--teal); background:var(--teal); color:#fff; }}
+  .date-filter .df-btn:hover {{ background:var(--teal-d); }}
+  .date-filter .df-clear {{ font-size:11px; padding:4px 10px; border-radius:4px; cursor:pointer;
+    border:1px solid #cfd8dc; background:#fff; color:#546e7a; }}
+  .date-filter .df-clear:hover {{ background:#f5f5f5; }}
+  .date-filter .date-status {{ font-size:11px; font-weight:600; color:var(--teal-d); }}
 </style>
 </head>
 <body data-view-qe="{E(VIEW_QE)}">
@@ -706,6 +788,15 @@ HTML = f"""<!DOCTYPE html>
     <div class="patient-pick">
       <label for="patientSel">Patient</label>
       <select id="patientSel">{options}</select>
+    </div>
+    <div class="date-filter">
+      <label for="dateFrom">From</label>
+      <input type="date" id="dateFrom">
+      <label for="dateTo">To</label>
+      <input type="date" id="dateTo">
+      <button id="dateApply" class="df-btn">Filter</button>
+      <button id="dateClear" class="df-clear">Clear</button>
+      <span id="dateStatus" class="date-status"></span>
     </div>
     <div class="psel">Patient Selection</div>
   </div>
@@ -753,6 +844,7 @@ HTML = f"""<!DOCTYPE html>
   }});
 }})();
 </script>
+<script>{DATE_FILTER_JS}</script>
 </body>
 </html>"""
 

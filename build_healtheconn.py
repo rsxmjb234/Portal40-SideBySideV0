@@ -14,7 +14,7 @@ import html
 import json
 from datetime import datetime
 
-from ccda_parse import parse_ccd, load_oru, load_oru_hl7, merge_by_person
+from ccda_parse import parse_ccd, load_oru, load_oru_hl7, merge_by_person, iso_date
 from ccda_parse import med_extra, lab_extra, oru_extra
 from bug_widget import inject as inject_bug
 
@@ -52,13 +52,14 @@ def _tbl(headers, rows_html, table_id=''):
             f'<tbody>{rows_html}</tbody></table>')
 
 
-def _row(cells, cls='', extra=None):
+def _row(cells, cls='', extra=None, date=''):
     tds = ''.join(f'<td>{c}</td>' for c in cells)
     attr = ''
     pairs = [[k, v] for k, v in (extra or []) if v]
     if pairs:
         attr = f' data-extra="{E(json.dumps(pairs))}"'
-    return f'<tr class="{cls}"{attr}>{tds}</tr>'
+    dattr = f' data-date="{date}"' if date else ''
+    return f'<tr class="{cls}"{attr}{dattr}>{tds}</tr>'
 
 
 def _empty(msg):
@@ -125,7 +126,8 @@ def enc_tbl(P):
                          ('Attending', e.get('attending', '')),
                          ('Discharge date', e.get('stop', '')),
                          ('Discharge disposition', e.get('disposition', '')),
-                         ('Reason', e.get('reason', ''))])
+                         ('Reason', e.get('reason', ''))],
+                  date=iso_date(e['start']))
     table = _tbl(['Date', 'Status', 'Type', 'Admit Reason', 'Encounter Location', 'Source'], r) \
         if r else _empty('No encounters on file.')
 
@@ -187,7 +189,7 @@ def labs_tbl(P):
             r += _row([f'{oru_badge} <b>{E(o["test"])}</b> {tag}', E(o['date']),
                        status_dot, '&#128196;', 'ORU Feed (HIE)',
                        '&#128229;'],
-                      'oru-row', extra=oru_extra(o))
+                      'oru-row', extra=oru_extra(o), date=iso_date(o['date']))
 
     # CCD panels
     for p in P['labs']:
@@ -201,7 +203,7 @@ def labs_tbl(P):
             r += _row([f'{ccd_badge} <span>{E(c["test"])}</span> {note}', E(c['date']),
                        status_dot, '&#128196;', E(ql),
                        '&#128229;'],
-                      'sup' if sup else '', extra=lab_extra(c))
+                      'sup' if sup else '', extra=lab_extra(c), date=iso_date(c['date']))
 
     legend = ''
     if P.get('oru'):
@@ -214,7 +216,7 @@ def labs_tbl(P):
 def proc_tbl(P):
     """Procedures table."""
     ql = patient_source_label(P)
-    r = ''.join(_row([E(p['date']), E(p['name']), '&mdash;', E(ql)]) for p in P['procs'])
+    r = ''.join(_row([E(p['date']), E(p['name']), '&mdash;', E(ql)], date=iso_date(p['date'])) for p in P['procs'])
     return _tbl(['Date', 'Procedure Name', 'Associated Diagnosis', 'Source'], r) \
         if r else _empty('No procedures on file.')
 
@@ -224,7 +226,8 @@ def vitals_tbl(P):
     ql = patient_source_label(P)
     r = ''.join(
         _row([E(v['date']), E(v['test']),
-              f"{E(str(v['value']))} {E(v['unit'])}".strip(), E(ql)])
+              f"{E(str(v['value']))} {E(v['unit'])}".strip(), E(ql)],
+             date=iso_date(v['date']))
         for v in P['vitals'])
     return _tbl(['Date Recorded', 'Vital Sign', 'Result', 'Source'], r) \
         if r else _empty('No vitals on file.')
@@ -283,7 +286,7 @@ def meds_tbl(P):
     for m in P['meds']:
         status = 'Active' if not m['stop'] else 'Completed'
         r += _row([E(m['name']), E(m['start']), E(m['stop']) or '&ndash;',
-                   status, E(ql)], extra=med_extra(m))
+                   status, E(ql)], extra=med_extra(m), date=iso_date(m['start']))
     return _tbl(['Medication', 'Start', 'Stop', 'Status', 'Source'], r) \
         if r else _empty('No medications on file.')
 
@@ -292,7 +295,8 @@ def imm_tbl(P):
     """Immunizations table."""
     ql = patient_source_label(P)
     r = ''.join(
-        _row([E(i['name']), E(i['date']), 'Completed', E(ql)])
+        _row([E(i['name']), E(i['date']), 'Completed', E(ql)],
+             date=iso_date(i['date']))
         for i in P['imms'])
     return _tbl(['Immunization', 'Date', 'Status', 'Source'], r) \
         if r else _empty('No immunizations on file.')
@@ -584,6 +588,19 @@ CSS = """
     .demo-panels { grid-template-columns:1fr; }
     .enc-summary { grid-template-columns:1fr; }
   }
+
+  /* ----- Date range filter ----- */
+  .date-filter { display:flex; align-items:center; gap:8px; margin-left:12px; }
+  .date-filter label { font-size:10px; color:#6b7280; text-transform:uppercase; letter-spacing:.5px; }
+  .date-filter input[type="date"] { font-size:12px; padding:4px 8px; border:1px solid #ccc;
+    border-radius:4px; background:#fff; color:#333; }
+  .date-filter .df-btn { font-size:11px; font-weight:600; padding:4px 12px; border-radius:4px;
+    cursor:pointer; border:1px solid #00A3E0; background:#00A3E0; color:#fff; }
+  .date-filter .df-btn:hover { background:#0088c0; }
+  .date-filter .df-clear { font-size:11px; padding:4px 10px; border-radius:4px; cursor:pointer;
+    border:1px solid #ccc; background:#fff; color:#555; }
+  .date-filter .df-clear:hover { background:#f5f5f5; }
+  .date-filter .date-status { font-size:11px; font-weight:600; color:#1B365D; }
 """
 
 # ---------- JavaScript ----------
@@ -660,6 +677,71 @@ JS = """
     });
     topBtn.addEventListener('click',function(){ window.scrollTo({top:0,behavior:'smooth'}); });
   }
+
+  // Date range filter
+  var fromEl=document.getElementById('dateFrom');
+  var toEl=document.getElementById('dateTo');
+  var dateApplyBtn=document.getElementById('dateApply');
+  var dateClearBtn=document.getElementById('dateClear');
+  var dateStatusEl=document.getElementById('dateStatus');
+  function getVisiblePatient(){
+    var pats=document.querySelectorAll('.patient');
+    for(var i=0;i<pats.length;i++){
+      if(pats[i].style.display!=='none') return pats[i];
+    }
+    return pats[0]||null;
+  }
+  function applyDateFilter(){
+    var from=fromEl.value;
+    var to=toEl.value;
+    var pat=getVisiblePatient();
+    if(!pat) return;
+    var rows=pat.querySelectorAll('[data-date]');
+    var total=0,shown=0;
+    rows.forEach(function(r){
+      r.style.display='';
+      var d=r.getAttribute('data-date');
+      if(!d) return;
+      total++;
+      var hide=false;
+      if(from && d<from) hide=true;
+      if(to && d>to) hide=true;
+      r.style.display=hide?'none':'';
+      if(!hide) shown++;
+    });
+    pat.querySelectorAll('tr.grouphdr,tr.grp,tr.oru-hdr,tr.oru-grp').forEach(function(hdr){
+      hdr.style.display='';
+      if(!from && !to) return;
+      var next=hdr.nextElementSibling;
+      var anyVisible=false;
+      while(next && !next.classList.contains('grouphdr') && !next.classList.contains('grp') && !next.classList.contains('oru-hdr') && !next.classList.contains('oru-grp')){
+        if(next.style.display!=='none' && next.hasAttribute('data-date')){anyVisible=true;break;}
+        next=next.nextElementSibling;
+      }
+      hdr.style.display=anyVisible?'':'none';
+    });
+    if(from||to){
+      dateStatusEl.textContent='Showing '+shown+' of '+total+' items';
+    } else {
+      dateStatusEl.textContent='';
+    }
+  }
+  function clearDateFilter(){
+    fromEl.value='';
+    toEl.value='';
+    var pat=getVisiblePatient();
+    if(!pat) return;
+    pat.querySelectorAll('[data-date]').forEach(function(r){r.style.display='';});
+    pat.querySelectorAll('tr.grouphdr,tr.grp,tr.oru-hdr,tr.oru-grp').forEach(function(hdr){hdr.style.display='';});
+    dateStatusEl.textContent='';
+  }
+  if(dateApplyBtn) dateApplyBtn.addEventListener('click',applyDateFilter);
+  if(dateClearBtn) dateClearBtn.addEventListener('click',clearDateFilter);
+  if(sel){
+    sel.addEventListener('change',function(){
+      setTimeout(applyDateFilter,50);
+    });
+  }
 })();
 """
 
@@ -726,6 +808,15 @@ HTML = f"""<!DOCTYPE html>
       <div class="spacer"></div>
       <div style="font-size:12px;color:#6b7280;">SHIN-NY Community Health Record &mdash; {E(VIEW_QE)} View</div>
       <div class="picker"><select id="psel">{options}</select></div>
+      <div class="date-filter">
+        <label for="dateFrom">From</label>
+        <input type="date" id="dateFrom">
+        <label for="dateTo">To</label>
+        <input type="date" id="dateTo">
+        <button id="dateApply" class="df-btn">Filter</button>
+        <button id="dateClear" class="df-clear">Clear</button>
+        <span id="dateStatus" class="date-status"></span>
+      </div>
       <div class="hec-practitioner">
         <span class="prac-dot"></span>
         SIR LANCELOT &middot; Last Logged on {datetime.now().strftime('%m/%d/%Y %I:%M %p')}
