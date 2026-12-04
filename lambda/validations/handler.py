@@ -98,16 +98,29 @@ def _handle_post(event):
         return _response(400, {"error": "Missing required field: data_type"})
 
     now = datetime.now(timezone.utc)
+
+    # Resolve status (3-state): validated | followup | unvalidated
+    raw_status = body.get("status", "").strip().lower()
+    if raw_status in ("validated", "followup", "unvalidated"):
+        status = raw_status
+    elif body.get("verified"):
+        # backward compat: old clients that only send verified=true
+        status = "validated"
+    else:
+        status = "unvalidated"
+
     record = {
         "qe": qe,
         "group_aa": group_aa,
         "hospital_name": hospital_name,
         "data_type": data_type,
         "value": body.get("value", 0),
-        "verified": bool(body.get("verified", False)),
+        "status": status,
+        "verified": status == "validated",  # backward compat field
         "verified_by": body.get("verified_by", "").strip(),
         "verified_at": body.get("verified_at", now.isoformat()),
         "notes": body.get("notes", "").strip(),
+        "followup_notes": body.get("followup_notes", "").strip(),
         "path_to_data_90d": body.get("path_to_data_90d", "").strip(),
     }
 

@@ -280,6 +280,25 @@ EXTRA_CSS = """
   .v-msg.err { background:#fef2f2; color:#dc2626; }
   .v-90d-field { display:none; }
   .v-90d-field.show { display:block; }
+  /* validation 3-state radio group */
+  .v-status-group { margin-bottom:14px; }
+  .v-status-label { display:block; font-size:11.5px; font-weight:600; color:var(--muted);
+    text-transform:uppercase; letter-spacing:.4px; margin-bottom:6px; }
+  .v-status-opts { display:flex; gap:18px; flex-wrap:wrap; }
+  .v-status-opt { display:flex; align-items:center; gap:5px; cursor:pointer;
+    font-size:13px; font-weight:600; color:var(--ink); }
+  .v-status-opt input[type="radio"] { width:16px; height:16px; cursor:pointer; }
+  .v-status-opt .st-icon { font-size:15px; }
+  .v-status-opt .st-icon.green { color:#059669; }
+  .v-status-opt .st-icon.orange { color:#f59e0b; }
+  .v-status-opt .st-icon.gray { color:#d1d5db; }
+  .v-followup-wrap { display:none; margin-bottom:12px; }
+  .v-followup-wrap.show { display:block; }
+  .v-summary { font-size:12px; color:var(--muted); margin-bottom:10px; display:none; }
+  .v-summary.on { display:block; }
+  .v-summary .vs-validated { color:#059669; font-weight:600; }
+  .v-summary .vs-followup { color:#f59e0b; font-weight:600; }
+  .v-summary .vs-unvalidated { color:#98a2b3; font-weight:600; }
 
   /* expand to fullscreen */
   .expand-btn { position:absolute; top:16px; right:16px; width:30px; height:30px;
@@ -404,6 +423,7 @@ VOLUME_SECTION = """
           </label>
         </div>
         <div id="hosp-badge" style="margin-bottom:10px"></div>
+        <div class="v-summary" id="v-summary"></div>
         <div class="hosp-wrap">
           <table class="hosp-tbl">
             <thead><tr>
@@ -1025,9 +1045,17 @@ MAPPING_SECTION = """
         <button class="v-panel-close" id="v-panel-close" aria-label="Close">&times;</button>
         <h3>Verify Data Point</h3>
         <div class="v-info" id="v-panel-info"></div>
-        <div class="v-check-row">
-          <input type="checkbox" id="v-verified">
-          <span>Verified</span>
+        <div class="v-status-group">
+          <span class="v-status-label">Status</span>
+          <div class="v-status-opts">
+            <label class="v-status-opt"><input type="radio" name="v-status" value="validated"><span class="st-icon green">&#9745;</span> Validated</label>
+            <label class="v-status-opt"><input type="radio" name="v-status" value="followup"><span class="st-icon orange">&#9888;</span> Needs Follow-up</label>
+            <label class="v-status-opt"><input type="radio" name="v-status" value="unvalidated" checked><span class="st-icon gray">&#9744;</span> Unvalidated</label>
+          </div>
+        </div>
+        <div class="v-field v-followup-wrap" id="v-followup-wrap">
+          <label for="v-followup-notes">Follow-up Notes</label>
+          <textarea id="v-followup-notes" placeholder="Describe what needs attention&hellip;"></textarea>
         </div>
         <div class="v-field">
           <label for="v-by">Verified By</label>
@@ -1536,21 +1564,20 @@ SUGGEST_SCRIPT = """
 # ============================================================
 VALIDATION_SCRIPT = """
   <script>
-  /* Hospital Volume — data validation overlay */
+  /* Hospital Volume — data validation overlay (3-state) */
   (function () {
     var VALIDATION_URL = 'https://lm3e7gkyk3hjlc7unz5s7vp6ey0drysq.lambda-url.us-east-1.on.aws/';
     if (!window.HOSP) return;
 
     var validationMode = false;
     var validationData = {};   // keyed by qe -> { "group_aa|data_type": record }
-    var currentQE = '';        // set when Report 2 renders
-    var loadedQEs = {};        // track which QEs we've loaded from Lambda
+    var currentQE = '';
+    var loadedQEs = {};
 
     var toggleBtn = document.getElementById('validate-toggle');
     var overlay   = document.getElementById('v-panel-overlay');
     var closeBtn  = document.getElementById('v-panel-close');
     var infoEl    = document.getElementById('v-panel-info');
-    var chkBox    = document.getElementById('v-verified');
     var byEl      = document.getElementById('v-by');
     var whenEl    = document.getElementById('v-when');
     var notesEl   = document.getElementById('v-notes');
@@ -1558,22 +1585,58 @@ VALIDATION_SCRIPT = """
     var d90El     = document.getElementById('v-90d');
     var saveBtn   = document.getElementById('v-save-btn');
     var msgEl     = document.getElementById('v-msg');
+    var followupWrap  = document.getElementById('v-followup-wrap');
+    var followupNotes = document.getElementById('v-followup-notes');
+    var summaryEl = document.getElementById('v-summary');
 
-    var panelCtx  = {};  // current panel context: qe, group_aa, hospital_name, data_type, value
+    var panelCtx  = {};
+
+    /* ---- Status helpers ---- */
+    function getStatus(rec) {
+      if (!rec) return 'unvalidated';
+      if (rec.status) return rec.status;
+      // backward compat: verified=true with no status -> validated
+      if (rec.verified) return 'validated';
+      return 'unvalidated';
+    }
+
+    function setStatusRadio(status) {
+      var radios = document.querySelectorAll('input[name="v-status"]');
+      radios.forEach(function(r) { r.checked = r.value === status; });
+      toggleFollowup(status);
+    }
+
+    function getStatusRadio() {
+      var checked = document.querySelector('input[name="v-status"]:checked');
+      return checked ? checked.value : 'unvalidated';
+    }
+
+    function toggleFollowup(status) {
+      if (status === 'followup') {
+        followupWrap.classList.add('show');
+      } else {
+        followupWrap.classList.remove('show');
+      }
+    }
+
+    /* Radio change handler */
+    document.querySelectorAll('input[name="v-status"]').forEach(function(r) {
+      r.addEventListener('change', function() { toggleFollowup(r.value); });
+    });
 
     /* ---- Toggle ---- */
     toggleBtn.addEventListener('click', function () {
       validationMode = !validationMode;
       toggleBtn.classList.toggle('on', validationMode);
-      /* Ensure we have the QE */
       if (!currentQE) {
         var activeTab = document.querySelector('#hosp-tabs .qe-tab.active');
         if (activeTab) currentQE = activeTab.dataset.qe || '';
       }
       if (validationMode && currentQE && !loadedQEs[currentQE]) {
-        loadValidations(currentQE, function () { refreshIndicators(); });
+        loadValidations(currentQE, function () { refreshIndicators(); refreshSummary(); });
       } else {
         refreshIndicators();
+        refreshSummary();
       }
     });
 
@@ -1599,9 +1662,10 @@ VALIDATION_SCRIPT = """
       if (!validationMode) return '';
       var map = validationData[qe] || {};
       var rec = map[groupAA + '|' + dataType];
-      if (!rec || !rec.verified) return '<span class="v-ind gray" title="Not verified">&#9744;</span>';
-      if (value > 0) return '<span class="v-ind green" title="Verified">&#9745;</span>';
-      return '<span class="v-ind orange" title="Verified (no data)">&#9745;</span>';
+      var status = getStatus(rec);
+      if (status === 'validated') return '<span class="v-ind green" title="Validated">&#9745;</span>';
+      if (status === 'followup') return '<span class="v-ind orange" title="Needs Follow-up">&#9888;</span>';
+      return '<span class="v-ind gray" title="Unvalidated">&#9744;</span>';
     }
 
     /* ---- Expose to Report 2 render ---- */
@@ -1610,7 +1674,9 @@ VALIDATION_SCRIPT = """
     window._valSetQE = function (qe) {
       currentQE = qe;
       if (validationMode && !loadedQEs[qe]) {
-        loadValidations(qe, function () { refreshIndicators(); });
+        loadValidations(qe, function () { refreshIndicators(); refreshSummary(); });
+      } else if (validationMode) {
+        refreshSummary();
       }
     };
 
@@ -1628,6 +1694,33 @@ VALIDATION_SCRIPT = """
       });
     }
 
+    /* ---- Refresh summary counts ---- */
+    function refreshSummary() {
+      if (!validationMode) {
+        summaryEl.classList.remove('on');
+        return;
+      }
+      var tbody = document.getElementById('hosp-tbody');
+      if (!tbody) return;
+      var cells = tbody.querySelectorAll('td[data-vkey]');
+      var nV = 0, nF = 0, nU = 0;
+      var map = validationData[currentQE] || {};
+      cells.forEach(function(td) {
+        var parts = td.getAttribute('data-vkey').split('|');
+        var key = parts[0] + '|' + parts[1];
+        var rec = map[key];
+        var st = getStatus(rec);
+        if (st === 'validated') nV++;
+        else if (st === 'followup') nF++;
+        else nU++;
+      });
+      summaryEl.innerHTML =
+        '<span class="vs-validated">' + nV + ' validated</span>, ' +
+        '<span class="vs-followup">' + nF + ' needs follow-up</span>, ' +
+        '<span class="vs-unvalidated">' + nU + ' unvalidated</span>';
+      summaryEl.classList.add('on');
+    }
+
     /* ---- Cell click -> open panel ---- */
     document.getElementById('hosp-tbody').addEventListener('click', function (e) {
       if (!validationMode) return;
@@ -1636,7 +1729,6 @@ VALIDATION_SCRIPT = """
       var parts = td.getAttribute('data-vkey').split('|');
       var groupAA = parts[0], dtype = parts[1], val = parseInt(parts[2] || '0', 10);
       var hospName = td.getAttribute('data-vname') || groupAA;
-      /* Ensure we have the QE — read from active tab if currentQE is empty */
       var qe = currentQE;
       if (!qe) {
         var activeTab = document.querySelector('#hosp-tabs .qe-tab.active');
@@ -1656,10 +1748,12 @@ VALIDATION_SCRIPT = """
       // Pre-fill from existing record
       var map = validationData[qe] || {};
       var rec = map[groupAA + '|' + dtype] || {};
-      chkBox.checked = !!rec.verified;
+      var status = getStatus(rec);
+      setStatusRadio(status);
       byEl.value = rec.verified_by || '';
       whenEl.value = rec.verified_at || new Date().toISOString().replace('T', ' ').substring(0, 19) + ' UTC';
       notesEl.value = rec.notes || '';
+      followupNotes.value = rec.followup_notes || '';
       d90El.value = rec.path_to_data_90d || '';
       d90Wrap.className = value <= 0 ? 'v-field v-90d-field show' : 'v-field v-90d-field';
 
@@ -1681,6 +1775,7 @@ VALIDATION_SCRIPT = """
     saveBtn.addEventListener('click', function () {
       msgEl.style.display = 'none';
       var now = new Date().toISOString();
+      var status = getStatusRadio();
       var payload = {
         action: 'save',
         qe: panelCtx.qe,
@@ -1688,10 +1783,12 @@ VALIDATION_SCRIPT = """
         hospital_name: panelCtx.hospital_name,
         data_type: panelCtx.data_type,
         value: panelCtx.value,
-        verified: chkBox.checked,
+        status: status,
+        verified: status === 'validated',
         verified_by: byEl.value.trim(),
         verified_at: now,
         notes: notesEl.value.trim(),
+        followup_notes: status === 'followup' ? followupNotes.value.trim() : '',
         path_to_data_90d: d90El.value.trim()
       };
       saveBtn.disabled = true;
@@ -1709,6 +1806,7 @@ VALIDATION_SCRIPT = """
           if (!validationData[panelCtx.qe]) validationData[panelCtx.qe] = {};
           validationData[panelCtx.qe][panelCtx.group_aa + '|' + panelCtx.data_type] = payload;
           refreshIndicators();
+          refreshSummary();
           showMsg('ok', res.data.message || 'Saved.');
         } else {
           showMsg('err', res.data.error || 'Save failed.');
