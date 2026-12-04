@@ -1,49 +1,25 @@
 # Features Suggested — Bronx RHIO Meeting, Dec 4, 2026
 
 ## 1. Date Format: MM/DD/YY HH:MM
-**Status:** Open — needs clarifying questions answered  
-**Jira:** TBD  
-**Description:** All dates displayed in the portal should use `MM/DD/YY HH:MM` format, both in summary views and detail/drill-in views. Applies to patient clinical data (labs, encounters, vitals, etc.).
-
-**Clarifying questions for Michael:**
-- Applies to emulator patient views only, or also volume reports?
-- 2-digit year (26) or 4-digit (2026)?
+**Status:** Open  
+**Jira:** [IN-3779](https://nyec.atlassian.net/browse/IN-3779)  
+**Description:** All dates in QE emulator patient views should use `MM/DD/YY HH:MM` format, both in summary cards and detail/drill-in tables. Dates without time show `MM/DD/YY` only. Does not apply to volume reports.
 
 ---
 
 ## 2. "Other Discrepancy" — 3rd Category for Data Issues
-**Status:** Open — needs clarifying questions answered  
-**Jira:** TBD  
-**Description:** Add a third discrepancy type to the missing data capture feature. Currently there are two:
-- "In PDR, not at QE"
-- "In QE, not in PDR"
-
-New third option: **"Other Discrepancy"** — for cases where data exists in both but doesn't match (wrong values, formatting issues, data quality problems).
-
-**Clarifying questions for Michael:**
-- Same fields as the other two (data type, item, date, notes)?
-- Plus a free-text description of what's different?
-- Any specific categories of "other" to pre-populate (e.g., "Values don't match", "Wrong patient", "Missing fields")?
+**Status:** Open  
+**Jira:** [IN-3780](https://nyec.atlassian.net/browse/IN-3780)  
+**Description:** Add a third discrepancy direction: "Other Discrepancy" for cases where data exists in both PDR and QE but doesn't match (wrong values, formatting, data quality). Same fields as the other two directions.
 
 ---
 
 ## 3. Lab Result Status in Summary and Detail
-**Status:** Open — needs clarifying questions answered  
-**Jira:** TBD  
-**Description:** Add HL7 v2 result status to lab displays. Standard statuses:
-- **F** = Final
-- **C** = Corrected / Updated
-- **P** = Preliminary
-- **X** = Cancelled
-- **I** = Incomplete
+**Status:** Open  
+**Jira:** [IN-3781](https://nyec.atlassian.net/browse/IN-3781)  
+**Description:** Display HL7 v2 result status on lab results (Final, Corrected, Preliminary, Cancelled, Incomplete). Primary source is ORU feeds (OBX-11). C-CDA also has statusCode on Result Observation but is almost always "completed" (Final) since CCDs are generated after results finalize. Show as badge in summary, column in detail. Non-Final results highlighted in amber/orange.
 
-Show in both:
-- **Summary view:** as a badge/tag next to the lab value (e.g., "Glucose 126 mg/dL `Final`")
-- **Detail/drill-in view:** as a column in the lab results table
-
-**Clarifying questions for Michael:**
-- Is the status available in the C-CDA or only in HL7 ORU feeds?
-- Show all statuses, or only flag non-Final (Preliminary, Corrected)?
+**Research finding:** C-CDA *does* have result status (required `statusCode` field on Result Observation, bound to Result Status value set). However, in practice CCDs almost always contain "completed" results. Preliminary and Corrected are primarily seen in real-time ORU feeds. The portal should parse status from both sources.
 
 ---
 
