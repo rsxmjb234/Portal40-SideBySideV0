@@ -22,8 +22,6 @@
 **Where in portal:** All emulator pages — ORU-sourced lab results  
 **Description:** ORU-sourced lab results show HL7 v2 result status badges: Final (green), Corrected (amber), Preliminary (amber), Cancelled (red), Incomplete (gray). CCD-sourced labs show no badge. Status parsed from OBX-11 in ORU feeds.
 
-**Research finding:** C-CDA *does* have result status (required `statusCode` field on Result Observation, bound to Result Status value set). However, in practice CCDs almost always contain "completed" results. Preliminary and Corrected are primarily seen in real-time ORU feeds. The portal should parse status from both sources.
-
 
 ## 6. Sample JSON Error Messages
 **Status:** Complete — examples below  

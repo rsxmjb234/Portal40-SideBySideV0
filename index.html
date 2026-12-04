@@ -709,6 +709,18 @@
           seen[aa] = { aa: aa, ccd: r[3], trn: r[4], lab: r[5], adt: r[6], chain: r[8] || '',
                        ccd_aa: r[9]||'', trn_aa: r[10]||'', lab_aa: r[11]||'', adt_aa: r[12]||'', items: [] };
           groups.push(seen[aa]);
+        } else {
+          // Shared AAs span multiple rows — take max count and fill empty AA fields
+          var g = seen[aa];
+          if (r[3] > g.ccd) g.ccd = r[3];
+          if (r[4] > g.trn) g.trn = r[4];
+          if (r[5] > g.lab) g.lab = r[5];
+          if (r[6] > g.adt) g.adt = r[6];
+          if (!g.ccd_aa && r[9]) g.ccd_aa = r[9];
+          if (!g.trn_aa && r[10]) g.trn_aa = r[10];
+          if (!g.lab_aa && r[11]) g.lab_aa = r[11];
+          if (!g.adt_aa && r[12]) g.adt_aa = r[12];
+          if (!g.chain && r[8]) g.chain = r[8];
         }
         seen[aa].items.push({ name: r[1], fid: r[7] || '' });
       });
