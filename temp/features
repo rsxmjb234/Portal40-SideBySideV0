@@ -1,0 +1,16 @@
+when expressing dates on screen summary or in the details be sure it MM/DD/HH HH:MM
+
+add concept of "other descrepency" for logging an issue with data type, this adds to the idea that data "IN PDR not at QE" or "IN QE nto in PDR" as a 3red concept
+
+add results status to labs both in the detail veiw and summary.
+
+Michael will have a date range filter to handle episodes of care
+        done - in prototype
+                in Jira
+                https://nyec.atlassian.net/browse/IN-3776
+
+Michael to add timestamp to date/time fields
+Michael for ancillary data: add result status
+Michael will provide a sample JSON error message
+Michael to add collapse  on hospital volume
+Michael to add export of the volume view

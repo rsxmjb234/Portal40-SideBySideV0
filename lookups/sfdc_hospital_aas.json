@@ -757,21 +757,21 @@
   },
   {
     "qe": "HealtheConnections",
+    "sfdc_aa": "1838",
+    "nys_facility_id": "1045",
+    "organization_name": "WHITE PLAINS HOSPITAL CENTER"
+  },
+  {
+    "qe": "HealtheConnections",
     "sfdc_aa": "MONTE-WP",
     "nys_facility_id": "1045",
     "organization_name": "WHITE PLAINS HOSPITAL CENTER"
   },
   {
     "qe": "HealtheConnections",
-    "sfdc_aa": "WHITE-PLAINS-MED",
-    "nys_facility_id": "1045",
-    "organization_name": "WHITE PLAINS HOSPITAL CENTER"
-  },
-  {
-    "qe": "HealtheConnections",
-    "sfdc_aa": "WHITE-PLAINS-SRV",
-    "nys_facility_id": "1045",
-    "organization_name": "WHITE PLAINS HOSPITAL CENTER"
+    "sfdc_aa": "2155",
+    "nys_facility_id": "1046",
+    "organization_name": "WINIFRED MASTERSON BURKE REHABILITATION HOSPITAL"
   },
   {
     "qe": "HealtheConnections",
@@ -781,15 +781,39 @@
   },
   {
     "qe": "HealtheConnections",
+    "sfdc_aa": "2501",
+    "nys_facility_id": "1061",
+    "organization_name": "MONTEFIORE MOUNT VERNON HOSPITAL"
+  },
+  {
+    "qe": "HealtheConnections",
     "sfdc_aa": "MHS-VERNON-EPIC",
     "nys_facility_id": "1061",
     "organization_name": "MONTEFIORE MOUNT VERNON HOSPITAL"
   },
   {
     "qe": "HealtheConnections",
+    "sfdc_aa": "2502",
+    "nys_facility_id": "1072",
+    "organization_name": "MONTEFIORE NEW ROCHELLE HOSPITAL"
+  },
+  {
+    "qe": "HealtheConnections",
     "sfdc_aa": "MHS-ROCH-EPIC",
     "nys_facility_id": "1072",
     "organization_name": "MONTEFIORE NEW ROCHELLE HOSPITAL"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "1716",
+    "nys_facility_id": "1097",
+    "organization_name": "SJRH - ST JOHNS DIVISION"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "2545",
+    "nys_facility_id": "1097",
+    "organization_name": "SJRH - ST JOHNS DIVISION"
   },
   {
     "qe": "HealtheConnections",
@@ -817,6 +841,18 @@
   },
   {
     "qe": "HealtheConnections",
+    "sfdc_aa": "1716",
+    "nys_facility_id": "1099",
+    "organization_name": "SJRH - PARK CARE PAVILION"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "2545",
+    "nys_facility_id": "1099",
+    "organization_name": "SJRH - PARK CARE PAVILION"
+  },
+  {
+    "qe": "HealtheConnections",
     "sfdc_aa": "ST-JOHNS-RIVER-2",
     "nys_facility_id": "1099",
     "organization_name": "SJRH - PARK CARE PAVILION"
@@ -829,6 +865,18 @@
   },
   {
     "qe": "HealtheConnections",
+    "sfdc_aa": "1716",
+    "nys_facility_id": "1124",
+    "organization_name": "SJRH - DOBBS FERRY PAVILLION"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "2545",
+    "nys_facility_id": "1124",
+    "organization_name": "SJRH - DOBBS FERRY PAVILLION"
+  },
+  {
+    "qe": "HealtheConnections",
     "sfdc_aa": "ST-JOHNS-RIVER-2",
     "nys_facility_id": "1124",
     "organization_name": "SJRH - DOBBS FERRY PAVILLION"
@@ -838,12 +886,24 @@
     "sfdc_aa": "ST-JOHNS-RIVER-3",
     "nys_facility_id": "1124",
     "organization_name": "SJRH - DOBBS FERRY PAVILLION"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "1832",
+    "nys_facility_id": "1133",
+    "organization_name": "ST JOSEPH'S MC-ST VINCENTS WESTCHESTER DIVISION"
   },
   {
     "qe": "HealtheConnections",
     "sfdc_aa": "ST-VINCENTS-HOSP",
     "nys_facility_id": "1133",
     "organization_name": "ST JOSEPH'S MC-ST VINCENTS WESTCHESTER DIVISION"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "1756",
+    "nys_facility_id": "1138",
+    "organization_name": "BLYTHEDALE CHILDRENS HOSPITAL"
   },
   {
     "qe": "HealtheConnections",
@@ -865,6 +925,18 @@
   },
   {
     "qe": "HealtheConnections",
+    "sfdc_aa": "2531",
+    "nys_facility_id": "116",
+    "organization_name": "ARNOT OGDEN MEDICAL CENTER"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "2542",
+    "nys_facility_id": "116",
+    "organization_name": "ARNOT OGDEN MEDICAL CENTER"
+  },
+  {
+    "qe": "HealtheConnections",
     "sfdc_aa": "CENTRALUS-2",
     "nys_facility_id": "116",
     "organization_name": "ARNOT OGDEN MEDICAL CENTER"
@@ -886,6 +958,12 @@
     "sfdc_aa": "CENTRALUS-3",
     "nys_facility_id": "118",
     "organization_name": "ST JOSEPHS HOSPITAL"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "1017",
+    "nys_facility_id": "12",
+    "organization_name": "Lakeview Center for Mental Health and Wellness"
   },
   {
     "qe": "HealtheConnections",
@@ -895,15 +973,33 @@
   },
   {
     "qe": "HealtheConnections",
-    "sfdc_aa": "UHS-SOARIAN",
+    "sfdc_aa": "1761",
     "nys_facility_id": "128",
     "organization_name": "CHENANGO MEMORIAL HOSPITAL INC"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "UHS",
+    "nys_facility_id": "128",
+    "organization_name": "CHENANGO MEMORIAL HOSPITAL INC"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "1912",
+    "nys_facility_id": "15478",
+    "organization_name": "Wynn Hospital"
   },
   {
     "qe": "HealtheConnections",
     "sfdc_aa": "MVHS",
     "nys_facility_id": "15478",
     "organization_name": "Wynn Hospital"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "1722",
+    "nys_facility_id": "158",
+    "organization_name": "Guthrie Cortland Medical Center"
   },
   {
     "qe": "HealtheConnections",
@@ -919,7 +1015,13 @@
   },
   {
     "qe": "HealtheConnections",
-    "sfdc_aa": "UHS-SOARIAN",
+    "sfdc_aa": "1761",
+    "nys_facility_id": "174",
+    "organization_name": "DELAWARE VALLEY HOSPITAL INC"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "UHS",
     "nys_facility_id": "174",
     "organization_name": "DELAWARE VALLEY HOSPITAL INC"
   },
@@ -949,9 +1051,21 @@
   },
   {
     "qe": "HealtheConnections",
+    "sfdc_aa": "1024",
+    "nys_facility_id": "367",
+    "organization_name": "SAMARITAN MEDICAL CENTER"
+  },
+  {
+    "qe": "HealtheConnections",
     "sfdc_aa": "SAM-MED",
     "nys_facility_id": "367",
     "organization_name": "SAMARITAN MEDICAL CENTER"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "1018",
+    "nys_facility_id": "377",
+    "organization_name": "RIVER HOSPITAL, INC."
   },
   {
     "qe": "HealtheConnections",
@@ -961,9 +1075,21 @@
   },
   {
     "qe": "HealtheConnections",
+    "sfdc_aa": "1001",
+    "nys_facility_id": "379",
+    "organization_name": "CARTHAGE AREA HOSPITAL INC"
+  },
+  {
+    "qe": "HealtheConnections",
     "sfdc_aa": "CARTHAGE-HOSP",
     "nys_facility_id": "379",
     "organization_name": "CARTHAGE AREA HOSPITAL INC"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "1013",
+    "nys_facility_id": "383",
+    "organization_name": "LEWIS COUNTY GENERAL HOSPITAL"
   },
   {
     "qe": "HealtheConnections",
@@ -973,9 +1099,21 @@
   },
   {
     "qe": "HealtheConnections",
+    "sfdc_aa": "1263",
+    "nys_facility_id": "397",
+    "organization_name": "Oneida Health Hospital"
+  },
+  {
+    "qe": "HealtheConnections",
     "sfdc_aa": "ONEIDA-HLTH",
     "nys_facility_id": "397",
     "organization_name": "Oneida Health Hospital"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "1392",
+    "nys_facility_id": "401",
+    "organization_name": "COMMUNITY MEMORIAL HOSPITAL INC"
   },
   {
     "qe": "HealtheConnections",
@@ -985,9 +1123,21 @@
   },
   {
     "qe": "HealtheConnections",
-    "sfdc_aa": "UHS-SOARIAN",
+    "sfdc_aa": "1761",
     "nys_facility_id": "42",
     "organization_name": "UNITED HEALTH SERVICES HOSPITALS INC. - BINGHAMTON GENERAL HOSPITAL"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "UHS",
+    "nys_facility_id": "42",
+    "organization_name": "UNITED HEALTH SERVICES HOSPITALS INC. - BINGHAMTON GENERAL HOSPITAL"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "1722",
+    "nys_facility_id": "43",
+    "organization_name": "Guthrie Lourdes Hospital"
   },
   {
     "qe": "HealtheConnections",
@@ -997,9 +1147,21 @@
   },
   {
     "qe": "HealtheConnections",
-    "sfdc_aa": "UHS-SOARIAN",
+    "sfdc_aa": "1761",
     "nys_facility_id": "58",
     "organization_name": "UNITED HEALTH SERVICES HOSPITALS INC. - WILSON MEDICAL CENTER"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "UHS",
+    "nys_facility_id": "58",
+    "organization_name": "UNITED HEALTH SERVICES HOSPITALS INC. - WILSON MEDICAL CENTER"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "1019",
+    "nys_facility_id": "589",
+    "organization_name": "ROME MEMORIAL HOSPITAL, INC"
   },
   {
     "qe": "HealtheConnections",
@@ -1009,9 +1171,9 @@
   },
   {
     "qe": "HealtheConnections",
-    "sfdc_aa": "ROME-HLTH-T-SYS",
-    "nys_facility_id": "589",
-    "organization_name": "ROME MEMORIAL HOSPITAL, INC"
+    "sfdc_aa": "1912",
+    "nys_facility_id": "599",
+    "organization_name": "Faxton St Luke's Healthcare Campus"
   },
   {
     "qe": "HealtheConnections",
@@ -1021,9 +1183,21 @@
   },
   {
     "qe": "HealtheConnections",
+    "sfdc_aa": "1025",
+    "nys_facility_id": "628",
+    "organization_name": "UPSTATE UNIVERSITY HOSPITAL AT COMMUNITY GENERAL"
+  },
+  {
+    "qe": "HealtheConnections",
     "sfdc_aa": "UPSTATE",
     "nys_facility_id": "628",
     "organization_name": "UPSTATE UNIVERSITY HOSPITAL AT COMMUNITY GENERAL"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "2407",
+    "nys_facility_id": "630",
+    "organization_name": "ST JOSEPHS HOSPITAL HEALTH CENTER"
   },
   {
     "qe": "HealtheConnections",
@@ -1033,27 +1207,57 @@
   },
   {
     "qe": "HealtheConnections",
+    "sfdc_aa": "1025",
+    "nys_facility_id": "635",
+    "organization_name": "UNIVERSITY HOSPITAL SUNY HEALTH SCIENCE CENTER"
+  },
+  {
+    "qe": "HealtheConnections",
     "sfdc_aa": "UPSTATE",
     "nys_facility_id": "635",
     "organization_name": "UNIVERSITY HOSPITAL SUNY HEALTH SCIENCE CENTER"
   },
   {
     "qe": "HealtheConnections",
-    "sfdc_aa": "CROUSE-HOSP-2",
+    "sfdc_aa": "1007",
     "nys_facility_id": "636",
     "organization_name": "CROUSE HOSPITAL"
   },
   {
     "qe": "HealtheConnections",
-    "sfdc_aa": "CROUSE-HOSP-3",
+    "sfdc_aa": "2539",
     "nys_facility_id": "636",
     "organization_name": "CROUSE HOSPITAL"
   },
   {
     "qe": "HealtheConnections",
-    "sfdc_aa": "ST-LUKES",
+    "sfdc_aa": "CROUSE",
+    "nys_facility_id": "636",
+    "organization_name": "CROUSE HOSPITAL"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "1826",
     "nys_facility_id": "694",
     "organization_name": "ST LUKE'S CORNWALL HOSPITAL/NEWBURGH"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "ST-LUKES-CORN",
+    "nys_facility_id": "694",
+    "organization_name": "ST LUKE'S CORNWALL HOSPITAL/NEWBURGH"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "1811",
+    "nys_facility_id": "699",
+    "organization_name": "Garnet Health Medical Center"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "2163",
+    "nys_facility_id": "699",
+    "organization_name": "Garnet Health Medical Center"
   },
   {
     "qe": "HealtheConnections",
@@ -1087,6 +1291,12 @@
   },
   {
     "qe": "HealtheConnections",
+    "sfdc_aa": "1017",
+    "nys_facility_id": "727",
+    "organization_name": "OSWEGO HOSPITAL"
+  },
+  {
+    "qe": "HealtheConnections",
     "sfdc_aa": "OSW-HEALTH",
     "nys_facility_id": "727",
     "organization_name": "OSWEGO HOSPITAL"
@@ -1099,15 +1309,27 @@
   },
   {
     "qe": "HealtheConnections",
+    "sfdc_aa": "1807",
+    "nys_facility_id": "775",
+    "organization_name": "HELEN HAYES HOSPITAL"
+  },
+  {
+    "qe": "HealtheConnections",
     "sfdc_aa": "HELEN-HAYES",
     "nys_facility_id": "775",
     "organization_name": "HELEN HAYES HOSPITAL"
   },
   {
     "qe": "HealtheConnections",
-    "sfdc_aa": "HELEN-HAYES-RES",
-    "nys_facility_id": "775",
-    "organization_name": "HELEN HAYES HOSPITAL"
+    "sfdc_aa": "1815",
+    "nys_facility_id": "776",
+    "organization_name": "Montefiore Nyack"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "2558",
+    "nys_facility_id": "776",
+    "organization_name": "Montefiore Nyack"
   },
   {
     "qe": "HealtheConnections",
@@ -1117,7 +1339,7 @@
   },
   {
     "qe": "HealtheConnections",
-    "sfdc_aa": "MONTE-NYACK-2",
+    "sfdc_aa": "MONTE-NYACK",
     "nys_facility_id": "776",
     "organization_name": "Montefiore Nyack"
   },
@@ -1132,6 +1354,12 @@
     "sfdc_aa": "BS-GOOD-SAM-3",
     "nys_facility_id": "779",
     "organization_name": "Good Samaritan Hospital, a member of WMCHealth"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "2515",
+    "nys_facility_id": "798",
+    "organization_name": "CLAXTON-HEPBURN MEDICAL CENTER"
   },
   {
     "qe": "HealtheConnections",
@@ -1165,6 +1393,24 @@
   },
   {
     "qe": "HealtheConnections",
+    "sfdc_aa": "1600",
+    "nys_facility_id": "858",
+    "organization_name": "SCHUYLER HOSPITAL"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "2531",
+    "nys_facility_id": "858",
+    "organization_name": "SCHUYLER HOSPITAL"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "2542",
+    "nys_facility_id": "858",
+    "organization_name": "SCHUYLER HOSPITAL"
+  },
+  {
+    "qe": "HealtheConnections",
     "sfdc_aa": "CENTRALUS-2",
     "nys_facility_id": "858",
     "organization_name": "SCHUYLER HOSPITAL"
@@ -1183,15 +1429,45 @@
   },
   {
     "qe": "HealtheConnections",
+    "sfdc_aa": "1722",
+    "nys_facility_id": "866",
+    "organization_name": "CORNING HOSPITAL"
+  },
+  {
+    "qe": "HealtheConnections",
     "sfdc_aa": "GUTHRIE",
     "nys_facility_id": "866",
     "organization_name": "CORNING HOSPITAL"
   },
   {
     "qe": "HealtheConnections",
+    "sfdc_aa": "2163",
+    "nys_facility_id": "968",
+    "organization_name": "Garnet Health Medical Center - Catskills - G. Hermann Site"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "GARNET-HEALTH-2",
+    "nys_facility_id": "968",
+    "organization_name": "Garnet Health Medical Center - Catskills - G. Hermann Site"
+  },
+  {
+    "qe": "HealtheConnections",
     "sfdc_aa": "GARNET-HEALTH-3",
     "nys_facility_id": "968",
     "organization_name": "Garnet Health Medical Center - Catskills - G. Hermann Site"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "1811",
+    "nys_facility_id": "971",
+    "organization_name": "Garnet Health Medical Center - Catskills"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "2163",
+    "nys_facility_id": "971",
+    "organization_name": "Garnet Health Medical Center - Catskills"
   },
   {
     "qe": "HealtheConnections",
@@ -1207,6 +1483,30 @@
   },
   {
     "qe": "HealtheConnections",
+    "sfdc_aa": "1005",
+    "nys_facility_id": "977",
+    "organization_name": "CAYUGA MEDICAL CENTER AT ITHACA"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "2531",
+    "nys_facility_id": "977",
+    "organization_name": "CAYUGA MEDICAL CENTER AT ITHACA"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "2542",
+    "nys_facility_id": "977",
+    "organization_name": "CAYUGA MEDICAL CENTER AT ITHACA"
+  },
+  {
+    "qe": "HealtheConnections",
+    "sfdc_aa": "CENTRALUS-2",
+    "nys_facility_id": "977",
+    "organization_name": "CAYUGA MEDICAL CENTER AT ITHACA"
+  },
+  {
+    "qe": "HealtheConnections",
     "sfdc_aa": "CENTRALUS-2",
     "nys_facility_id": "977",
     "organization_name": "CAYUGA MEDICAL CENTER AT ITHACA"
@@ -1219,7 +1519,7 @@
   },
   {
     "qe": "HealtheConnections",
-    "sfdc_aa": "CHP-CAYUGA-MED",
+    "sfdc_aa": "CENTRALUS-3",
     "nys_facility_id": "977",
     "organization_name": "CAYUGA MEDICAL CENTER AT ITHACA"
   },

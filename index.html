@@ -106,6 +106,10 @@
   .hosp-tbl tr.aa-grp .aa-count { font-size:11px; color:var(--muted); margin-left:8px; font-weight:400; }
   /* Sub-rows under a grouped AA */
   .hosp-tbl tr.aa-sub td { border-bottom:1px solid #f3f4f6; }
+  .hosp-tbl tr.aa-sub.collapsed { display:none; }
+  .aa-toggle { cursor:pointer; font-size:10px; color:var(--muted); margin-right:4px; display:inline-block;
+    transition:transform .15s; }
+  .aa-toggle.open { transform:rotate(90deg); }
   .hosp-tbl td.sub-name { padding-left:26px; color:var(--muted); font-size:12px; }
 
   /* ── Non-hospital report (Report 3) ─────────────────────────────── */
@@ -346,8 +350,8 @@
       <div class="report-card full" id="hosp-report" data-report-id="hospital-volume">
         <div class="report-title">Hospital Volume by Data Type &mdash; Prototype</div>
         <div class="report-sub" style="margin:3px 0 16px">
-          Article&nbsp;28 hospitals &middot; CCD,&nbsp;TRN,&nbsp;LAB:&nbsp;Nov&nbsp;21&ndash;Nov&nbsp;30,&nbsp;2026&nbsp;(PDR&nbsp;S3&nbsp;inventory) &middot; ADT:&nbsp;10-day&nbsp;avg&nbsp;from&nbsp;Aug&ndash;Oct&nbsp;2026&nbsp;snapshot &middot; filter by QE
-          <br><span style="color:#b45309;font-size:10.5px">Prototype: ADT data represents average 10-day volume between Aug and Oct 2026. CCD, TRN and LAB represent actual PDR data between Nov 21 and Nov 30. Production version would show a 10-day rolling window for all data types including ADT.</span>
+          Article&nbsp;28 hospitals &middot; CCD,&nbsp;TRN,&nbsp;LAB:&nbsp;Nov&nbsp;22&ndash;Dec&nbsp;01,&nbsp;2026&nbsp;(PDR&nbsp;S3&nbsp;inventory) &middot; ADT:&nbsp;10-day&nbsp;avg&nbsp;from&nbsp;Aug&ndash;Oct&nbsp;2026&nbsp;snapshot &middot; filter by QE
+          <br><span style="color:#b45309;font-size:10.5px">Prototype: ADT data represents average 10-day volume between Aug and Oct 2026. CCD, TRN and LAB represent actual PDR data between Nov 22 and Dec 01. Production version would show a 10-day rolling window for all data types including ADT.</span>
           <br><span style="font-size:10.5px;color:#6b7280;line-height:1.6;margin-top:4px;display:inline-block">
             Hospital-to-AA mappings are driven by a single
             <a href="#report=aa-mappings" style="color:#00A3E0">lookup table</a>
@@ -363,6 +367,8 @@
             <span class="toggle-track"><span class="toggle-knob"></span></span>
             Validate
           </label>
+          <button id="collapse-all-btn" style="padding:3px 10px;font-size:11px;font-weight:600;border:1px solid #d1d5db;border-radius:6px;background:#fff;color:var(--muted);cursor:pointer;white-space:nowrap;margin-left:4px" title="Collapse or expand all hospital groups">Collapse All</button>
+          <button id="hosp-export-btn" style="padding:3px 10px;font-size:11px;font-weight:600;border:1px solid #d1d5db;border-radius:6px;background:#fff;color:var(--muted);cursor:pointer;white-space:nowrap;margin-left:4px" title="Export hospital data as CSV">Export CSV</button>
         </div>
         <div id="hosp-badge" style="margin-bottom:10px"></div>
         <div class="v-summary" id="v-summary"></div>
@@ -762,8 +768,9 @@
           // Multiple hospitals share this AA — group header + sub-rows
           var pctG = maxTot > 0 ? (tot / maxTot * 100).toFixed(1) : 0;
           var vname = (g.chain || g.aa) + ' (' + g.items.length + ' hospitals)';
-          html += '<tr class="aa-grp">'
-            + '<td class="aa-head">' + (g.chain ? '<b>' + g.chain + '</b> ' : '') + '<span class="aa-label">' + g.aa + '</span><span class="aa-count">' + g.items.length + ' hospitals</span></td>'
+          var grpId = 'grp_' + g.aa.replace(/[^a-zA-Z0-9]/g, '_');
+          html += '<tr class="aa-grp" data-grp="' + grpId + '">'
+            + '<td class="aa-head"><span class="aa-toggle open" data-grp="' + grpId + '">&#9654;</span>' + (g.chain ? '<b>' + g.chain + '</b> ' : '') + '<span class="aa-label">' + g.aa + '</span><span class="aa-count">' + g.items.length + ' hospitals</span></td>'
             + countCell(g.ccd, g.ccd_aa, g.aa, 'CCD').replace('>', ' data-vname="' + vname.replace(/"/g, '&quot;') + '">')
             + countCell(g.trn, g.trn_aa, g.aa, 'TRN').replace('>', ' data-vname="' + vname.replace(/"/g, '&quot;') + '">')
             + countCell(g.lab, g.lab_aa, g.aa, 'LAB').replace('>', ' data-vname="' + vname.replace(/"/g, '&quot;') + '">')
@@ -771,7 +778,7 @@
             + '<td class="r tot bar-cell"><div class="bar-bg" style="width:' + pctG + '%"></div><span>' + fmtC(tot) + '</span></td>'
             + '</tr>';
           g.items.forEach(function(it) {
-            html += '<tr class="aa-sub">'
+            html += '<tr class="aa-sub" data-parent="' + grpId + '">'
               + '<td class="sub-name">' + titleCase(it.name) + (it.fid ? '<span class="fid">#' + it.fid + '</span>' : '') + '</td>'
               + '<td colspan="5"></td>'
               + '</tr>';
@@ -779,6 +786,64 @@
         }
       });
       document.getElementById('hosp-tbody').innerHTML = html;
+
+      // Group collapse/expand toggle
+      document.querySelectorAll('.aa-toggle').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          var grpId = btn.getAttribute('data-grp');
+          var isOpen = btn.classList.contains('open');
+          btn.classList.toggle('open');
+          document.querySelectorAll('tr[data-parent="' + grpId + '"]').forEach(function(row) {
+            row.classList.toggle('collapsed', isOpen);
+          });
+        });
+      });
+
+      // Collapse All / Expand All
+      var colBtn = document.getElementById('collapse-all-btn');
+      if (colBtn) {
+        colBtn._allOpen = true;
+        colBtn.addEventListener('click', function() {
+          var open = colBtn._allOpen;
+          document.querySelectorAll('.aa-toggle').forEach(function(t) {
+            t.classList.toggle('open', !open);
+          });
+          document.querySelectorAll('tr.aa-sub').forEach(function(r) {
+            r.classList.toggle('collapsed', open);
+          });
+          colBtn._allOpen = !open;
+          colBtn.textContent = open ? 'Expand All' : 'Collapse All';
+        });
+      }
+
+      // Export Hospital Volume as CSV
+      var expBtn = document.getElementById('hosp-export-btn');
+      if (expBtn) {
+        expBtn.addEventListener('click', function() {
+          var rows = HOSP.rows.filter(function(r) { return r[0] === current; });
+          var csv = 'QE,Hospital,Facility_ID,Primary_AA,CCD,TRN,LAB,ADT,Total,CCD_AA,TRN_AA,LAB_AA,ADT_AA,Chain\n';
+          rows.forEach(function(r) {
+            var tot = r[3] + r[4] + r[5] + r[6];
+            csv += '"' + (r[0]||'').replace(/"/g,'""') + '",'
+              + '"' + (r[1]||'').replace(/"/g,'""') + '",'
+              + '"' + (r[7]||'') + '",'
+              + '"' + (r[2]||'') + '",'
+              + r[3] + ',' + r[4] + ',' + r[5] + ',' + r[6] + ',' + tot + ','
+              + '"' + (r[9]||'') + '","' + (r[10]||'') + '","' + (r[11]||'') + '","' + (r[12]||'') + '",'
+              + '"' + (r[8]||'').replace(/"/g,'""') + '"\n';
+          });
+          var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = current.replace(/\s+/g, '_') + '_Hospital_Volume.csv';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        });
+      }
 
       // Inject validation indicators if validation mode is on
       if (window._valMode && window._valMode()) {
