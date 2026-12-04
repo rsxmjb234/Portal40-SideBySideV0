@@ -17,9 +17,10 @@
 ---
 
 ## 3. Lab Result Status in Summary and Detail
-**Status:** Open  
+**Status:** ✅ Complete — implemented in prototype  
 **Jira:** [IN-3781](https://nyec.atlassian.net/browse/IN-3781)  
-**Description:** Display HL7 v2 result status on lab results (Final, Corrected, Preliminary, Cancelled, Incomplete). Primary source is ORU feeds (OBX-11). C-CDA also has statusCode on Result Observation but is almost always "completed" (Final) since CCDs are generated after results finalize. Show as badge in summary, column in detail. Non-Final results highlighted in amber/orange.
+**Where in portal:** All emulator pages — ORU-sourced lab results  
+**Description:** ORU-sourced lab results show HL7 v2 result status badges: Final (green), Corrected (amber), Preliminary (amber), Cancelled (red), Incomplete (gray). CCD-sourced labs show no badge. Status parsed from OBX-11 in ORU feeds.
 
 **Research finding:** C-CDA *does* have result status (required `statusCode` field on Result Observation, bound to Result Status value set). However, in practice CCDs almost always contain "completed" results. Preliminary and Corrected are primarily seen in real-time ORU feeds. The portal should parse status from both sources.
 
