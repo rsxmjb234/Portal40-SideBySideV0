@@ -426,6 +426,7 @@ VOLUME_SECTION = """
             Validate
           </label>
           <button id="collapse-all-btn" style="padding:3px 10px;font-size:11px;font-weight:600;border:1px solid #d1d5db;border-radius:6px;background:#fff;color:var(--muted);cursor:pointer;white-space:nowrap;margin-left:4px" title="Collapse or expand all hospital groups">Collapse All</button>
+          <button id="hosp-export-btn" style="padding:3px 10px;font-size:11px;font-weight:600;border:1px solid #d1d5db;border-radius:6px;background:#fff;color:var(--muted);cursor:pointer;white-space:nowrap;margin-left:4px" title="Export hospital data as CSV">Export CSV</button>
         </div>
         <div id="hosp-badge" style="margin-bottom:10px"></div>
         <div class="v-summary" id="v-summary"></div>
@@ -715,6 +716,34 @@ REPORT2_SCRIPT = """
           });
           colBtn._allOpen = !open;
           colBtn.textContent = open ? 'Expand All' : 'Collapse All';
+        });
+      }
+
+      // Export Hospital Volume as CSV
+      var expBtn = document.getElementById('hosp-export-btn');
+      if (expBtn) {
+        expBtn.addEventListener('click', function() {
+          var rows = HOSP.rows.filter(function(r) { return r[0] === current; });
+          var csv = 'QE,Hospital,Facility_ID,Primary_AA,CCD,TRN,LAB,ADT,Total,CCD_AA,TRN_AA,LAB_AA,ADT_AA,Chain\\n';
+          rows.forEach(function(r) {
+            var tot = r[3] + r[4] + r[5] + r[6];
+            csv += '"' + (r[0]||'').replace(/"/g,'""') + '",'
+              + '"' + (r[1]||'').replace(/"/g,'""') + '",'
+              + '"' + (r[7]||'') + '",'
+              + '"' + (r[2]||'') + '",'
+              + r[3] + ',' + r[4] + ',' + r[5] + ',' + r[6] + ',' + tot + ','
+              + '"' + (r[9]||'') + '","' + (r[10]||'') + '","' + (r[11]||'') + '","' + (r[12]||'') + '",'
+              + '"' + (r[8]||'').replace(/"/g,'""') + '"\\n';
+          });
+          var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = current.replace(/\\s+/g, '_') + '_Hospital_Volume.csv';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
         });
       }
 
