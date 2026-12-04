@@ -1,0 +1,28 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Change date display format to MM/DD/YY HH:MM for all clinical data in the 4 QE emulator views (IN-3779). Dates without time show MM/DD/YY only. Does NOT apply to DOB, doc_date, or volume reports. Independent of FEAT-002 and FEAT-003.",
+  "status": "completed",
+  "steps": [
+    "1. In ccda_parse.py, add a new function `fmt_clinical_date(v)` right after the existing `fmt_date(v)` function (around line 23). It takes a raw HL7 timestamp string and returns: 'MM/DD/YY HH:MM' if the input has time precision (length >= 12 for YYYYMMDDHHMM or >= 14 for YYYYMMDDHHMMSS), or 'MM/DD/YY' for date-only (length 8 for YYYYMMDD). Implementation: same try/except pattern as fmt_date but use strftime('%m/%d/%y %H:%M') for n>=12 and strftime('%m/%d/%y') for n==8.",
+    "2. In ccda_parse.py function `parse_ccd()`, replace all `fmt_date()` calls on CLINICAL data fields with `fmt_clinical_date()`. The specific call sites inside parse_ccd are: (a) problems section: `fmt_date(low)`, `fmt_date(high)` → `fmt_clinical_date(low)`, `fmt_clinical_date(high)` (around lines 193-195), (b) meds section: `fmt_date(low)`, `fmt_date(high)` → `fmt_clinical_date(low)`, `fmt_clinical_date(high)` (around line 213), (c) labs section: `fmt_date(olow or plow)` and `fmt_date(plow)` → `fmt_clinical_date(...)` (around lines 229, 237), (d) imms section: `fmt_date(low)` → `fmt_clinical_date(low)` (around line 244), (e) vitals section: `fmt_date(vlow or olow)` → `fmt_clinical_date(...)` (around line 256), (f) procs section: `fmt_date(low)` → `fmt_clinical_date(low)` (around line 265), (g) encs section: all `fmt_date(low)` and `fmt_date(high)` → `fmt_clinical_date(low)`, `fmt_clinical_date(high)` (around lines 276-287). Do NOT change `dob = fmt_date(dob_raw)` (line ~148) or `doc_date = fmt_date(...)` (line ~170).",
+    "3. In ccda_parse.py, update `iso_date(d)` (around line 30) to handle both old format 'MM/DD/YYYY' and new format 'MM/DD/YY' or 'MM/DD/YY HH:MM'. Before splitting on '/', strip any time portion by splitting on space and taking [0]. After splitting on '/', if parts[2] is 2 characters, prepend '20'. This ensures data-date attributes remain valid YYYY-MM-DD for the date-range filter JS.",
+    "4. In ccda_parse.py, update the FHIR ORU date formatting inside `load_oru()` (around line 338). Currently: `eff = o.get('effectiveDateTime', '')[:10]` then `d = f'{eff[5:7]}/{eff[8:10]}/{eff[0:4]}'`. Change to: get full effectiveDateTime, if length >= 16 (has 'T' and time), format as MM/DD/YY HH:MM using eff[2:4] for 2-digit year and eff[11:16] for HH:MM; else if length >= 10, format as MM/DD/YY using eff[2:4].",
+    "5. In build_chart.py, update the DEAD CODE inline `fmt_date()` function (around line 25) to match ccda_parse.py's version for consistency. Also add a copy of `fmt_clinical_date()`. Update the dead-code inline `load_oru()` function's date formatting (around line 340) to match the new FHIR ORU format from step 4. These are overridden by imports at line ~400 but should stay consistent.",
+    "6. In build_bronx.py, update `dob_long(d)` (around line 24) to handle both 'MM/DD/YYYY' (old) and 'MM/DD/YY' (new) input. Try parsing with '%m/%d/%Y' first, then '%m/%d/%y'. Split on space first to strip any time portion."
+  ],
+  "acceptance_criteria": [
+    "Running `python build_home.py marcus_evans` completes without errors.",
+    "In BronxEmulator.html, lab result dates show MM/DD/YY HH:MM format (e.g. '09/05/24 11:00') instead of MM/DD/YYYY.",
+    "In BronxEmulator.html, encounter admission dates show MM/DD/YY or MM/DD/YY HH:MM.",
+    "DOB in patient banners still shows full year (MM/DD/YYYY) or is correctly displayed by dob_long.",
+    "The date-range filter (From/To inputs) still works — data-date attributes are valid YYYY-MM-DD strings.",
+    "Same format changes visible in HixnyEmulator.html, HEALTHeLINKEmulator.html, HealthixEmulator.html, HealtheConnectionsEmulator.html."
+  ],
+  "verification": [
+    "Run `python build_home.py marcus_evans` from the repo root and confirm exit code 0 with 'Wrote ...' output for all emulator files.",
+    "Run `python -c \"from ccda_parse import fmt_clinical_date, iso_date; print(fmt_clinical_date('20240905110000')); print(fmt_clinical_date('20240905')); print(iso_date('09/05/24 11:00')); print(iso_date('09/05/24')); print(iso_date('09/05/2024'))\"` and confirm output is '09/05/24 11:00', '09/05/24', '2024-09-05', '2024-09-05', '2024-09-05'."
+  ],
+  "blocked_reason": null,
+  "findings": "fmt_clinical_date and updated iso_date are now exported from ccda_parse.py. All clinical dates across all 5 emulator views use MM/DD/YY HH:MM (or MM/DD/YY date-only). DOB remains MM/DD/YYYY via fmt_date. data-date attrs remain YYYY-MM-DD. load_oru_hl7 also uses fmt_clinical_date for ORU v2 dates. build_chart.py dead code updated for consistency. build_bronx.py dob_long handles both 2- and 4-digit year input."
+}

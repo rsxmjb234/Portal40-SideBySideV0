@@ -23,14 +23,17 @@ VIEW_QE = os.environ.get('CHART_QE', 'BRONX')
 E = html.escape
 
 
-def dob_long(d):  # MM/DD/YYYY -> "Mon D, YYYY"
-    try:
-        return datetime.strptime(d, '%m/%d/%Y').strftime('%b %-d, %Y')
-    except (ValueError, TypeError):
+def dob_long(d):  # MM/DD/YYYY or MM/DD/YY -> "Mon D, YYYY"
+    d = (d or '').split(' ')[0]  # strip any time portion
+    for fmt in ('%m/%d/%Y', '%m/%d/%y'):
         try:
-            return datetime.strptime(d, '%m/%d/%Y').strftime('%b %#d, %Y')
+            return datetime.strptime(d, fmt).strftime('%b %-d, %Y')
         except (ValueError, TypeError):
-            return d
+            try:
+                return datetime.strptime(d, fmt).strftime('%b %#d, %Y')
+            except (ValueError, TypeError):
+                continue
+    return d
 
 
 # ---------- table helpers (IMAT zebra, leading magnifier column) ----------

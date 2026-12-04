@@ -28,13 +28,39 @@ def fmt_date(v):
     return v
 
 
+def fmt_clinical_date(v):
+    """Format a raw HL7 timestamp for clinical display: MM/DD/YY HH:MM if time
+    is present, MM/DD/YY for date-only."""
+    if not v:
+        return ''
+    v = v.strip()
+    for n in (14, 12):
+        if len(v) >= n:
+            try:
+                fmt = {14: '%Y%m%d%H%M%S', 12: '%Y%m%d%H%M'}[n]
+                return datetime.strptime(v[:n], fmt).strftime('%m/%d/%y %H:%M')
+            except ValueError:
+                continue
+    if len(v) >= 8:
+        try:
+            return datetime.strptime(v[:8], '%Y%m%d').strftime('%m/%d/%y')
+        except ValueError:
+            pass
+    return v
+
+
 def iso_date(d):
-    """Convert MM/DD/YYYY to YYYY-MM-DD for data-date attributes."""
+    """Convert MM/DD/YYYY or MM/DD/YY (with optional ' HH:MM') to YYYY-MM-DD
+    for data-date attributes."""
     if not d:
         return ''
+    d = d.split(' ')[0]  # strip time portion
     parts = d.split('/')
     if len(parts) == 3:
-        return f'{parts[2]}-{parts[0].zfill(2)}-{parts[1].zfill(2)}'
+        yr = parts[2]
+        if len(yr) == 2:
+            yr = '20' + yr
+        return f'{yr}-{parts[0].zfill(2)}-{parts[1].zfill(2)}'
     return ''
 
 
@@ -222,8 +248,8 @@ def parse_ccd(path):
             low, high = eff_low_high(obs)
             if not low:
                 low, high = eff_low_high(act)
-            problems.append({'name': name, 'onset': fmt_date(low),
-                             'resolved': fmt_date(high),
+            problems.append({'name': name, 'onset': fmt_clinical_date(low),
+                             'resolved': fmt_clinical_date(high),
                              'status': 'Resolved' if high else 'Active'})
 
     meds = []
@@ -240,7 +266,7 @@ def parse_ccd(path):
             dose = ''
             if dq is not None and dq.get('value'):
                 dose = (dq.get('value') + ' ' + (dq.get('unit') or '')).strip()
-            meds.append({'name': name, 'start': fmt_date(low), 'stop': fmt_date(high),
+            meds.append({'name': name, 'start': fmt_clinical_date(low), 'stop': fmt_clinical_date(high),
                          'code': mcode.get('code', '') if mcode is not None else '',
                          'status_code': st.get('code', '') if st is not None else '',
                          'dose': dose, **_med_more(sa, dose)})
@@ -271,13 +297,13 @@ def parse_ccd(path):
                 ccode = obs.find('v3:code', ns)
                 comps.append({'test': code_name(ccode), 'value': value,
                               'unit': unit, 'flag': flag, 'range': rr,
-                              'date': fmt_date(olow or plow),
+                              'date': fmt_clinical_date(olow or plow),
                               'loinc': ccode.get('code', '') if ccode is not None else '',
                               'status_code': (obs.find('v3:statusCode', ns).get('code', '')
                                               if obs.find('v3:statusCode', ns) is not None else ''),
                               'panel': pname,
                               'source': 'CCD', 'superseded': False})
-            labs.append({'panel': pname, 'date': fmt_date(plow), 'comps': comps})
+            labs.append({'panel': pname, 'date': fmt_clinical_date(plow), 'comps': comps})
 
     imms = []
     if 'Immunizations' in SEC:
@@ -287,7 +313,7 @@ def parse_ccd(path):
             if mat is not None:
                 name = code_name(mat.find('v3:code', ns)) or mat.findtext('v3:name', default='', namespaces=ns)
             low, _ = eff_low_high(sa)
-            imms.append({'name': name, 'date': fmt_date(low)})
+            imms.append({'name': name, 'date': fmt_clinical_date(low)})
         imms.sort(key=lambda r: r['date'], reverse=True)
 
     vitals = []
@@ -302,7 +328,7 @@ def parse_ccd(path):
                     unit = vel.get('unit', '')
                 vlow, _ = eff_low_high(obs)
                 vitals.append({'test': code_name(obs.find('v3:code', ns)), 'value': value,
-                               'unit': unit, 'date': fmt_date(vlow or olow)})
+                               'unit': unit, 'date': fmt_clinical_date(vlow or olow)})
 
     procs = []
     procsec = SEC.get('Surgeries')
@@ -312,7 +338,7 @@ def parse_ccd(path):
         for proc in procsec.findall('.//v3:entry/v3:procedure', ns):
             name = code_name(proc.find('v3:code', ns)) or deref(proc.find('v3:text', ns))
             low, _ = eff_low_high(proc)
-            procs.append({'name': name, 'date': fmt_date(low)})
+            procs.append({'name': name, 'date': fmt_clinical_date(low)})
         procs.sort(key=lambda r: r['date'], reverse=True)
 
     def person_name(scope):
@@ -343,10 +369,10 @@ def parse_ccd(path):
             rv = enc.find('.//v3:entryRelationship//v3:observation/v3:value', ns)
             reason = code_name(rv) if rv is not None else ''
             etype = code_name(enc.find('v3:code', ns))
-            det = [('Encounter type', etype), ('Facility', facility), ('Admit date', fmt_date(low)),
-                   ('Discharge date', fmt_date(high)), ('Attending', attending), ('PCP', pcp),
+            det = [('Encounter type', etype), ('Facility', facility), ('Admit date', fmt_clinical_date(low)),
+                   ('Discharge date', fmt_clinical_date(high)), ('Attending', attending), ('PCP', pcp),
                    ('Discharge disposition', disposition), ('Reason', reason)]
-            encs.append({'name': name, 'start': fmt_date(low), 'stop': fmt_date(high),
+            encs.append({'name': name, 'start': fmt_clinical_date(low), 'stop': fmt_clinical_date(high),
                          'facility': facility, 'attending': attending, 'pcp': pcp,
                          'disposition': disposition, 'reason': reason, 'etype': etype,
                          'details': [(k, v) for k, v in det if v]})
@@ -397,8 +423,14 @@ def load_oru(patients, pattern='*oru*.ndjson'):
                 loinc = coding.get('code', '')
                 disp = coding.get('display', '') or cod.get('text', '')
                 vq = o.get('valueQuantity', {})
-                eff = o.get('effectiveDateTime', '')[:10]
-                d = f'{eff[5:7]}/{eff[8:10]}/{eff[0:4]}' if len(eff) == 10 else ''
+                eff = o.get('effectiveDateTime', '')
+                d = ''
+                if len(eff) >= 16:
+                    # YYYY-MM-DDTHH:MM... -> MM/DD/YY HH:MM
+                    d = f'{eff[5:7]}/{eff[8:10]}/{eff[2:4]} {eff[11:16]}'
+                elif len(eff) >= 10:
+                    # YYYY-MM-DD -> MM/DD/YY
+                    d = f'{eff[5:7]}/{eff[8:10]}/{eff[2:4]}'
                 by_mpid.setdefault(mpid, []).append({
                     'test': disp, 'loinc': loinc, 'value': vq.get('value', ''),
                     'unit': vq.get('unit', ''), 'date': d, 'dup': False})
@@ -462,7 +494,7 @@ def load_oru_hl7(patients, pattern):
                 flag = f[8] if len(f) > 8 else ''
                 dt = f[14] if len(f) > 14 else ''
                 obs.append({'test': name, 'loinc': loinc, 'value': value, 'unit': unit,
-                            'date': fmt_date(dt), 'flag': _HL7_FLAG.get(flag, flag),
+                            'date': fmt_clinical_date(dt), 'flag': _HL7_FLAG.get(flag, flag),
                             'range': rng, 'dup': False})
         if mrn:
             by_mrn.setdefault(mrn, []).extend(obs)

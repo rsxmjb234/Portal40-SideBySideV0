@@ -38,6 +38,27 @@ def fmt_date(v):
     return v
 
 
+def fmt_clinical_date(v):
+    """Format a raw HL7 timestamp for clinical display: MM/DD/YY HH:MM if time
+    is present, MM/DD/YY for date-only."""
+    if not v:
+        return ''
+    v = v.strip()
+    for n in (14, 12):
+        if len(v) >= n:
+            try:
+                fmt = {14: '%Y%m%d%H%M%S', 12: '%Y%m%d%H%M'}[n]
+                return datetime.strptime(v[:n], fmt).strftime('%m/%d/%y %H:%M')
+            except ValueError:
+                continue
+    if len(v) >= 8:
+        try:
+            return datetime.strptime(v[:8], '%Y%m%d').strftime('%m/%d/%y')
+        except ValueError:
+            pass
+    return v
+
+
 def parse_ccd(path):
     tree = ET.parse(path)
     root = tree.getroot()
@@ -513,10 +534,12 @@ def load_oru(patients):
                 loinc = coding.get('code', '')
                 disp = coding.get('display', '') or cod.get('text', '')
                 vq = o.get('valueQuantity', {})
-                eff = o.get('effectiveDateTime', '')[:10]  # YYYY-MM-DD
+                eff = o.get('effectiveDateTime', '')
                 d = ''
-                if len(eff) == 10:
-                    d = f'{eff[5:7]}/{eff[8:10]}/{eff[0:4]}'
+                if len(eff) >= 16:
+                    d = f'{eff[5:7]}/{eff[8:10]}/{eff[2:4]} {eff[11:16]}'
+                elif len(eff) >= 10:
+                    d = f'{eff[5:7]}/{eff[8:10]}/{eff[2:4]}'
                 by_mpid.setdefault(mpid, []).append({
                     'test': disp, 'loinc': loinc, 'value': vq.get('value', ''),
                     'unit': vq.get('unit', ''), 'date': d, 'dup': False})
