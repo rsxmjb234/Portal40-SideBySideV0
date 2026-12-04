@@ -111,6 +111,7 @@ def lab_extra(c):
 
 def oru_extra(o):
     return [('LOINC code', o.get('loinc', '')), ('Source feed', 'HL7 v2 ORU^R01'),
+            ('Result status', _HL7_STATUS_DISPLAY.get(o.get('result_status', ''), o.get('result_status', ''))),
             ('Duplicate of CCD lab', 'Yes' if o.get('dup') else 'No')]
 
 
@@ -433,7 +434,8 @@ def load_oru(patients, pattern='*oru*.ndjson'):
                     d = f'{eff[5:7]}/{eff[8:10]}/{eff[2:4]}'
                 by_mpid.setdefault(mpid, []).append({
                     'test': disp, 'loinc': loinc, 'value': vq.get('value', ''),
-                    'unit': vq.get('unit', ''), 'date': d, 'dup': False})
+                    'unit': vq.get('unit', ''), 'date': d, 'dup': False,
+                    'result_status': _FHIR_STATUS_MAP.get(o.get('status', ''), '')})
 
     for P in patients:
         oru = by_mpid.get(P['mpid_tag'], [])
@@ -459,6 +461,28 @@ def _reconcile_oru(P):
 
 _HL7_FLAG = {'N': 'Normal', 'H': 'High', 'L': 'Low', 'A': 'Abnormal',
              'HH': 'Critical High', 'LL': 'Critical Low', '': ''}
+
+_HL7_STATUS_DISPLAY = {'F': 'Final', 'C': 'Corrected', 'P': 'Preliminary',
+                       'X': 'Cancelled', 'I': 'Incomplete', '': ''}
+
+_FHIR_STATUS_MAP = {'final': 'F', 'corrected': 'C', 'preliminary': 'P',
+                    'cancelled': 'X', 'registered': 'I', 'entered-in-error': 'X',
+                    'amended': 'C', '': ''}
+
+
+def result_status_badge(status):
+    """Return an HTML badge span for HL7 v2 result status codes, or '' if empty/unknown."""
+    _BADGE_MAP = {
+        'F': ('Final', 'rs-final'),
+        'C': ('Corrected', 'rs-corrected'),
+        'P': ('Preliminary', 'rs-prelim'),
+        'X': ('Cancelled', 'rs-cancelled'),
+        'I': ('Incomplete', 'rs-incomplete'),
+    }
+    if not status or status not in _BADGE_MAP:
+        return ''
+    name, cls = _BADGE_MAP[status]
+    return f'<span class="rs-badge {cls}" title="{name}">{name}</span>'
 
 
 def load_oru_hl7(patients, pattern):
@@ -492,10 +516,11 @@ def load_oru_hl7(patients, pattern):
                 unit = f[6] if len(f) > 6 else ''
                 rng = f[7] if len(f) > 7 else ''
                 flag = f[8] if len(f) > 8 else ''
+                result_status = f[11] if len(f) > 11 else ''
                 dt = f[14] if len(f) > 14 else ''
                 obs.append({'test': name, 'loinc': loinc, 'value': value, 'unit': unit,
                             'date': fmt_clinical_date(dt), 'flag': _HL7_FLAG.get(flag, flag),
-                            'range': rng, 'dup': False})
+                            'range': rng, 'dup': False, 'result_status': result_status})
         if mrn:
             by_mrn.setdefault(mrn, []).extend(obs)
             idents.setdefault(mrn, {'qe': pid_qe, 'source': pid_src, 'mrn': mrn})

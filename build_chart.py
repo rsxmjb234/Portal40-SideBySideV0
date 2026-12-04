@@ -13,7 +13,7 @@ import html
 
 from ccda_parse import load_oru_hl7   # shared HL7 ORU loader + dedup rules
 from bug_widget import inject as inject_bug
-from ccda_parse import med_extra, lab_extra, oru_extra, extra_attr, iso_date
+from ccda_parse import med_extra, lab_extra, oru_extra, extra_attr, iso_date, result_status_badge
 
 V3 = 'urn:hl7-org:v3'
 ns = {'v3': V3}
@@ -352,7 +352,7 @@ def render_tables(P):
             oflag = o.get('flag', '')
             oabn = oflag in ('Low', 'High', 'Abnormal', 'Critical High', 'Critical Low')
             rows += (f'<tr class="oru-row"{extra_attr(oru_extra(o))} data-date="{iso_date(o["date"])}">'
-                     f'<td class="flagcell">{oru_badge} <span class="lnk strong">{E(o["test"])}</span> {note}</td>'
+                     f'<td class="flagcell">{oru_badge} <span class="lnk strong">{E(o["test"])}</span> {note} {result_status_badge(o.get("result_status", ""))}</td>'
                      f'<td class="strong {"abnval" if oabn else ""}">{E(str(o["value"]))}</td>'
                      f'<td>{E(o["unit"])}</td><td>{E(oflag) or "&mdash;"}</td>'
                      f'<td>{E(o.get("range", "")) or "&mdash;"}</td><td>{E(o["date"])}</td></tr>')
@@ -800,6 +800,14 @@ HTML = f"""<!DOCTYPE html>
     border:1px solid #cfd8dc; background:#fff; color:#546e7a; }}
   .date-filter .df-clear:hover {{ background:#f5f5f5; }}
   .date-filter .date-status {{ font-size:11px; font-weight:600; color:var(--teal-d); }}
+
+  /* result-status badges (ORU only) */
+  .rs-badge {{ display:inline-block; font-size:10px; font-weight:700; padding:1px 7px; border-radius:8px; margin-left:6px; vertical-align:middle; letter-spacing:.3px; }}
+  .rs-final {{ background:#ecfdf3; color:#067647; border:1px solid #abefc6; }}
+  .rs-corrected {{ background:#fffaeb; color:#b45309; border:1px solid #fedf89; }}
+  .rs-prelim {{ background:#fffaeb; color:#b45309; border:1px solid #fedf89; }}
+  .rs-cancelled {{ background:#fef3f2; color:#b42318; border:1px solid #fecdca; }}
+  .rs-incomplete {{ background:#f2f4f7; color:#667085; border:1px solid #e4e7ec; }}
 </style>
 </head>
 <body data-view-qe="{E(VIEW_QE)}">

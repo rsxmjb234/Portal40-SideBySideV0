@@ -12,7 +12,7 @@ from datetime import datetime
 
 from ccda_parse import parse_ccd, load_oru, load_oru_hl7, merge_by_person, iso_date
 from bug_widget import inject as inject_bug
-from ccda_parse import med_extra, lab_extra, oru_extra, extra_attr
+from ccda_parse import med_extra, lab_extra, oru_extra, extra_attr, result_status_badge
 
 
 def dextra(pairs):
@@ -95,7 +95,7 @@ def labs_section(P):
             tag = (chip('preferred', 'oru') if o['dup'] else chip('new', 'ok'))
             oflag = o.get('flag', '')
             oabn = oflag in ('Low', 'High', 'Abnormal', 'Critical High', 'Critical Low')
-            rows += (f'<tr class="oru-row"{extra_attr(oru_extra(o))} data-date="{iso_date(o["date"])}"><td>{oru_badge} <span class="strong blue">{E(o["test"])}</span> {tag}</td>'
+            rows += (f'<tr class="oru-row"{extra_attr(oru_extra(o))} data-date="{iso_date(o["date"])}"><td>{oru_badge} <span class="strong blue">{E(o["test"])}</span> {tag} {result_status_badge(o.get("result_status", ""))}</td>'
                      f'<td class="strong {"abnval" if oabn else "blue"}">{E(str(o["value"]))}</td><td>{E(o["unit"])}</td>'
                      f'<td>{E(oflag) or "&ndash;"}</td><td>{E(o.get("range", "")) or "&ndash;"}</td>'
                      f'<td>{E(o["date"])}</td></tr>')
@@ -550,6 +550,14 @@ HTML = f"""<!DOCTYPE html>
     border:1px solid rgba(255,255,255,.2); background:transparent; color:rgba(255,255,255,.85); }}
   .date-filter .df-clear:hover {{ background:rgba(255,255,255,.15); }}
   .date-filter .date-status {{ font-size:11px; font-weight:600; color:#fde68a; }}
+
+  /* result-status badges (ORU only) */
+  .rs-badge {{ display:inline-block; font-size:10px; font-weight:700; padding:1px 7px; border-radius:8px; margin-left:6px; vertical-align:middle; letter-spacing:.3px; }}
+  .rs-final {{ background:#ecfdf3; color:#067647; border:1px solid #abefc6; }}
+  .rs-corrected {{ background:#fffaeb; color:#b45309; border:1px solid #fedf89; }}
+  .rs-prelim {{ background:#fffaeb; color:#b45309; border:1px solid #fedf89; }}
+  .rs-cancelled {{ background:#fef3f2; color:#b42318; border:1px solid #fecdca; }}
+  .rs-incomplete {{ background:#f2f4f7; color:#667085; border:1px solid #e4e7ec; }}
 </style>
 </head>
 <body data-view-qe="{E(VIEW_QE)}">

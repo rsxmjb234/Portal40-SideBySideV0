@@ -1,0 +1,31 @@
+{
+  "id": "FEAT-003",
+  "type": "feat",
+  "description": "Show HL7 v2 result status badges on ORU-sourced lab results in all 4 emulator views (IN-3781). Parse OBX-11 from HL7 ORU feeds and display as colored badges: F=Final (green), C=Corrected (amber), P=Preliminary (amber), X=Cancelled (red), I=Incomplete (gray). CCD-sourced labs do NOT show a status badge. Independent of FEAT-001 and FEAT-002.",
+  "status": "completed",
+  "steps": [
+    "1. In ccda_parse.py, in the `load_oru_hl7()` function (around line 362), extract OBX-11 (result status). Currently the OBX parsing block builds a dict with test/loinc/value/unit/date/flag/range/dup. Add: `result_status = f[11] if len(f) > 11 else ''` right after the `flag = f[8]` line, and include `'result_status': result_status` in the obs.append() dict.",
+    "2. In ccda_parse.py, in the FHIR `load_oru()` function (around line 332), add result_status from FHIR Observation.status. After the dup field, add: `'result_status': _FHIR_STATUS_MAP.get(o.get('status', ''), '')`. Define `_FHIR_STATUS_MAP` near the existing `_HL7_FLAG` dict: `_FHIR_STATUS_MAP = {'final': 'F', 'corrected': 'C', 'preliminary': 'P', 'cancelled': 'X', 'registered': 'I', 'entered-in-error': 'X', 'amended': 'C', '': ''}`.",
+    "3. In ccda_parse.py, update `oru_extra(o)` to include the result status in drill-in details. Add `('Result status', _HL7_STATUS_DISPLAY.get(o.get('result_status', ''), o.get('result_status', '')))` to the returned list. Define `_HL7_STATUS_DISPLAY = {'F': 'Final', 'C': 'Corrected', 'P': 'Preliminary', 'X': 'Cancelled', 'I': 'Incomplete', '': ''}` near _HL7_FLAG.",
+    "4. In ccda_parse.py, add a helper function `result_status_badge(status)` that returns an HTML string for a colored badge. Map: F→green/neutral class 'rs-final', C→amber class 'rs-corrected', P→amber class 'rs-prelim', X→red class 'rs-cancelled', I→gray class 'rs-incomplete'. Format: `<span class=\"rs-badge {cls}\" title=\"{full_name}\">{full_name}</span>`. Return empty string if status is empty or not recognized. Export this from ccda_parse.py so the build scripts can import it.",
+    "5. In build_smart.py, import `result_status_badge` from ccda_parse. In the `labs_section(P)` function, inside the ORU row rendering loop (around line 93), add the badge after the value cell. Insert `result_status_badge(o.get('result_status', ''))` into the ORU row HTML, right after the oru_badge and test name: change the first <td> to include the badge span after the tag span. Add CSS for .rs-badge, .rs-final, .rs-corrected, .rs-prelim, .rs-cancelled, .rs-incomplete in the <style> block.",
+    "6. In build_bronx.py, import `result_status_badge` from ccda_parse. In `labs_tbl(P)`, inside the ORU row rendering loop (around line 76), add the badge to the first cell content after the tag span. Add CSS for .rs-badge variants in the HTML <style> block.",
+    "7. In build_chart.py, import `result_status_badge` from ccda_parse (add to the existing import line from ccda_parse at the top). In `render_tables(P)`, inside the ORU row rendering loop (around line 265), add the badge in the first <td> after the dupnote span. Add CSS for .rs-badge variants in the CSS block.",
+    "8. In build_healtheconn.py, import `result_status_badge` from ccda_parse. In `labs_tbl(P)`, inside the ORU row rendering loop (around line 180), add the badge in the first cell after the tag span. Add CSS for .rs-badge variants in the CSS variable.",
+    "9. Add consistent CSS across all 4 build scripts for the status badges. The CSS should be: `.rs-badge { display:inline-block; font-size:10px; font-weight:700; padding:1px 7px; border-radius:8px; margin-left:6px; vertical-align:middle; letter-spacing:.3px; }` `.rs-final { background:#ecfdf3; color:#067647; border:1px solid #abefc6; }` `.rs-corrected { background:#fffaeb; color:#b45309; border:1px solid #fedf89; }` `.rs-prelim { background:#fffaeb; color:#b45309; border:1px solid #fedf89; }` `.rs-cancelled { background:#fef3f2; color:#b42318; border:1px solid #fecdca; }` `.rs-incomplete { background:#f2f4f7; color:#667085; border:1px solid #e4e7ec; }`"
+  ],
+  "acceptance_criteria": [
+    "Running `python build_home.py marcus_evans` completes without errors.",
+    "In BronxEmulator.html, ORU lab result rows display a 'Final' badge (since the sample data has status F for all ORU results).",
+    "CCD lab result rows do NOT display any status badge.",
+    "The drill-in detail modal for ORU results shows 'Result status: Final' in the extra fields.",
+    "The result_status_badge function correctly maps F→Final (green), C→Corrected (amber), P→Preliminary (amber), X→Cancelled (red), I→Incomplete (gray).",
+    "Same badges visible in all 5 emulator pages."
+  ],
+  "verification": [
+    "Run `python build_home.py marcus_evans` from the repo root and confirm exit code 0.",
+    "Run `python -c \"from ccda_parse import result_status_badge; print(result_status_badge('F')); print(result_status_badge('C')); print(result_status_badge('P')); print(result_status_badge('X')); print(result_status_badge('I')); print(repr(result_status_badge('')))\"` and confirm each prints the expected badge HTML (or empty string for blank status)."
+  ],
+  "blocked_reason": null,
+  "findings": "result_status_badge() exported from ccda_parse.py. OBX-11 extracted in load_oru_hl7(); FHIR Observation.status mapped via _FHIR_STATUS_MAP in load_oru(). Badge CSS (.rs-badge, .rs-final, .rs-corrected, .rs-prelim, .rs-cancelled, .rs-incomplete) added to all 4 build scripts. Drill-in data-extra includes 'Result status' for ORU rows. Sample data ORU results all have status F (Final). CCD rows unaffected."
+}

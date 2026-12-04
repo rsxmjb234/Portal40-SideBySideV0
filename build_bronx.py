@@ -15,6 +15,7 @@ from datetime import datetime
 from ccda_parse import parse_ccd, load_oru, load_oru_hl7, merge_by_person, iso_date
 from bug_widget import inject as inject_bug
 from ccda_parse import med_extra, lab_extra, oru_extra
+from ccda_parse import result_status_badge
 
 CCD_DIR = os.environ.get('CHART_CCD_DIR', 'ccds')
 OUT = os.environ.get('CHART_OUT', 'patient_chart_bronx.html')
@@ -109,7 +110,7 @@ def labs_tbl(P):
         for o in sorted(P['oru'], key=lambda x: x['test']):
             tag = '<span class="tag pref">preferred</span>' if o['dup'] else '<span class="tag new">new</span>'
             abn = o.get('flag', '') in ('Low', 'High', 'Abnormal', 'Critical High', 'Critical Low')
-            r += row([f'{oru} <b>{E(o["test"])}</b> {tag}', f'<b>{E(str(o["value"]))}</b>', E(o['unit']),
+            r += row([f'{oru} <b>{E(o["test"])}</b> {tag} {result_status_badge(o.get("result_status", ""))}', f'<b>{E(str(o["value"]))}</b>', E(o['unit']),
                       E(o.get('range', '')) or '&ndash;',
                       (f'<span class="abn">{E(o.get("flag",""))}</span>' if abn else E(o.get('flag', '')) or '&ndash;'),
                       E(o['date'])], 'oru-row', extra=oru_extra(o), date=iso_date(o['date']))
@@ -436,6 +437,14 @@ HTML = f"""<!DOCTYPE html>
     border:1px solid #ccc; background:#fff; color:#555; }}
   .date-filter .df-clear:hover {{ background:#f5f5f5; }}
   .date-filter .date-status {{ font-size:11px; font-weight:600; color:#1B365D; }}
+
+  /* result-status badges (ORU only) */
+  .rs-badge {{ display:inline-block; font-size:10px; font-weight:700; padding:1px 7px; border-radius:8px; margin-left:6px; vertical-align:middle; letter-spacing:.3px; }}
+  .rs-final {{ background:#ecfdf3; color:#067647; border:1px solid #abefc6; }}
+  .rs-corrected {{ background:#fffaeb; color:#b45309; border:1px solid #fedf89; }}
+  .rs-prelim {{ background:#fffaeb; color:#b45309; border:1px solid #fedf89; }}
+  .rs-cancelled {{ background:#fef3f2; color:#b42318; border:1px solid #fecdca; }}
+  .rs-incomplete {{ background:#f2f4f7; color:#667085; border:1px solid #e4e7ec; }}
 </style>
 </head>
 <body data-view-qe="{E(VIEW_QE)}">
