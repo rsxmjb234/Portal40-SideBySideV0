@@ -46,18 +46,17 @@ SHARED_AA_LABELS = {
     'NHSUH': 'Northwell Health',
     'NSUH': 'Northwell Health',
     'WHMC': 'Westchester Medical Center',
-    'RGHS': 'Rochester General (RGHS)',
-    'CHSEPI': 'Catholic Health System (CHSEPI)',
-    'KHSEPI': 'Kaleida Health (KHSEPI)',
-    'MMC': 'Montefiore (MMC)',
-    'BXLEB': 'BronxCare (BXLEB)',
+    'RGHS': 'Rochester General',
+    'CHSEPI': 'Catholic Health System',
+    'KHSEPI': 'Kaleida Health',
+    'MMC': 'Montefiore',
+    'BXLEB': 'BronxCare',
 }
 
 
 def _shared_aa_label(aa):
     """Return display label for a shared/system AA."""
-    name = SHARED_AA_LABELS.get(aa.upper(), aa)
-    return f'{name} (shared AA, system total)'
+    return SHARED_AA_LABELS.get(aa.upper(), aa)
 
 
 def load_json(path):
@@ -175,6 +174,9 @@ try:
             aa = row.get('Assigning Authority', '').strip()
             name = row.get('Best Guess Organization / Place', '').strip()
             if qe and aa and name:
+                # Strip parentheticals like "(Northwell Health)" from display
+                import re
+                name = re.sub(r'\s*\([^)]*\)\s*$', '', name).strip()
                 chain_map[(qe, aa)] = name
 except FileNotFoundError:
     pass

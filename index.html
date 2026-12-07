@@ -782,7 +782,7 @@
           var vname = (g.chain || g.aa) + ' (' + g.items.length + ' hospitals)';
           var grpId = 'grp_' + g.aa.replace(/[^a-zA-Z0-9]/g, '_');
           html += '<tr class="aa-grp" data-grp="' + grpId + '">'
-            + '<td class="aa-head"><span class="aa-toggle open" data-grp="' + grpId + '">&#9654;</span>' + (g.chain ? '<b>' + g.chain + '</b> ' : '') + '<span class="aa-label">' + g.aa + '</span><span class="aa-count">' + g.items.length + ' hospitals</span></td>'
+            + '<td class="aa-head"><span class="aa-toggle open" data-grp="' + grpId + '">&#9654;</span>' + (g.chain ? '<b>' + g.chain + '</b> ' : '<span class="aa-label">' + g.aa + '</span>') + '<span class="aa-count">' + g.items.length + ' hospitals</span></td>'
             + countCell(g.ccd, g.ccd_aa, g.aa, 'CCD').replace('>', ' data-vname="' + vname.replace(/"/g, '&quot;') + '">')
             + countCell(g.trn, g.trn_aa, g.aa, 'TRN').replace('>', ' data-vname="' + vname.replace(/"/g, '&quot;') + '">')
             + countCell(g.lab, g.lab_aa, g.aa, 'LAB').replace('>', ' data-vname="' + vname.replace(/"/g, '&quot;') + '">')
@@ -937,7 +937,7 @@
           + '<td class="r">' + fmt(r[7]) + '</td>'
           + '<td class="r">' + fmt(r[8]) + '</td>'
           + '<td class="r">' + fmt(r[9]) + '</td>'
-          + '<td class="r tot">' + fmtC(tot) + '</td>'
+          + '<td class="r tot">' + fmt(tot) + '</td>'
           + '</tr>';
       });
       document.getElementById('nonhosp-tbody').innerHTML = html;
