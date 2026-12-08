@@ -684,7 +684,7 @@ REPORT2_SCRIPT = """
           var vname = (g.chain || g.aa) + ' (' + g.items.length + ' hospitals)';
           var grpId = 'grp_' + g.aa.replace(/[^a-zA-Z0-9]/g, '_');
           html += '<tr class="aa-grp" data-grp="' + grpId + '">'
-            + '<td class="aa-head"><span class="aa-toggle open" data-grp="' + grpId + '">&#9654;</span>' + (g.chain ? '<b>' + g.chain + '</b> ' : '<span class="aa-label">' + g.aa + '</span>') + '<span class="aa-count">' + g.items.length + ' hospitals</span></td>'
+            + '<td class="aa-head"><span class="aa-toggle" data-grp="' + grpId + '">&#9654;</span>' + (g.chain ? '<b>' + g.chain + '</b> ' : '<span class="aa-label">' + g.aa + '</span>') + '<span class="aa-count">' + g.items.length + ' hospitals</span></td>'
             + countCell(g.ccd, g.ccd_aa, g.aa, 'CCD').replace('>', ' data-vname="' + vname.replace(/"/g, '&quot;') + '">')
             + countCell(g.trn, g.trn_aa, g.aa, 'TRN').replace('>', ' data-vname="' + vname.replace(/"/g, '&quot;') + '">')
             + countCell(g.lab, g.lab_aa, g.aa, 'LAB').replace('>', ' data-vname="' + vname.replace(/"/g, '&quot;') + '">')
@@ -692,7 +692,7 @@ REPORT2_SCRIPT = """
             + '<td class="r tot bar-cell"><div class="bar-bg" style="width:' + pctG + '%"></div><span>' + fmtC(tot) + '</span></td>'
             + '</tr>';
           g.items.forEach(function(it) {
-            html += '<tr class="aa-sub" data-parent="' + grpId + '">'
+            html += '<tr class="aa-sub collapsed" data-parent="' + grpId + '">'
               + '<td class="sub-name">' + titleCase(it.name) + (it.fid ? '<span class="fid">#' + it.fid + '</span>' : '') + '</td>'
               + '<td colspan="5"></td>'
               + '</tr>';
@@ -717,7 +717,7 @@ REPORT2_SCRIPT = """
       // Collapse All / Expand All
       var colBtn = document.getElementById('collapse-all-btn');
       if (colBtn) {
-        colBtn.textContent = 'Collapse All';
+        colBtn.textContent = 'Expand All';
         colBtn.onclick = function() {
           var toggles = document.querySelectorAll('.aa-toggle');
           var anyOpen = false;

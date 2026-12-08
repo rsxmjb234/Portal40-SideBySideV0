@@ -1,56 +1,8 @@
 {
-  "scanned_bytes": 53807242328,
-  "scanned_gb": 53.8072,
+  "scanned_bytes": 53971389555,
+  "scanned_gb": 53.9714,
   "row_count": 168,
   "rows": [
-    {
-      "date": "2026-11-04",
-      "qe": "bronx",
-      "ccd_in_pdr": "33180",
-      "trn_in_pdr": "51798",
-      "lab_in_pdr": "53705",
-      "adt_in_pdr": "0"
-    },
-    {
-      "date": "2026-11-04",
-      "qe": "healtheconnections",
-      "ccd_in_pdr": "181148",
-      "trn_in_pdr": "128982",
-      "lab_in_pdr": "216427",
-      "adt_in_pdr": "0"
-    },
-    {
-      "date": "2026-11-04",
-      "qe": "healthix",
-      "ccd_in_pdr": "335985",
-      "trn_in_pdr": "169501",
-      "lab_in_pdr": "249611",
-      "adt_in_pdr": "0"
-    },
-    {
-      "date": "2026-11-04",
-      "qe": "hixny",
-      "ccd_in_pdr": "196710",
-      "trn_in_pdr": "3337",
-      "lab_in_pdr": "56342",
-      "adt_in_pdr": "0"
-    },
-    {
-      "date": "2026-11-04",
-      "qe": "rochester",
-      "ccd_in_pdr": "50511",
-      "trn_in_pdr": "24203",
-      "lab_in_pdr": "0",
-      "adt_in_pdr": "0"
-    },
-    {
-      "date": "2026-11-04",
-      "qe": "techbd",
-      "ccd_in_pdr": "44101",
-      "trn_in_pdr": "45616",
-      "lab_in_pdr": "81140",
-      "adt_in_pdr": "0"
-    },
     {
       "date": "2026-11-05",
       "qe": "bronx",
@@ -1302,25 +1254,25 @@
     {
       "date": "2026-12-01",
       "qe": "bronx",
-      "ccd_in_pdr": "27474",
-      "trn_in_pdr": "51506",
-      "lab_in_pdr": "49279",
+      "ccd_in_pdr": "31550",
+      "trn_in_pdr": "54066",
+      "lab_in_pdr": "52164",
       "adt_in_pdr": "0"
     },
     {
       "date": "2026-12-01",
       "qe": "healtheconnections",
-      "ccd_in_pdr": "192555",
-      "trn_in_pdr": "134158",
-      "lab_in_pdr": "210937",
+      "ccd_in_pdr": "193262",
+      "trn_in_pdr": "135660",
+      "lab_in_pdr": "213718",
       "adt_in_pdr": "0"
     },
     {
       "date": "2026-12-01",
       "qe": "healthix",
-      "ccd_in_pdr": "1144791",
-      "trn_in_pdr": "61590",
-      "lab_in_pdr": "155995",
+      "ccd_in_pdr": "1419404",
+      "trn_in_pdr": "65974",
+      "lab_in_pdr": "168025",
       "adt_in_pdr": "0"
     },
     {
@@ -1334,17 +1286,65 @@
     {
       "date": "2026-12-01",
       "qe": "rochester",
-      "ccd_in_pdr": "51781",
-      "trn_in_pdr": "25561",
+      "ccd_in_pdr": "55192",
+      "trn_in_pdr": "26310",
       "lab_in_pdr": "0",
       "adt_in_pdr": "0"
     },
     {
       "date": "2026-12-01",
       "qe": "techbd",
-      "ccd_in_pdr": "38800",
-      "trn_in_pdr": "56170",
-      "lab_in_pdr": "68755",
+      "ccd_in_pdr": "42782",
+      "trn_in_pdr": "59532",
+      "lab_in_pdr": "77708",
+      "adt_in_pdr": "0"
+    },
+    {
+      "date": "2026-12-02",
+      "qe": "bronx",
+      "ccd_in_pdr": "33392",
+      "trn_in_pdr": "47638",
+      "lab_in_pdr": "45928",
+      "adt_in_pdr": "0"
+    },
+    {
+      "date": "2026-12-02",
+      "qe": "healtheconnections",
+      "ccd_in_pdr": "175953",
+      "trn_in_pdr": "132144",
+      "lab_in_pdr": "211528",
+      "adt_in_pdr": "0"
+    },
+    {
+      "date": "2026-12-02",
+      "qe": "healthix",
+      "ccd_in_pdr": "1643834",
+      "trn_in_pdr": "37261",
+      "lab_in_pdr": "113638",
+      "adt_in_pdr": "0"
+    },
+    {
+      "date": "2026-12-02",
+      "qe": "hixny",
+      "ccd_in_pdr": "196973",
+      "trn_in_pdr": "3270",
+      "lab_in_pdr": "49629",
+      "adt_in_pdr": "0"
+    },
+    {
+      "date": "2026-12-02",
+      "qe": "rochester",
+      "ccd_in_pdr": "50661",
+      "trn_in_pdr": "23616",
+      "lab_in_pdr": "0",
+      "adt_in_pdr": "0"
+    },
+    {
+      "date": "2026-12-02",
+      "qe": "techbd",
+      "ccd_in_pdr": "42374",
+      "trn_in_pdr": "55007",
+      "lab_in_pdr": "79996",
       "adt_in_pdr": "0"
     }
   ]
