@@ -99,92 +99,50 @@ def run_sql_file(sql_path, json_path):
     print(f"    Written : {json_path}")
 
 
-def refresh_adt_from_s3(json_path):
-    """Download the latest ADT CSV from S3, transform, and write JSON envelope."""
-    print(f"\n--- Refreshing ADT from s3://{ADT_BUCKET}/{ADT_PREFIX}")
+def refresh_adt_from_athena(json_path):
+    """Query the adt_monthly Athena table and write the JSON envelope."""
+    print(f"\n--- Refreshing ADT from Athena (pdr_inventory.adt_monthly)")
 
-    session = boto3.Session(profile_name=PROFILE, region_name=REGION)
-    s3 = session.client("s3")
+    sql_path = "SQLExamples/reportonadt.sql"
+    with open(sql_path) as f:
+        sql = f.read()
 
-    # List objects and find the latest CSV
-    paginator = s3.get_paginator("list_objects_v2")
-    csv_objects = []
-    for page in paginator.paginate(Bucket=ADT_BUCKET, Prefix=ADT_PREFIX):
-        for obj in page.get("Contents", []):
-            key = obj["Key"]
-            if key.lower().endswith(".csv"):
-                csv_objects.append(obj)
+    rows_raw, scanned_bytes = athena_query(sql, profile=PROFILE, region=REGION,
+                                           database=DATABASE, workgroup=WORKGROUP,
+                                           output=ATHENA_OUTPUT)
 
-    if not csv_objects:
-        raise RuntimeError(f"No CSV files found under s3://{ADT_BUCKET}/{ADT_PREFIX}")
+    # Map QE codes to lowercase names matching portal conventions
+    rows = []
+    for r in rows_raw:
+        raw_qe = r.get("qe", "").strip()
+        qe = QE_MAP.get(raw_qe, raw_qe.lower())
+        rows.append({
+            "qe": qe,
+            "assigning_authority": r.get("assigning_authority", "").strip(),
+            "facility_id": r.get("facility_id", "").strip(),
+            "facility_name": r.get("facility_name", "").strip(),
+            "adt_count": str(r.get("adt_count", "0")),
+        })
 
-    csv_objects.sort(key=lambda o: o["LastModified"], reverse=True)
-    latest = csv_objects[0]
-    latest_key = latest["Key"]
-    print(f"    Latest CSV: {latest_key} ({latest['LastModified']})")
+    total_msgs = sum(int(r["adt_count"]) for r in rows)
+    if not rows or total_msgs == 0:
+        raise RuntimeError(f"ADT Athena query returned {len(rows)} rows / {total_msgs} messages. Not writing {json_path}.")
 
-    # Download to temp file
-    tmp_fd, tmp_path = tempfile.mkstemp(suffix=".csv")
-    try:
-        os.close(tmp_fd)
-        s3.download_file(ADT_BUCKET, latest_key, tmp_path)
-        file_size = os.path.getsize(tmp_path)
+    print(f"    Scanned : {scanned_bytes / 1e9:.4f} GB")
+    print(f"    Rows    : {len(rows)}")
+    print(f"    Messages: {total_msgs:,}")
 
-        # Parse CSV and aggregate
-        grouped = defaultdict(int)
-        with open(tmp_path, "r", encoding="utf-8-sig") as f:
-            reader = csv.DictReader(f)
-            # The ADT file ships with UPPERCASE headers (MESSAGE_MONTH, ORIGINATING_QE, ...). Match them case-insensitively.
-            reader.fieldnames = [h.strip().lower() for h in (reader.fieldnames or [])]
-            needed = {"originating_qe", "assigning_authority", "nys_permanent_facility_id", "facility_name", "message_count"}
-            missing = needed - set(reader.fieldnames)
-            if missing:
-                raise RuntimeError(f"ADT CSV is missing columns {sorted(missing)}; found {reader.fieldnames}")
-            for row in reader:
-                raw_qe = row.get("originating_qe", "").strip()
-                qe = QE_MAP.get(raw_qe, raw_qe.lower())
-                aa = row.get("assigning_authority", "").strip()
-                fac_id = row.get("nys_permanent_facility_id", "").strip()
-                fac_name = row.get("facility_name", "").strip()
-                count = int(row.get("message_count", "0").strip() or "0")
-                grouped[(qe, aa, fac_id, fac_name)] += count
+    envelope = {
+        "scanned_bytes": scanned_bytes,
+        "scanned_gb": round(scanned_bytes / 1e9, 4),
+        "row_count": len(rows),
+        "rows": rows,
+    }
 
-        # Never write an empty or blank ADT result over the previous one
-        total_msgs = sum(grouped.values())
-        if not grouped or total_msgs == 0 or any(k[0] == "" for k in grouped):
-            raise RuntimeError(
-                f"ADT CSV parsed to {len(grouped)} groups / {total_msgs} messages (blank QE present: "
-                f"{any(k[0] == '' for k in grouped)}). Not writing {json_path}."
-            )
-        print(f"    Parsed   : {len(grouped)} facility/AA groups, {total_msgs:,} messages")
-        # Build rows matching reportonadt.json schema
-        rows = []
-        for (qe, aa, fac_id, fac_name), total in sorted(grouped.items()):
-            rows.append({
-                "qe": qe,
-                "assigning_authority": aa,
-                "facility_id": fac_id,
-                "facility_name": fac_name,
-                "adt_count": str(total),
-            })
+    with open(json_path, "w", encoding="utf-8") as f:
+        json.dump(envelope, f, indent=2)
 
-        envelope = {
-            "scanned_bytes": file_size,
-            "scanned_gb": round(file_size / 1e9, 4),
-            "row_count": len(rows),
-            "rows": rows,
-        }
-
-        with open(json_path, "w", encoding="utf-8") as f:
-            json.dump(envelope, f, indent=2)
-
-        print(f"    File size: {file_size} bytes")
-        print(f"    Rows     : {len(rows)}")
-        print(f"    Written  : {json_path}")
-
-    finally:
-        if os.path.exists(tmp_path):
-            os.remove(tmp_path)
+    print(f"    Written : {json_path}")
 
 
 def refresh_lookup_from_s3(csv_path):
@@ -297,11 +255,11 @@ def main():
     else:
         print("\n--- Skipping Athena queries (--skip-athena)")
 
-    # ADT from S3
+    # ADT from Athena
     if not args.skip_adt:
         try:
-            refresh_adt_from_s3(ADT_JSON_PATH)
-            results["ADT (S3)"] = "OK"
+            refresh_adt_from_athena(ADT_JSON_PATH)
+            results["ADT (Athena)"] = "OK"
         except (ClientError, NoCredentialsError) as e:
             msg = str(e)
             if "ExpiredToken" in msg or "expired" in msg.lower():
@@ -310,10 +268,10 @@ def main():
                 print(f"    ERROR: No AWS credentials found — refresh your login")
             else:
                 print(f"    ERROR: {e}")
-            results["ADT (S3)"] = f"FAILED: {e}"
+            results["ADT (Athena)"] = f"FAILED: {e}"
         except Exception as e:
             print(f"    ERROR: {e}")
-            results["ADT (S3)"] = f"FAILED: {e}"
+            results["ADT (Athena)"] = f"FAILED: {e}"
     else:
         print("\n--- Skipping ADT refresh (--skip-adt)")
 

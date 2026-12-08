@@ -199,10 +199,10 @@ raw = load_json('SQLExamples/reportonhospitals.json')
 aa_counts = build_aa_counts(raw['rows'])
 lookup, shared_aa_set = load_unified_lookup()
 
-# Build ADT counts from the ADT snapshot (separate source)
-# The snapshot covers Aug-Oct 2026 (~92 days). Scale to 10-day equivalent
+# Build ADT counts from Athena (adt_monthly table, summed across all months)
+# The dataset covers Aug-Dec 2026 (~153 days). Scale to 10-day equivalent
 # so ADT is comparable to the 10-day CCD/TRN/LAB window.
-ADT_SNAPSHOT_DAYS = 92  # Aug 1 - Oct 31 2026
+ADT_SNAPSHOT_DAYS = 153  # Aug 1 - Dec 31 2026
 ADT_TARGET_DAYS = 10
 ADT_SCALE = ADT_TARGET_DAYS / ADT_SNAPSHOT_DAYS
 
