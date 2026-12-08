@@ -321,7 +321,7 @@
     <div style="font-size:11px;color:#6b7280;margin:-8px 0 14px;line-height:1.6">
       <b>Data sources:</b>
       Reports 1&ndash;3 use the PDR S3 inventory (CCD, TRN, LAB) &mdash; last refreshed from a 10-day window ending 3 days ago.
-      Report 4 (ADT) uses a separate snapshot from <code>s3://pdr-nyec-local/LookupADTData/</code> (Aug&ndash;Oct 2026, 3 months).
+      Report 4 (ADT) uses monthly data from <code>pdr_inventory.adt_monthly</code> in Athena, showing the latest full month scaled to a 10-day average.
       ADT data will be refreshed when a newer snapshot is available.
       Run <code>python refresh_reports.py</code> to update all reports.
     </div>
@@ -350,8 +350,8 @@
       <div class="report-card full" id="hosp-report" data-report-id="hospital-volume">
         <div class="report-title">Hospital Volume by Data Type &mdash; Prototype</div>
         <div class="report-sub" style="margin:3px 0 16px">
-          Article&nbsp;28 hospitals &middot; CCD,&nbsp;TRN,&nbsp;LAB:&nbsp;Nov&nbsp;22&ndash;Dec&nbsp;01,&nbsp;2026&nbsp;(PDR&nbsp;S3&nbsp;inventory) &middot; ADT:&nbsp;10-day&nbsp;avg&nbsp;from&nbsp;Aug&ndash;Oct&nbsp;2026&nbsp;snapshot &middot; filter by QE
-          <br><span style="color:#b45309;font-size:10.5px">Prototype: ADT data represents average 10-day volume between Aug and Oct 2026. CCD, TRN and LAB represent actual PDR data between Nov 22 and Dec 01. Production version would show a 10-day rolling window for all data types including ADT.</span>
+          Article&nbsp;28 hospitals &middot; CCD,&nbsp;TRN,&nbsp;LAB:&nbsp;Nov&nbsp;22&ndash;Dec&nbsp;01,&nbsp;2026&nbsp;(PDR&nbsp;S3&nbsp;inventory) &middot; ADT:&nbsp;10-day&nbsp;avg&nbsp;from&nbsp;latest&nbsp;full&nbsp;month &middot; filter by QE
+          <br><span style="color:#b45309;font-size:10.5px">ADT data: 10-day avg based on latest full month volume</span>
           <br><span style="font-size:10.5px;color:#6b7280;line-height:1.6;margin-top:4px;display:inline-block">
             Hospital-to-AA mappings are driven by a single
             <a href="#report=aa-mappings" style="color:#00A3E0">lookup table</a>
@@ -416,8 +416,8 @@
       <!-- Report 4: ADT Volume by Facility (snapshot) -->
       <div class="report-card full" id="adt-report" data-report-id="adt-volume">
         <div class="report-title">ADT Volume by Facility</div>
-        <div class="report-sub" style="margin:3px 0 16px">
-          Aug&nbsp;&ndash;&nbsp;Oct&nbsp;2026 (3-month snapshot) &middot; filter by QE
+        <div class="report-sub" style="margin:3px 0 16px" id="adt-subtitle">
+          ADT: 10-day avg &middot; filter by QE
         </div>
         <div class="qe-tabs" id="adt-tabs"></div>
         <div id="adt-badge"></div>
@@ -976,6 +976,15 @@
       'HEALTHeLINK':'#00A3E0', 'Hixny':'#1B365D'
     };
     var current = D.qes[0];
+
+    // Update subtitle with the ADT month from metadata
+    var subEl = document.getElementById('adt-subtitle');
+    if (subEl && D.meta && D.meta.adt_month) {
+      var parts = D.meta.adt_month.split('-');
+      var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      var label = months[parseInt(parts[1],10)-1] + ' ' + parts[0];
+      subEl.innerHTML = 'ADT: 10-day avg based on ' + label + ' volume &middot; filter by QE';
+    }
 
     function fmt(n) { return n > 0 ? n.toLocaleString() : '—'; }
     function esc(s) {

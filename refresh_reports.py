@@ -113,9 +113,12 @@ def refresh_adt_from_athena(json_path):
 
     # Map QE codes to lowercase names matching portal conventions
     rows = []
+    adt_month = ''
     for r in rows_raw:
         raw_qe = r.get("qe", "").strip()
         qe = QE_MAP.get(raw_qe, raw_qe.lower())
+        if not adt_month and r.get("adt_month"):
+            adt_month = r["adt_month"][:7]  # e.g. "2026-11"
         rows.append({
             "qe": qe,
             "assigning_authority": r.get("assigning_authority", "").strip(),
@@ -129,6 +132,7 @@ def refresh_adt_from_athena(json_path):
         raise RuntimeError(f"ADT Athena query returned {len(rows)} rows / {total_msgs} messages. Not writing {json_path}.")
 
     print(f"    Scanned : {scanned_bytes / 1e9:.4f} GB")
+    print(f"    Month   : {adt_month}")
     print(f"    Rows    : {len(rows)}")
     print(f"    Messages: {total_msgs:,}")
 
@@ -136,6 +140,7 @@ def refresh_adt_from_athena(json_path):
         "scanned_bytes": scanned_bytes,
         "scanned_gb": round(scanned_bytes / 1e9, 4),
         "row_count": len(rows),
+        "adt_month": adt_month,
         "rows": rows,
     }
 
@@ -145,48 +150,161 @@ def refresh_adt_from_athena(json_path):
     print(f"    Written : {json_path}")
 
 
-def refresh_lookup_from_s3(csv_path):
-    """Download the AA lookup CSV from S3 directly to csv_path."""
-    print(f"\n--- Refreshing AA lookup from s3://{LOOKUP_BUCKET}/{LOOKUP_KEY}")
+def refresh_lookup_from_athena(csv_path):
+    """Query the AA lookup from Athena and write to local CSV.
+    Then enrich with MPI equivalences (also from Athena), Kaleida remaps,
+    and Rochester-HEC legacy sources."""
+    print(f"\n--- Refreshing AA lookup from Athena (pdr_inventory.lookup_aa_by_data_type)")
 
-    session = boto3.Session(profile_name=PROFILE, region_name=REGION)
-    s3 = session.client("s3")
+    # 1. Base lookup from Athena
+    with open("SQLExamples/lookup_aa_by_data_type.sql") as f:
+        sql = f.read()
+    rows_raw, scanned = athena_query(sql, profile=PROFILE, region=REGION,
+                                     database=DATABASE, workgroup=WORKGROUP,
+                                     output=ATHENA_OUTPUT)
 
-    os.makedirs(os.path.dirname(csv_path) or ".", exist_ok=True)
-    s3.download_file(LOOKUP_BUCKET, LOOKUP_KEY, csv_path)
+    fieldnames = ['qe', 'hospital_name', 'nys_facility_id', 'data_type',
+                  'assigning_authority', 'start_date', 'end_date', 'source']
+    base_rows = []
+    for r in rows_raw:
+        base_rows.append({
+            'qe': r.get('qe', '').strip(),
+            'hospital_name': r.get('hospital_name', '').strip(),
+            'nys_facility_id': r.get('nys_facility_id', '').strip(),
+            'data_type': r.get('data_type', '').strip(),
+            'assigning_authority': r.get('assigning_authority', '').strip(),
+            'start_date': r.get('start_date', '').strip(),
+            'end_date': r.get('end_date', '').strip(),
+            'source': 'Athena (pdr_inventory.lookup_aa_by_data_type)',
+        })
+    print(f"    Base lookup: {len(base_rows)} rows ({scanned / 1e6:.1f} MB scanned)")
 
-    file_size = os.path.getsize(csv_path)
-    with open(csv_path, "r", encoding="utf-8-sig") as f:
-        row_count = sum(1 for _ in csv.reader(f)) - 1  # subtract header
+    # 2. MPI equivalences from Athena
+    print(f"    Loading MPI equivalences from Athena (pdr_inventory.lookup_aas_same_ehr)...")
+    with open("SQLExamples/lookup_aas_same_ehr.sql") as f:
+        equiv_sql = f.read()
+    equiv_raw, _ = athena_query(equiv_sql, profile=PROFILE, region=REGION,
+                                database=DATABASE, workgroup=WORKGROUP,
+                                output=ATHENA_OUTPUT)
 
-    print(f"    File size: {file_size} bytes")
-    print(f"    Rows     : {row_count}")
-    print(f"    Written  : {csv_path}")
-    check_lookup_fresh(csv_path)
+    EQUIV_TO_LOOKUP_QE = {
+        'HEALTHIX': 'Healthix', 'HIXNY': 'Hixny', 'BRONX': 'Bronx RHIO',
+        'HEALTHELINK': 'HEALTHeLINK', 'TXD': 'HEALTHeLINK', 'HECDCS': 'HealtheConnections',
+    }
+    LOOKUP_TO_EQUIV_QE = defaultdict(set)
+    for eq, lk in EQUIV_TO_LOOKUP_QE.items():
+        LOOKUP_TO_EQUIV_QE[lk].add(eq)
 
+    # Build equivalence graph
+    graph = defaultdict(set)
+    for r in equiv_raw:
+        a = (r['qe_name_a'].strip(), r['source_a'].strip())
+        b = (r['qe_name_b'].strip(), r['source_b'].strip())
+        graph[a].add(b)
+        graph[b].add(a)
 
-def check_lookup_fresh(csv_path):
-    """Warn when the local AA lookup differs from the S3 object (a stale copy zeroes whole QEs).
-    S3 ETag equals the MD5 for a single-part upload, which is how the lookup is written."""
-    import hashlib
-    try:
-        with open(csv_path, "rb") as f:
-            local_md5 = hashlib.md5(f.read()).hexdigest()
-    except FileNotFoundError:
-        print(f"    WARNING: {csv_path} not found - run without --skip-lookup")
-        return
-    try:
-        s3 = boto3.Session(profile_name=PROFILE, region_name=REGION).client("s3")
-        etag = s3.head_object(Bucket=LOOKUP_BUCKET, Key=LOOKUP_KEY)["ETag"].strip('"')
-    except Exception as e:
-        print(f"    Could not compare the local lookup with S3 ({type(e).__name__}); log in as PROD to check it.")
-        return
-    if etag != local_md5:
-        print("    WARNING: the local AA lookup is STALE. It does not match the S3 file.")
-        print(f"             local md5 {local_md5} | S3 etag {etag}")
-        print("             Run refresh_reports.py without --skip-lookup before trusting the report.")
+    # Find equivalences for lookup AAs
+    lookup_pairs = set((r['qe'], r['assigning_authority']) for r in base_rows if r['qe'] and r['assigning_authority'])
+    equiv_map = {}
+    for (lk_qe, aa) in lookup_pairs:
+        equiv_qe_names = LOOKUP_TO_EQUIV_QE.get(lk_qe, set())
+        equivalents = set()
+        for eq_qe in equiv_qe_names:
+            key = (eq_qe, aa)
+            if key in graph:
+                for (eq_qe_b, source_b) in graph[key]:
+                    target_lk_qe = EQUIV_TO_LOOKUP_QE.get(eq_qe_b)
+                    if target_lk_qe and target_lk_qe == lk_qe and source_b != aa:
+                        equivalents.add(source_b)
+        if equivalents:
+            equiv_map[(lk_qe, aa)] = equivalents
+
+    # Generate MPI enrichment rows
+    existing = set((r['qe'], r['nys_facility_id'], r['data_type'].upper(), r['assigning_authority']) for r in base_rows)
+    mpi_rows = []
+    for r in base_rows:
+        if (r['qe'], r['assigning_authority']) in equiv_map:
+            for alias_aa in equiv_map[(r['qe'], r['assigning_authority'])]:
+                new_key = (r['qe'], r['nys_facility_id'], r['data_type'].upper(), alias_aa)
+                if new_key not in existing:
+                    nr = dict(r)
+                    nr['assigning_authority'] = alias_aa
+                    nr['source'] = 'MPI equivalence (Athena: lookup_aas_same_ehr)'
+                    mpi_rows.append(nr)
+                    existing.add(new_key)
+    print(f"    MPI enrichment: +{len(mpi_rows)} rows from {len(equiv_map)} AA equivalences")
+
+    # 3. Kaleida remaps (local CSV)
+    kaleida_path = 'lookups/SeveralHundredHELAksTXDSourcesAllNowKaleida.csv'
+    kaleida_rows = []
+    if os.path.exists(kaleida_path):
+        new_aas = set()
+        with open(kaleida_path, encoding='utf-8-sig') as f:
+            for r in csv.DictReader(f):
+                col1 = list(r.values())[0].strip()
+                if ':' in col1:
+                    aa = col1.split(':', 1)[1].strip()
+                    if aa:
+                        new_aas.add(aa)
+        all_so_far = base_rows + mpi_rows
+        fac_set = {}
+        for r in all_so_far:
+            if r['assigning_authority'] == 'KHSEPI' and r['qe'] == 'HEALTHeLINK':
+                fkey = (r['hospital_name'], r['nys_facility_id'])
+                if fkey not in fac_set:
+                    fac_set[fkey] = set()
+                fac_set[fkey].add(r['data_type'].upper())
+        for (hosp, fid), dtypes in fac_set.items():
+            for dt in dtypes:
+                for aa in new_aas:
+                    key = ('HEALTHeLINK', fid, dt, aa)
+                    if key not in existing:
+                        kaleida_rows.append({'qe': 'HEALTHeLINK', 'hospital_name': hosp,
+                                             'nys_facility_id': fid, 'data_type': dt,
+                                             'assigning_authority': aa, 'start_date': '', 'end_date': '',
+                                             'source': 'Kaleida remap (SeveralHundredHELAksTXD...csv)'})
+                        existing.add(key)
+        print(f"    Kaleida remap: +{len(kaleida_rows)} rows")
     else:
-        print(f"    Local AA lookup matches S3 (md5 {local_md5}).")
+        print(f"    Kaleida remap: skipped ({kaleida_path} not found)")
+
+    # 4. Rochester-HEC legacy (local CSV)
+    roch_path = 'lookups/RochesterRIOToHECMapping12.07.2026.csv'
+    roch_rows = []
+    if os.path.exists(roch_path):
+        hec_sources = set()
+        with open(roch_path, encoding='utf-8-sig') as f:
+            for r in csv.DictReader(f):
+                hec_id = list(r.values())[1].strip()
+                if hec_id:
+                    hec_sources.add(hec_id)
+        all_so_far = base_rows + mpi_rows + kaleida_rows
+        hec_facs = list(set((r['hospital_name'], r['nys_facility_id'])
+                            for r in all_so_far if r['qe'] == 'HealtheConnections'))
+        for hosp, fid in hec_facs:
+            for dt in ['CCD', 'TRN', 'LAB', 'ADT']:
+                for aa in hec_sources:
+                    key = ('HealtheConnections', fid, dt, aa)
+                    if key not in existing:
+                        roch_rows.append({'qe': 'HealtheConnections', 'hospital_name': hosp,
+                                          'nys_facility_id': fid, 'data_type': dt,
+                                          'assigning_authority': aa, 'start_date': '', 'end_date': '',
+                                          'source': 'Rochester-HEC legacy (RochesterRIOToHECMapping...csv)'})
+                        existing.add(key)
+        print(f"    Rochester-HEC: +{len(roch_rows)} rows")
+    else:
+        print(f"    Rochester-HEC: skipped ({roch_path} not found)")
+
+    # Write enriched CSV
+    all_rows = base_rows + mpi_rows + kaleida_rows + roch_rows
+    os.makedirs(os.path.dirname(csv_path) or ".", exist_ok=True)
+    with open(csv_path, 'w', encoding='utf-8', newline='') as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(all_rows)
+
+    print(f"    Total    : {len(all_rows)} rows ({len(base_rows)} base + {len(mpi_rows)} MPI + {len(kaleida_rows)} Kaleida + {len(roch_rows)} Rochester)")
+    print(f"    Written  : {csv_path}")
 
 
 def main():
@@ -219,7 +337,7 @@ def main():
         else:
             print("  [S3 ADT] SKIPPED (--skip-adt)")
         if not args.skip_lookup:
-            print(f"  [S3 Lookup] s3://{LOOKUP_BUCKET}/{LOOKUP_KEY} -> {LOOKUP_CSV_PATH}")
+            print(f"  [Athena Lookup] pdr_inventory.lookup_aa_by_data_type + enrichments -> {LOOKUP_CSV_PATH}")
         else:
             print("  [S3 Lookup] SKIPPED (--skip-lookup)")
         print("\nBuild steps:")
@@ -275,11 +393,11 @@ def main():
     else:
         print("\n--- Skipping ADT refresh (--skip-adt)")
 
-    # AA Lookup from S3
+    # AA Lookup from Athena (with enrichments)
     if not args.skip_lookup:
         try:
-            refresh_lookup_from_s3(LOOKUP_CSV_PATH)
-            results["AA Lookup (S3)"] = "OK"
+            refresh_lookup_from_athena(LOOKUP_CSV_PATH)
+            results["AA Lookup (Athena)"] = "OK"
         except (ClientError, NoCredentialsError) as e:
             msg = str(e)
             if "ExpiredToken" in msg or "expired" in msg.lower():
@@ -288,13 +406,12 @@ def main():
                 print(f"    ERROR: No AWS credentials found — refresh your login")
             else:
                 print(f"    ERROR: {e}")
-            results["AA Lookup (S3)"] = f"FAILED: {e}"
+            results["AA Lookup (Athena)"] = f"FAILED: {e}"
         except Exception as e:
             print(f"    ERROR: {e}")
-            results["AA Lookup (S3)"] = f"FAILED: {e}"
+            results["AA Lookup (Athena)"] = f"FAILED: {e}"
     else:
         print("\n--- Skipping AA lookup refresh (--skip-lookup)")
-        check_lookup_fresh(LOOKUP_CSV_PATH)
 
     # Build step
     if not args.skip_build:

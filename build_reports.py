@@ -199,10 +199,10 @@ raw = load_json('SQLExamples/reportonhospitals.json')
 aa_counts = build_aa_counts(raw['rows'])
 lookup, shared_aa_set = load_unified_lookup()
 
-# Build ADT counts from Athena (adt_monthly table, summed across all months)
-# The dataset covers Aug-Dec 2026 (~153 days). Scale to 10-day equivalent
+# Build ADT counts from Athena (adt_monthly table, latest full month)
+# One month = ~30 days. Scale to 10-day equivalent
 # so ADT is comparable to the 10-day CCD/TRN/LAB window.
-ADT_SNAPSHOT_DAYS = 153  # Aug 1 - Dec 31 2026
+ADT_SNAPSHOT_DAYS = 30  # one calendar month
 ADT_TARGET_DAYS = 10
 ADT_SCALE = ADT_TARGET_DAYS / ADT_SNAPSHOT_DAYS
 
@@ -448,7 +448,7 @@ n = write_js('adt_data.js', 'ADT',
              {'qes': qes, 'rows': rows,
               'meta': {'scanned_gb': raw['scanned_gb'], 'row_count': raw['row_count'],
                        'source_sql': 'reportonadt.sql',
-                       'period': 'Aug\u2013Oct 2026 (3-month snapshot)'}},
+                       'adt_month': raw.get('adt_month', '')}},
              'Re-run build_reports.py after refreshing SQLExamples/reportonadt.json')
 print(f'Wrote adt_data.js ({n:,} chars, {len(qes)} QEs, {len(rows)} facilities)')
 
