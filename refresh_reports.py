@@ -220,11 +220,27 @@ def refresh_lookup_from_athena(csv_path):
             equiv_map[(lk_qe, aa)] = equivalents
 
     # Generate MPI enrichment rows
+    # Build set of AAs that are primary to a specific facility — skip these as aliases
+    # to prevent sibling facility AAs from cross-pollinating (e.g., M=Mercy, J=St.Joseph
+    # are MPI-equivalent within Catholic Health but shouldn't be added to each other's facilities)
+    aa_owned_by = {}  # (qe, aa) -> set of facility_ids that have this as a base AA
+    for r in base_rows:
+        key = (r['qe'], r['assigning_authority'])
+        if key not in aa_owned_by:
+            aa_owned_by[key] = set()
+        aa_owned_by[key].add(r['nys_facility_id'])
+
     existing = set((r['qe'], r['nys_facility_id'], r['data_type'].upper(), r['assigning_authority']) for r in base_rows)
     mpi_rows = []
+    skipped_sibling = 0
     for r in base_rows:
         if (r['qe'], r['assigning_authority']) in equiv_map:
             for alias_aa in equiv_map[(r['qe'], r['assigning_authority'])]:
+                # Skip if this alias AA is already the primary AA of a DIFFERENT facility
+                alias_owners = aa_owned_by.get((r['qe'], alias_aa), set())
+                if alias_owners and r['nys_facility_id'] not in alias_owners:
+                    skipped_sibling += 1
+                    continue
                 new_key = (r['qe'], r['nys_facility_id'], r['data_type'].upper(), alias_aa)
                 if new_key not in existing:
                     nr = dict(r)
@@ -232,7 +248,7 @@ def refresh_lookup_from_athena(csv_path):
                     nr['source'] = 'MPI equivalence (Athena: lookup_aas_same_ehr)'
                     mpi_rows.append(nr)
                     existing.add(new_key)
-    print(f"    MPI enrichment: +{len(mpi_rows)} rows from {len(equiv_map)} AA equivalences")
+    print(f"    MPI enrichment: +{len(mpi_rows)} rows from {len(equiv_map)} AA equivalences ({skipped_sibling} sibling-facility aliases skipped)")
 
     # 3. Kaleida remaps (local CSV)
     kaleida_path = 'lookups/SeveralHundredHELAksTXDSourcesAllNowKaleida.csv'

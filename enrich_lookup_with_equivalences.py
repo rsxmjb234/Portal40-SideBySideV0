@@ -100,6 +100,14 @@ def main():
         print(f'  {qe} | {aa} -> +{len(aliases)}: {", ".join(sorted(aliases))}')
 
     # 5. Generate new rows
+    # Build ownership map: which AAs are primary to which facilities
+    aa_owned_by = {}
+    for r in lookup_rows:
+        key = (r['qe'].strip(), r['assigning_authority'].strip())
+        if key not in aa_owned_by:
+            aa_owned_by[key] = set()
+        aa_owned_by[key].add(r['nys_facility_id'].strip())
+
     new_rows = []
     existing_keys = set()
     for r in lookup_rows:
@@ -107,13 +115,19 @@ def main():
                r['data_type'].strip().upper(), r['assigning_authority'].strip())
         existing_keys.add(key)
 
+    skipped_sibling = 0
     for r in lookup_rows:
         qe = r['qe'].strip()
         aa = r['assigning_authority'].strip()
+        fid = r['nys_facility_id'].strip()
         if (qe, aa) in equiv_map:
             for alias_aa in equiv_map[(qe, aa)]:
-                new_key = (qe, r['nys_facility_id'].strip(),
-                           r['data_type'].strip().upper(), alias_aa)
+                # Skip if alias is primary to a different facility (sibling, not alias)
+                alias_owners = aa_owned_by.get((qe, alias_aa), set())
+                if alias_owners and fid not in alias_owners:
+                    skipped_sibling += 1
+                    continue
+                new_key = (qe, fid, r['data_type'].strip().upper(), alias_aa)
                 if new_key not in existing_keys:
                     new_row = dict(r)
                     new_row['assigning_authority'] = alias_aa
