@@ -90,7 +90,7 @@ def handler(event, context):
         s3.put_object(
             Bucket=BUCKET,
             Key=key,
-            Body=json.dumps(suggestion, indent=2),
+            Body=json.dumps(suggestion),
             ContentType="application/json",
         )
     except Exception as exc:

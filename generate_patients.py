@@ -679,7 +679,7 @@ def generate_patient_match_json(patient, all_sources):
         filename = f"{qe}_{source}_{mrn}.json"
         filepath = os.path.join(mpi_dir, filename)
         with open(filepath, 'w', encoding='utf-8') as f:
-            json.dump(doc, f, indent=2)
+            json.dump(doc, f)
         count += 1
 
     return count

@@ -57,7 +57,7 @@ def _save_validations(qe, records):
     s3.put_object(
         Bucket=BUCKET,
         Key=key,
-        Body=json.dumps(records, indent=2),
+        Body=json.dumps(records),
         ContentType="application/json",
     )
 

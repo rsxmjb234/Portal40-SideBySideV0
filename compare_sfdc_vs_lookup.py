@@ -76,7 +76,7 @@ def refresh_sfdc(session):
     """
     rows = run_athena_query(athena, sql, 'SFDC')
     if rows is not None:
-        json.dump(rows, open('lookups/sfdc_hospital_aas.json', 'w'), indent=2)
+        json.dump(rows, open('lookups/sfdc_hospital_aas.json', 'w'))
         print('  Saved lookups/sfdc_hospital_aas.json (%d rows)' % len(rows))
     return rows
 

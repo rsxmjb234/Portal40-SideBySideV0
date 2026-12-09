@@ -121,6 +121,8 @@ RESEARCH_DIALOG = """
     reasonTA.focus();
   });
 
+  var REASON_LOG_URL='https://3lqxt3inemffld55zuqxifnjgy0zpycc.lambda-url.us-east-1.on.aws/';
+
   continueBtn.addEventListener('click',function(){
     var reason=reasonTA.value.trim();
     if(reason) lastReason=reason;
@@ -128,6 +130,13 @@ RESEARCH_DIALOG = """
     overlay.style.display='none';
     currentIdx=pendingIdx;
     sel.value=pendingIdx;
+    /* Log reason to Lambda (fire-and-forget) */
+    var patEl=document.querySelectorAll('.patient')[pendingIdx];
+    var pname=patEl?((patEl.getAttribute('data-last')||'')+','+(patEl.getAttribute('data-first')||'')).trim():'';
+    var qeView=document.title||location.pathname.split('/').pop()||'';
+    try{fetch(REASON_LOG_URL,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({qe_view:qeView,patient_name:pname,patient_index:String(pendingIdx),
+      reason:lastReason,reason_type:sameRadio.checked?'same':'new'})});}catch(e){}
     /* Re-dispatch so existing patient-switch + date-range handlers run */
     _rrAllowed=true;
     sel.dispatchEvent(new Event('change',{bubbles:true}));

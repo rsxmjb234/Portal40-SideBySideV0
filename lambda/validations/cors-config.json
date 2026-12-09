@@ -1,6 +1,1 @@
-{
-  "AllowOrigins": ["*"],
-  "AllowMethods": ["GET", "POST"],
-  "AllowHeaders": ["Content-Type"],
-  "AllowCredentials": false
-}
+{"AllowOrigins":["*"],"AllowMethods":["GET","POST"],"AllowHeaders":["Content-Type"],"AllowCredentials":false}

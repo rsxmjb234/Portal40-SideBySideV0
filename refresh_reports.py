@@ -92,7 +92,7 @@ def run_sql_file(sql_path, json_path):
     }
 
     with open(json_path, "w", encoding="utf-8") as f:
-        json.dump(envelope, f, indent=2)
+        json.dump(envelope, f)
 
     print(f"    Scanned : {scanned_gb} GB")
     print(f"    Rows    : {len(rows)}")
@@ -145,7 +145,7 @@ def refresh_adt_from_athena(json_path):
     }
 
     with open(json_path, "w", encoding="utf-8") as f:
-        json.dump(envelope, f, indent=2)
+        json.dump(envelope, f)
 
     print(f"    Written : {json_path}")
 
