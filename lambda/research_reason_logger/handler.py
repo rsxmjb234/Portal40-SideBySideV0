@@ -37,12 +37,24 @@ def handler(event, context):
 
     now = datetime.now(timezone.utc)
     record = {
+        "system_name": body.get("system_name", "PDRDataQuality"),
+        "user_id": body.get("user_id", "anonymous"),
+        "session_id": body.get("session_id", ""),
         "timestamp": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "date": now.strftime("%Y-%m-%d"),
+        "time": now.strftime("%H:%M:%S"),
         "qe_view": body.get("qe_view", ""),
         "patient_name": body.get("patient_name", ""),
+        "patient_dob": body.get("patient_dob", ""),
+        "patient_mrn": body.get("patient_mrn", ""),
+        "patient_qe": body.get("patient_qe", ""),
+        "patient_source": body.get("patient_source", ""),
         "patient_index": body.get("patient_index", ""),
         "reason": body.get("reason", ""),
         "reason_type": body.get("reason_type", ""),
+        "page_url": body.get("page_url", ""),
+        "user_agent": body.get("user_agent", ""),
+        "source_ip": event.get("requestContext", {}).get("http", {}).get("sourceIp", ""),
     }
 
     # Compact JSON, no indentation — one line per record (NDJSON)

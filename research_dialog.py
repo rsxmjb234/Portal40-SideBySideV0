@@ -100,6 +100,15 @@ RESEARCH_DIALOG = """
   var currentIdx=sel.value;
   var _rrAllowed=false;
 
+  /* Hide all patient data on load — no data visible until reason is provided */
+  document.querySelectorAll('.patient').forEach(function(p){ p.style.display='none'; });
+
+  /* Show dialog immediately on page load for the first patient */
+  pendingIdx=sel.value||'0';
+  reasonTA.value=lastReason;
+  sameRadio.checked=true;
+  overlay.style.display='flex';
+
   /* Capture-phase listener fires before any existing bubble-phase handlers.
      It intercepts the patient switch, shows the dialog, and blocks the
      event from reaching the builder's own change handlers. */
@@ -134,9 +143,29 @@ RESEARCH_DIALOG = """
     var patEl=document.querySelectorAll('.patient')[pendingIdx];
     var pname=patEl?((patEl.getAttribute('data-last')||'')+','+(patEl.getAttribute('data-first')||'')).trim():'';
     var qeView=document.title||location.pathname.split('/').pop()||'';
+    var patDob=patEl?(patEl.getAttribute('data-dob')||''):'';
+    var patMrn=patEl?(patEl.getAttribute('data-mrn')||''):'';
+    var patQe=patEl?(patEl.getAttribute('data-qe')||''):'';
+    var patSource=patEl?(patEl.getAttribute('data-source')||''):'';
+    /* Session ID: persistent per browser tab, regenerated on new tab */
+    if(!window._rrSessionId){window._rrSessionId='sess-'+Date.now()+'-'+Math.random().toString(36).slice(2,8);}
     try{fetch(REASON_LOG_URL,{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({qe_view:qeView,patient_name:pname,patient_index:String(pendingIdx),
-      reason:lastReason,reason_type:sameRadio.checked?'same':'new'})});}catch(e){}
+      body:JSON.stringify({
+        system_name:'PDRDataQuality',
+        user_id:localStorage.getItem('pdr_user_id')||'anonymous',
+        session_id:window._rrSessionId,
+        qe_view:qeView,
+        patient_name:pname,
+        patient_dob:patDob,
+        patient_mrn:patMrn,
+        patient_qe:patQe,
+        patient_source:patSource,
+        patient_index:String(pendingIdx),
+        reason:lastReason,
+        reason_type:sameRadio.checked?'same':'new',
+        page_url:location.href,
+        user_agent:navigator.userAgent
+      })});}catch(e){}
     /* Re-dispatch so existing patient-switch + date-range handlers run */
     _rrAllowed=true;
     sel.dispatchEvent(new Event('change',{bubbles:true}));
