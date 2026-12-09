@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDR Data Validation — Patient Viewer</title>
+<style>
+  :root { --brand:#00A3E0; --brand-2:#1B365D; --ink:#1f2a37; --muted:#5b6774; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:system-ui,"Segoe UI",Arial,sans-serif; color:var(--ink); background:#f4f7fa; }
+  .top {
+    background:linear-gradient(90deg,var(--brand-2),var(--brand)); color:#fff;
+    padding:28px 32px; text-align:center;
+  }
+  .top h1 { font-size:24px; font-weight:800; letter-spacing:-.3px; }
+  .top p { font-size:13px; opacity:.85; margin-top:6px; }
+  .wrap { max-width:900px; margin:0 auto; padding:32px 20px; }
+  .sec-h { font-size:18px; font-weight:700; color:var(--brand-2); margin-bottom:20px; }
+  .qe-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:16px; }
+  .qe-card {
+    display:block; text-decoration:none; color:var(--ink);
+    background:#fff; border-radius:12px; padding:24px;
+    border:1px solid #e5e9ee; transition:all .15s;
+    box-shadow:0 1px 3px rgba(0,0,0,.06);
+  }
+  .qe-card:hover { border-color:var(--brand); box-shadow:0 4px 16px rgba(0,163,224,.15); transform:translateY(-2px); }
+  .qe-logo { font-size:18px; font-weight:700; color:var(--brand-2); margin-bottom:6px; }
+  .qe-region { font-size:12.5px; color:var(--muted); }
+  .info {
+    margin-top:32px; padding:20px; background:#fff; border-radius:12px;
+    border:1px solid #e5e9ee; font-size:13px; line-height:1.6; color:var(--muted);
+  }
+  .info b { color:var(--ink); }
+  .foot { text-align:center; color:var(--muted); font-size:11px; margin-top:32px; padding:16px; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <h1>PDR Data Validation &mdash; Patient Viewer</h1>
+    <p>Select a QE to review patient records side-by-side with your local data</p>
+  </div>
+  <div class="wrap">
+    <div class="sec-h">QE Patient Views</div>
+    <div class="qe-grid">
+      
+    <a href="HixnyEmulator.html" class="qe-card">
+      <div class="qe-logo">Hixny</div>
+      <div class="qe-region">Capital Region</div>
+    </a>
+
+    <a href="HEALTHeLINKEmulator.html" class="qe-card">
+      <div class="qe-logo">HEALTHeLINK</div>
+      <div class="qe-region">Western New York</div>
+    </a>
+
+    <a href="HealthixEmulator.html" class="qe-card">
+      <div class="qe-logo">Healthix</div>
+      <div class="qe-region">NYC &amp; Long Island</div>
+    </a>
+
+    <a href="HealtheConnectionsEmulator.html" class="qe-card">
+      <div class="qe-logo">HealtheConnections</div>
+      <div class="qe-region">Central NY, North Country &amp; more</div>
+    </a>
+
+    <a href="BronxEmulator.html" class="qe-card">
+      <div class="qe-logo">Bronx RHIO</div>
+      <div class="qe-region">The Bronx</div>
+    </a>
+    </div>
+    <div class="info">
+      <b>How to use:</b> Select a QE above to open its patient view. Each view shows the same 10 patients
+      rendered in that QE&rsquo;s portal style. Use the patient dropdown to switch between patients,
+      the date filter to narrow the time range, and the <b>Download Data</b> button to get the raw
+      CCD, ORU, and TRN source documents for the selected patient.
+      <br><br>
+      A research reason dialog will appear before each patient&rsquo;s data is shown, maintaining an audit trail of all access.
+    </div>
+  </div>
+  <div class="foot">PDR Data Validation Portal &mdash; Patient Viewer &mdash; Synthetic data only</div>
+</body>
+</html>
