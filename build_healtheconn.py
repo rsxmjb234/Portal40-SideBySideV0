@@ -18,6 +18,7 @@ from ccda_parse import parse_ccd, load_oru, load_oru_hl7, merge_by_person, iso_d
 from ccda_parse import med_extra, lab_extra, oru_extra
 from ccda_parse import result_status_badge
 from bug_widget import inject as inject_bug
+from research_dialog import inject as inject_research
 
 CCD_DIR = os.environ.get('CHART_CCD_DIR', 'ccds')
 OUT = os.environ.get('CHART_OUT', 'patient_chart_healtheconn.html')
@@ -871,6 +872,7 @@ HTML = f"""<!DOCTYPE html>
 </body>
 </html>"""
 
+HTML = inject_research(HTML)
 HTML = inject_bug(HTML)
 with open(OUT, 'w', encoding='utf-8') as f:
     f.write(HTML)

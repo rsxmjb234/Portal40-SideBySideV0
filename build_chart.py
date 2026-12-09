@@ -13,6 +13,7 @@ import html
 
 from ccda_parse import load_oru_hl7   # shared HL7 ORU loader + dedup rules
 from bug_widget import inject as inject_bug
+from research_dialog import inject as inject_research
 from ccda_parse import med_extra, lab_extra, oru_extra, extra_attr, iso_date, result_status_badge
 
 V3 = 'urn:hl7-org:v3'
@@ -907,6 +908,7 @@ HTML = f"""<!DOCTYPE html>
 </body>
 </html>"""
 
+HTML = inject_research(HTML)
 HTML = inject_bug(HTML)
 with open(OUT, 'w', encoding='utf-8') as f:
     f.write(HTML)
