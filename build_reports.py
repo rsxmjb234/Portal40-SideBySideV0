@@ -37,6 +37,7 @@ SHARED_AA_LABELS = {
     'NYPRES': 'NewYork-Presbyterian',
     'NYUMC': 'NYU Langone',
     'CHSLI': 'Catholic Health',
+    'SFCP': 'Catholic Health',
     'MSMC': 'Mount Sinai',
     'OBHS': 'One Brooklyn Health',
     'MSKCC': 'Memorial Sloan Kettering',
@@ -45,12 +46,19 @@ SHARED_AA_LABELS = {
     'LIJ': 'Northwell Health',
     'NHSUH': 'Northwell Health',
     'NSUH': 'Northwell Health',
+    'NPP': 'Northwell Health',
     'WHMC': 'Westchester Medical Center',
     'RGHS': 'Rochester General',
     'CHSEPI': 'Catholic Health System',
     'KHSEPI': 'Kaleida Health',
     'MMC': 'Montefiore',
     'BXLEB': 'BronxCare',
+    'UHS': 'United Health Services',
+    'STRONGMEMHOSP': 'Strong Memorial Hospital System',
+    'UPMC': 'University of Pittsburgh Medical Center',
+    'UPMCEP': 'University of Pittsburgh Medical Center',
+    'SPHPMONITORDOC': 'Trinity Health - St. Peter\'s Health Partners',
+    'WMCBSMGPCP': 'Westchester Medical Center Health Network',
 }
 
 
