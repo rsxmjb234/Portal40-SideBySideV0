@@ -13,6 +13,7 @@ from datetime import datetime
 from ccda_parse import parse_ccd, load_oru, load_oru_hl7, merge_by_person, iso_date
 from bug_widget import inject as inject_bug
 from research_dialog import inject as inject_research
+from download_data import inject as inject_download
 from ccda_parse import med_extra, lab_extra, oru_extra, extra_attr, result_status_badge
 
 
@@ -656,6 +657,7 @@ HTML = f"""<!DOCTYPE html>
 
 HTML = inject_research(HTML)
 HTML = inject_bug(HTML)
+HTML = inject_download(HTML)
 with open(OUT, 'w', encoding='utf-8') as f:
     f.write(HTML)
 

@@ -19,6 +19,7 @@ from ccda_parse import med_extra, lab_extra, oru_extra
 from ccda_parse import result_status_badge
 from bug_widget import inject as inject_bug
 from research_dialog import inject as inject_research
+from download_data import inject as inject_download
 
 CCD_DIR = os.environ.get('CHART_CCD_DIR', 'ccds')
 OUT = os.environ.get('CHART_OUT', 'patient_chart_healtheconn.html')
@@ -874,6 +875,7 @@ HTML = f"""<!DOCTYPE html>
 
 HTML = inject_research(HTML)
 HTML = inject_bug(HTML)
+HTML = inject_download(HTML)
 with open(OUT, 'w', encoding='utf-8') as f:
     f.write(HTML)
 print(f"Wrote {OUT} with {len(patients)} patient(s)")
