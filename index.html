@@ -231,6 +231,34 @@
   .report-card.fullscreen .expand-btn { top:18px; right:24px; }
   body.has-fullscreen { overflow:hidden; }
 
+  /* ── Access Log section ───────────────────────────────────────── */
+  .log-filter-bar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-bottom:14px; }
+  .log-filter-bar input[type="date"],
+  .log-filter-bar select,
+  .log-filter-bar input[type="text"] { padding:6px 10px; border:1px solid var(--line); border-radius:8px;
+    font-size:12.5px; outline:none; transition:border-color .12s; font-family:inherit; }
+  .log-filter-bar input[type="date"]:focus,
+  .log-filter-bar select:focus,
+  .log-filter-bar input[type="text"]:focus { border-color:var(--brand); }
+  .log-filter-bar label { font-size:11px; font-weight:600; color:var(--muted); text-transform:uppercase;
+    letter-spacing:.4px; }
+  .log-count { font-size:12px; color:var(--muted); margin-bottom:10px; }
+  .log-tbl { width:100%; border-collapse:collapse; font-size:12.5px; table-layout:fixed; }
+  .log-tbl th { position:sticky; top:0; background:#f8fafc; text-align:left;
+    color:var(--muted); font-size:11px; font-weight:700; text-transform:uppercase;
+    letter-spacing:.5px; padding:8px 12px 6px; border-bottom:2px solid var(--line); cursor:pointer;
+    user-select:none; }
+  .log-tbl td { padding:7px 12px; border-bottom:1px solid var(--line); overflow:hidden;
+    text-overflow:ellipsis; white-space:nowrap; }
+  .log-tbl tbody tr:hover td { background:#f8fafc; }
+  .log-tbl td.reason-cell { cursor:pointer; position:relative; }
+  .log-tbl td.reason-cell.expanded { white-space:normal; word-break:break-word; }
+  .log-tbl th:nth-child(1) { width:14%; }
+  .log-tbl th:nth-child(2) { width:18%; }
+  .log-tbl th:nth-child(3) { width:14%; }
+  .log-tbl th:nth-child(4) { width:16%; }
+  .log-tbl th:nth-child(5) { width:38%; }
+
   /* ── AA Mapping section ─────────────────────────────────────── */
   .map-search { width:260px; padding:7px 12px; border:1px solid var(--line); border-radius:8px;
     font-size:12.5px; outline:none; transition:border-color .12s; margin-bottom:14px; }
@@ -293,6 +321,7 @@
     <a class="on" href="#qe-portals">QE Portals</a>
     <a href="#volume-reports">Volume Reports</a>
     <a href="#aa-mappings">AA Mappings</a>
+    <a href="#access-log">Access Log</a>
   </nav>
 
   <div class="wrap">
@@ -605,6 +634,47 @@
         <div id="suggest-msg" style="display:none"></div>
       </div>
     </div>
+
+    <div class="sec-h" id="access-log" style="margin-top:36px">Access Log</div>
+    <div style="font-size:11px;color:#6b7280;margin:-8px 0 14px;line-height:1.6">
+      Research reason audit trail &middot; all users &middot; all QE views
+    </div>
+    <div class="report-grid">
+      <div class="report-card full" id="access-log-report" data-report-id="access-log">
+        <div class="report-title">Access Log</div>
+        <div class="report-sub" style="margin:3px 0 16px">
+          Research reason audit trail &middot; all users &middot; all QE views
+        </div>
+        <div class="log-filter-bar">
+          <label>From <input type="date" id="log-date-from"></label>
+          <label>To <input type="date" id="log-date-to"></label>
+          <label>User
+            <select id="log-user-filter"><option value="">All Users</option></select>
+          </label>
+          <label>QE View
+            <select id="log-qe-filter"><option value="">All QE Views</option></select>
+          </label>
+          <input type="text" id="log-search" placeholder="Search patient, reason, user…" style="flex:1;min-width:160px" autocomplete="off">
+        </div>
+        <div class="log-count" id="log-count"></div>
+        <div class="hosp-wrap" style="max-height:520px">
+          <table class="log-tbl">
+            <thead><tr>
+              <th data-col="timestamp">Date/Time ▼</th>
+              <th data-col="user_id">User</th>
+              <th data-col="qe_view">QE View</th>
+              <th data-col="patient_name">Patient</th>
+              <th data-col="reason">Reason</th>
+            </tr></thead>
+            <tbody id="log-tbody"></tbody>
+          </table>
+        </div>
+        <div class="report-meta" style="margin-top:14px">
+          Source: <code>access_log_data.js</code> (simulated) &middot;
+          In production, queries <code>pdr_inventory.access_log</code> via Athena
+        </div>
+      </div>
+    </div><!-- /report-grid -->
   </div>
 
   <div class="foot">Synthetic demonstration data only. QE names and links belong to their
@@ -1043,7 +1113,8 @@
       'hospital-volume': '#volume-reports',
       'non-hospital': '#volume-reports',
       'adt-volume': '#volume-reports',
-      'aa-mappings': '#aa-mappings'
+      'aa-mappings': '#aa-mappings',
+      'access-log': '#access-log'
     };
 
     function rid(card) { return card.getAttribute('data-report-id') || ''; }
@@ -1102,7 +1173,8 @@
       'hospital-volume': 'PDR Data Validation - Hospital Volume',
       'non-hospital': 'PDR Data Validation - Non-Hospital Sources',
       'adt-volume': 'PDR Data Validation - ADT Volume',
-      'aa-mappings': 'PDR Data Validation - AA Mappings'
+      'aa-mappings': 'PDR Data Validation - AA Mappings',
+      'access-log': 'PDR Data Validation - Access Log'
     };
     var BASE_TITLE = 'PDR Data Validation Portal';
     function updateTitle() {
@@ -1821,6 +1893,149 @@
       msgEl.textContent = text;
       msgEl.style.display = '';
     }
+  })();
+  </script>
+
+  <script src="./access_log_data.js"></script>
+  <script>
+  /* Access Log render */
+  (function () {
+    if (!window.ACCESS_LOG) return;
+    var DATA = window.ACCESS_LOG;
+    var sortCol = 'timestamp';
+    var sortAsc = false;
+    var filterUser = '';
+    var filterQE = '';
+    var filterSearch = '';
+    var filterFrom = '';
+    var filterTo = '';
+
+    var QE_LABELS = {
+      'BronxEmulator.html': 'Bronx RHIO',
+      'HealthixEmulator.html': 'Healthix',
+      'HEALTHeLINKEmulator.html': 'HEALTHeLINK',
+      'HealtheConnectionsEmulator.html': 'HealtheConnections',
+      'HixnyEmulator.html': 'Hixny'
+    };
+
+    function esc(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+
+    function fmtTs(ts) {
+      var d = new Date(ts);
+      var mm = String(d.getMonth()+1).padStart(2,'0');
+      var dd = String(d.getDate()).padStart(2,'0');
+      var yy = String(d.getFullYear()).slice(-2);
+      var hh = String(d.getHours()).padStart(2,'0');
+      var mi = String(d.getMinutes()).padStart(2,'0');
+      return mm+'/'+dd+'/'+yy+' '+hh+':'+mi;
+    }
+
+    /* Populate dropdowns */
+    var userSet = {}, qeSet = {};
+    DATA.forEach(function(r) { userSet[r.user_id]=1; qeSet[r.qe_view]=1; });
+    var userSel = document.getElementById('log-user-filter');
+    Object.keys(userSet).sort().forEach(function(u) {
+      var o = document.createElement('option'); o.value=u; o.textContent=u;
+      userSel.appendChild(o);
+    });
+    var qeSel = document.getElementById('log-qe-filter');
+    Object.keys(qeSet).sort().forEach(function(q) {
+      var o = document.createElement('option'); o.value=q;
+      o.textContent=QE_LABELS[q]||q;
+      qeSel.appendChild(o);
+    });
+
+    function getFiltered() {
+      var rows = DATA.slice();
+      if (filterUser) rows = rows.filter(function(r) { return r.user_id === filterUser; });
+      if (filterQE) rows = rows.filter(function(r) { return r.qe_view === filterQE; });
+      if (filterFrom) rows = rows.filter(function(r) { return r.date >= filterFrom; });
+      if (filterTo) rows = rows.filter(function(r) { return r.date <= filterTo; });
+      if (filterSearch) {
+        var lc = filterSearch.toLowerCase();
+        rows = rows.filter(function(r) {
+          return r.user_id.toLowerCase().indexOf(lc)>=0
+            || r.patient_name.toLowerCase().indexOf(lc)>=0
+            || r.reason.toLowerCase().indexOf(lc)>=0
+            || (QE_LABELS[r.qe_view]||r.qe_view).toLowerCase().indexOf(lc)>=0;
+        });
+      }
+      var dir = sortAsc ? 1 : -1;
+      rows.sort(function(a,b) {
+        var va = a[sortCol]||'', vb = b[sortCol]||'';
+        return va < vb ? -dir : va > vb ? dir : 0;
+      });
+      return rows;
+    }
+
+    var headerLabels = {timestamp:'Date/Time',user_id:'User',qe_view:'QE View',patient_name:'Patient',reason:'Reason'};
+    var cols = ['timestamp','user_id','qe_view','patient_name','reason'];
+
+    function updateHeaders() {
+      document.querySelectorAll('#access-log-report .log-tbl thead th').forEach(function(th) {
+        var col = th.getAttribute('data-col');
+        var arrow = '';
+        if (col === sortCol) arrow = sortAsc ? ' \u25B2' : ' \u25BC';
+        th.innerHTML = headerLabels[col] + arrow;
+      });
+    }
+
+    function render() {
+      var rows = getFiltered();
+      updateHeaders();
+      document.getElementById('log-count').textContent =
+        'Showing ' + rows.length + ' of ' + DATA.length + ' records';
+
+      var html = '';
+      rows.forEach(function(r) {
+        var qeLabel = QE_LABELS[r.qe_view] || esc(r.qe_view);
+        html += '<tr>'
+          + '<td>' + fmtTs(r.timestamp) + '</td>'
+          + '<td>' + esc(r.user_id) + '</td>'
+          + '<td>' + esc(qeLabel) + '</td>'
+          + '<td>' + esc(r.patient_name) + '</td>'
+          + '<td class="reason-cell" title="Click to expand/collapse">' + esc(r.reason) + '</td>'
+          + '</tr>';
+      });
+      document.getElementById('log-tbody').innerHTML = html;
+    }
+
+    /* Sortable headers */
+    document.querySelectorAll('#access-log-report .log-tbl thead th').forEach(function(th) {
+      th.addEventListener('click', function() {
+        var col = th.getAttribute('data-col');
+        if (sortCol === col) { sortAsc = !sortAsc; }
+        else { sortCol = col; sortAsc = true; }
+        render();
+      });
+    });
+
+    /* Filters */
+    document.getElementById('log-user-filter').addEventListener('change', function(e) {
+      filterUser = e.target.value; render();
+    });
+    document.getElementById('log-qe-filter').addEventListener('change', function(e) {
+      filterQE = e.target.value; render();
+    });
+    document.getElementById('log-search').addEventListener('input', function(e) {
+      filterSearch = e.target.value; render();
+    });
+    document.getElementById('log-date-from').addEventListener('change', function(e) {
+      filterFrom = e.target.value; render();
+    });
+    document.getElementById('log-date-to').addEventListener('change', function(e) {
+      filterTo = e.target.value; render();
+    });
+
+    /* Expand/collapse reason on click */
+    document.getElementById('log-tbody').addEventListener('click', function(e) {
+      var td = e.target.closest('td.reason-cell');
+      if (td) td.classList.toggle('expanded');
+    });
+
+    render();
   })();
   </script>
 </body>
