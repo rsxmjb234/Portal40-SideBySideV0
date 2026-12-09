@@ -1,11 +1,15 @@
 """
 Download Data button – injected into every QE emulator view.
-Adds a "Download Data" button to the date-filter bar that exports all visible
-patient data (Labs, CCD, ORU, Encounters/ADT, Medications, Vitals, Problems,
-Immunizations, Procedures) as a single CSV file.
+Downloads the RAW underlying source documents (CCD XML, ORU HL7, TRN XML)
+for the visible patient, not an extracted/extrapolated version.
 
-Follows the same injection pattern as bug_widget.py and research_dialog.py.
+Each builder calls bundle_patient_files() during build to create per-patient
+text bundles in downloads/. The inject() function adds the button and JS
+that triggers the download of the correct bundle.
 """
+import os
+import glob
+import json
 
 DOWNLOAD_CSS = """<style>
 .dl-btn {
@@ -32,213 +36,128 @@ DOWNLOAD_JS = r"""
     return pats[0]||null;
   }
 
-  function csvEscape(val){
-    val=String(val==null?'':val).replace(/\s+/g,' ').trim();
-    if(val.indexOf(',')>=0||val.indexOf('"')>=0||val.indexOf('\n')>=0){
-      return '"'+val.replace(/"/g,'""')+'"';
-    }
-    return val;
-  }
-
-  function stripHtml(s){
-    var d=document.createElement('div');
-    d.innerHTML=s;
-    return (d.textContent||d.innerText||'').replace(/\s+/g,' ').trim();
-  }
-
-  function cellText(td){
-    // Strip copy icons and badge markup, return clean text
-    var clone=td.cloneNode(true);
-    var icons=clone.querySelectorAll('.pdr-copy,.src,.tag,.chip,.prov,.rs-badge,.dupnote,.newnote,.supnote');
-    for(var i=0;i<icons.length;i++) icons[i].remove();
-    return (clone.textContent||clone.innerText||'').replace(/\s+/g,' ').trim();
-  }
-
-  function extraToString(extraAttr){
-    if(!extraAttr) return '';
-    try{
-      var pairs=JSON.parse(extraAttr);
-      return pairs.map(function(p){ return p[0]+': '+p[1]; }).filter(function(s){ return s.indexOf(': ')!==s.length-2; }).join('; ');
-    }catch(e){ return ''; }
-  }
-
-  function detectSource(tr){
-    var html=tr.innerHTML||'';
-    if(html.indexOf('oru')>=0||html.indexOf('ORU')>=0) return 'ORU';
-    if(html.indexOf('ccd')>=0||html.indexOf('CCD')>=0) return 'CCD';
-    return '';
-  }
-
-  function buildCSV(pat){
-    var rows=[['Section','Item','Value','Units','Date','Status','Source','Details']];
-    var tables=pat.querySelectorAll('table');
-    for(var t=0;t<tables.length;t++){
-      var tbl=tables[t];
-      var currentSection='';
-      var headerCells=[];
-      var ths=tbl.querySelectorAll('thead th');
-      for(var h=0;h<ths.length;h++){
-        headerCells.push(ths[h].textContent.replace(/[\u21C5\u2191\u2193\u25B2\u25BC\u2195]/g,'').trim());
-      }
-
-      var trs=tbl.querySelectorAll('tbody tr');
-      for(var r=0;r<trs.length;r++){
-        var tr=trs[r];
-
-        // Skip hidden rows (date filter)
-        if(tr.style.display==='none') continue;
-
-        // Group/header rows: capture section name
-        if(tr.classList.contains('grp')||tr.classList.contains('grouphdr')||
-           tr.classList.contains('oru-grp')||tr.classList.contains('oru-hdr')){
-          var gtd=tr.querySelector('td[colspan]');
-          if(gtd) currentSection=cellText(gtd);
-          continue;
-        }
-
-        // Skip rows with colspan (sub-headers, etc)
-        var colspanTd=tr.querySelector('td[colspan]');
-        if(colspanTd) continue;
-
-        var tds=tr.querySelectorAll('td');
-        if(!tds.length) continue;
-
-        // Determine section from data-section attr or current group header
-        var section=tr.getAttribute('data-section')||'';
-        if(section==='lab') section='Labs';
-        else if(section==='enc') section='Encounters';
-        else if(!section && currentSection) section=currentSection;
-        else if(!section) section=guessSectionFromHeaders(headerCells);
-
-        // Extract cell values
-        var cellValues=[];
-        for(var c=0;c<tds.length;c++){
-          // Skip magnifier icon column (Bronx IMAT style)
-          if(tds[c].classList.contains('ic')) continue;
-          cellValues.push(cellText(tds[c]));
-        }
-
-        // Map cell values to CSV columns based on header count
-        var item='',value='',units='',date='',status='',source='',details='';
-        source=detectSource(tr);
-        details=extraToString(tr.getAttribute('data-extra'));
-
-        // Smart mapping based on what headers look like
-        if(cellValues.length>=6){
-          // Labs-style: Test, Value/Result, Units, Flag/Range, Range/Flag, Date
-          item=cellValues[0];
-          value=cellValues[1];
-          units=cellValues[2];
-          status=cellValues[3];
-          date=cellValues[cellValues.length-1];
-          // Collect remaining as details supplement
-          var mid=cellValues.slice(4,cellValues.length-1).filter(Boolean).join('; ');
-          if(mid && details) details=mid+'; '+details;
-          else if(mid) details=mid;
-        } else if(cellValues.length===5){
-          item=cellValues[0];
-          value=cellValues[1];
-          units=cellValues[2];
-          status=cellValues[3];
-          date=cellValues[4]||'';
-          if(!date) date=tr.getAttribute('data-date')||'';
-        } else if(cellValues.length===4){
-          item=cellValues[0];
-          value=cellValues[1];
-          units=cellValues[2]||'';
-          date=cellValues[3]||'';
-          if(!date) date=tr.getAttribute('data-date')||'';
-        } else if(cellValues.length===3){
-          item=cellValues[0];
-          date=cellValues[1]||'';
-          status=cellValues[2]||'';
-          if(!date) date=tr.getAttribute('data-date')||'';
-        } else if(cellValues.length===2){
-          item=cellValues[0];
-          date=cellValues[1]||'';
-          if(!date) date=tr.getAttribute('data-date')||'';
-        } else if(cellValues.length===1){
-          item=cellValues[0];
-          date=tr.getAttribute('data-date')||'';
-        }
-
-        if(!source) source=guessSourceFromHeaders(headerCells,cellValues);
-
-        rows.push([section,item,value,units,date,status,source,details]);
-      }
-    }
-    return rows;
-  }
-
-  function guessSectionFromHeaders(hdr){
-    var joined=hdr.join(' ').toLowerCase();
-    if(joined.indexOf('medication')>=0) return 'Medications';
-    if(joined.indexOf('immunization')>=0||joined.indexOf('vaccine')>=0) return 'Immunizations';
-    if(joined.indexOf('vital')>=0||joined.indexOf('observation')>=0) return 'Vitals';
-    if(joined.indexOf('procedure')>=0) return 'Procedures';
-    if(joined.indexOf('encounter')>=0||joined.indexOf('admit')>=0||joined.indexOf('adt')>=0) return 'Encounters';
-    if(joined.indexOf('problem')>=0||joined.indexOf('condition')>=0) return 'Problems';
-    if(joined.indexOf('allerg')>=0) return 'Allergies';
-    if(joined.indexOf('lab')>=0||joined.indexOf('result')>=0||joined.indexOf('flag')>=0) return 'Labs';
-    return '';
-  }
-
-  function guessSourceFromHeaders(hdr,vals){
-    var joined=(hdr.join(' ')+' '+vals.join(' ')).toLowerCase();
-    if(joined.indexOf('source')>=0){
-      for(var i=0;i<vals.length;i++){
-        var v=vals[i].toLowerCase();
-        if(v.indexOf('oru')>=0) return 'ORU';
-        if(v.indexOf('ccd')>=0) return 'CCD';
-      }
-    }
-    return '';
-  }
-
   btn.addEventListener('click',function(){
     var pat=getVisiblePatient();
     if(!pat){alert('No patient data visible.');return;}
-
-    var csvRows=buildCSV(pat);
-    if(csvRows.length<=1){alert('No data rows found to download.');return;}
-
-    // Build filename: Last_First_QE_YYYYMMDD.csv
+    var bundle=pat.getAttribute('data-bundle');
+    if(!bundle){alert('No source data bundle available for this patient.');return;}
+    /* Fetch the bundle file and trigger download */
     var last=pat.getAttribute('data-last')||'Patient';
     var first=pat.getAttribute('data-first')||'Unknown';
     var qe=document.body.getAttribute('data-view-qe')||'QE';
     var now=new Date();
     var ymd=now.getFullYear()+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0');
-    var filename=last+'_'+first+'_'+qe+'_'+ymd+'.csv';
-
-    // Build CSV string
-    var csv=csvRows.map(function(row){
-      return row.map(csvEscape).join(',');
-    }).join('\r\n');
-
-    // Trigger download
-    var blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
-    var url=URL.createObjectURL(blob);
-    var a=document.createElement('a');
-    a.href=url;
-    a.download=filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    var filename=last+'_'+first+'_'+qe+'_SourceData_'+ymd+'.txt';
+    fetch('downloads/'+bundle)
+      .then(function(r){return r.text();})
+      .then(function(text){
+        var blob=new Blob([text],{type:'text/plain;charset=utf-8'});
+        var url=URL.createObjectURL(blob);
+        var a=document.createElement('a');
+        a.href=url; a.download=filename;
+        document.body.appendChild(a); a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      })
+      .catch(function(e){alert('Could not download: '+e.message);});
   });
 })();
 </script>
 """
 
+DOWNLOADS_DIR = 'downloads'
+
+
+def bundle_patient_files(patients, ccd_dir, oru_hl7_dir, trn_dir, qe_tag):
+    """Create a combined text bundle per patient with all raw source files.
+    
+    Returns a list of bundle filenames (one per patient, same order as patients list).
+    Files are written to DOWNLOADS_DIR/.
+    """
+    os.makedirs(DOWNLOADS_DIR, exist_ok=True)
+    bundle_names = []
+    
+    for P in patients:
+        pid = P.get('family', 'unknown').lower() + '_' + P.get('given', '').lower()
+        pid = pid.replace(' ', '_')
+        bundle_name = f'{pid}_{qe_tag.lower()}.txt'
+        bundle_path = os.path.join(DOWNLOADS_DIR, bundle_name)
+        
+        parts = []
+        parts.append(f'PDR Data Validation Portal — Raw Source Data Export')
+        parts.append(f'Patient: {P.get("given", "")} {P.get("family", "")}')
+        parts.append(f'DOB: {P.get("dob", "")}  Gender: {P.get("gender", "")}')
+        parts.append(f'QE View: {qe_tag}')
+        parts.append(f'MRN: {P.get("mrn", "")}  AA: {P.get("mrn_aa", "")}')
+        parts.append('=' * 80)
+        parts.append('')
+        
+        # Gather raw files for this patient
+        file_count = 0
+        
+        # CCD files
+        if ccd_dir:
+            for xml_path in sorted(glob.glob(os.path.join(ccd_dir, '*.xml'))):
+                fname = os.path.basename(xml_path)
+                # Match by patient name in filename
+                name_parts = (P.get('given', '').upper(), P.get('family', '').upper())
+                if all(p in fname.upper() for p in name_parts if p):
+                    parts.append(f'{"=" * 80}')
+                    parts.append(f'FILE: {fname}')
+                    parts.append(f'TYPE: CCD (C-CDA R2.1 XML)')
+                    parts.append(f'{"=" * 80}')
+                    with open(xml_path, 'r', encoding='utf-8', errors='replace') as f:
+                        parts.append(f.read())
+                    parts.append('')
+                    file_count += 1
+        
+        # ORU HL7 files
+        if oru_hl7_dir:
+            for hl7_path in sorted(glob.glob(os.path.join(oru_hl7_dir, '*.hl7'))):
+                fname = os.path.basename(hl7_path)
+                name_parts = (P.get('given', '').upper(), P.get('family', '').upper())
+                if all(p in fname.upper() for p in name_parts if p):
+                    parts.append(f'{"=" * 80}')
+                    parts.append(f'FILE: {fname}')
+                    parts.append(f'TYPE: ORU (HL7 v2.5.1 Lab Results)')
+                    parts.append(f'{"=" * 80}')
+                    with open(hl7_path, 'r', encoding='utf-8', errors='replace') as f:
+                        parts.append(f.read())
+                    parts.append('')
+                    file_count += 1
+        
+        # TRN files
+        if trn_dir:
+            for trn_path in sorted(glob.glob(os.path.join(trn_dir, '*.xml'))):
+                fname = os.path.basename(trn_path)
+                name_parts = (P.get('given', '').upper(), P.get('family', '').upper())
+                if all(p in fname.upper() for p in name_parts if p):
+                    parts.append(f'{"=" * 80}')
+                    parts.append(f'FILE: {fname}')
+                    parts.append(f'TYPE: TRN (C-CDA R2.1 Discharge Summary)')
+                    parts.append(f'{"=" * 80}')
+                    with open(trn_path, 'r', encoding='utf-8', errors='replace') as f:
+                        parts.append(f.read())
+                    parts.append('')
+                    file_count += 1
+        
+        parts.append(f'{"=" * 80}')
+        parts.append(f'END OF EXPORT — {file_count} source documents')
+        parts.append(f'{"=" * 80}')
+        
+        with open(bundle_path, 'w', encoding='utf-8') as f:
+            f.write('\n'.join(parts))
+        
+        bundle_names.append(bundle_name)
+    
+    return bundle_names
+
 
 def inject(html):
-    """Add the Download Data button and CSV export logic to an emulator HTML page."""
-    # CSS into <head>
+    """Add the Download Data button and raw-file download logic to an emulator HTML page."""
     html = html.replace('</head>', DOWNLOAD_CSS + '\n</head>', 1)
-    # Button after the dateStatus span in the date-filter bar
     html = html.replace(
         '<span id="dateStatus" class="date-status"></span>',
         '<span id="dateStatus" class="date-status"></span>' + DOWNLOAD_BTN, 1)
-    # JS before </body>
     html = html.replace('</body>', DOWNLOAD_JS + '\n</body>', 1)
     return html

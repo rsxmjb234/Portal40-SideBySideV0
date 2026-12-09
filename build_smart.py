@@ -13,7 +13,7 @@ from datetime import datetime
 from ccda_parse import parse_ccd, load_oru, load_oru_hl7, merge_by_person, iso_date
 from bug_widget import inject as inject_bug
 from research_dialog import inject as inject_research
-from download_data import inject as inject_download
+from download_data import inject as inject_download, bundle_patient_files
 from ccda_parse import med_extra, lab_extra, oru_extra, extra_attr, result_status_badge
 
 
@@ -285,8 +285,9 @@ def render_patient(P, idx):
     _qe = _aa.split('|')[0] if _aa else ''
     _src = _aa.split('|')[1] if '|' in _aa else ''
     _mrns = ';'.join(f"{m['qe']}|{m['source']}:{m['mrn']}" for m in P.get('mrn_list', []))
+    _bundle = E(P.get('_bundle', ''))
     return f"""
-    <div class="patient" data-idx="{idx}" data-first="{E(P['given'])}" data-last="{E(P['family'])}" data-dob="{E(P['dob'])}" data-qe="{E(_qe)}" data-source="{E(_src)}" data-mrn="{E(P['mrn'])}" data-mrns="{E(_mrns)}"{style}>
+    <div class="patient" data-idx="{idx}" data-first="{E(P['given'])}" data-last="{E(P['family'])}" data-dob="{E(P['dob'])}" data-qe="{E(_qe)}" data-source="{E(_src)}" data-mrn="{E(P['mrn'])}" data-mrns="{E(_mrns)}" data-bundle="{_bundle}"{style}>
       <div class="pt-banner">
         <div class="avatar">{E(initials)}</div>
         <div class="pt-id">
@@ -319,6 +320,9 @@ load_oru(patients)                                   # FHIR Observation ndjson (
 if ORU_HL7_DIR:
     load_oru_hl7(patients, os.path.join(ORU_HL7_DIR, '*.hl7'))   # genuine HL7 ORU
 patients = merge_by_person(patients)                 # one virtual record per person
+_bundle_names = bundle_patient_files(patients, CCD_DIR, ORU_HL7_DIR, TRN_DIR, VIEW_QE)
+for _i, _bn in enumerate(_bundle_names):
+    patients[_i]['_bundle'] = _bn
 
 options = ''
 for i, P in enumerate(patients):

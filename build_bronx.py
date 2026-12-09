@@ -15,7 +15,7 @@ from datetime import datetime
 from ccda_parse import parse_ccd, load_oru, load_oru_hl7, merge_by_person, iso_date
 from bug_widget import inject as inject_bug
 from research_dialog import inject as inject_research
-from download_data import inject as inject_download
+from download_data import inject as inject_download, bundle_patient_files
 from ccda_parse import med_extra, lab_extra, oru_extra
 from ccda_parse import result_status_badge
 
@@ -226,7 +226,7 @@ def render_patient(P, idx):
     banner = f"{P['family'].title()}, {P['given']}&nbsp;&nbsp;{E(dob_long(P['dob']))}&nbsp;&nbsp;({P['age']} years)&nbsp;&nbsp;{sex}"
     style = '' if idx == 0 else ' style="display:none"'
     return f"""
-    <div class="patient" data-idx="{idx}" data-first="{E(P['given'])}" data-last="{E(P['family'])}" data-dob="{E(P['dob'])}" data-qe="{E(_qe)}" data-source="{E(_src)}" data-mrn="{E(P['mrn'])}" data-mrns="{E(_mrns)}"{style}>
+    <div class="patient" data-idx="{idx}" data-first="{E(P['given'])}" data-last="{E(P['family'])}" data-dob="{E(P['dob'])}" data-qe="{E(_qe)}" data-source="{E(_src)}" data-mrn="{E(P['mrn'])}" data-mrns="{E(_mrns)}" data-bundle="{E(P.get('_bundle',''))}"{style}>
       <div class="bx-cols">
         <nav class="bx-nav">
           {navhtml}
@@ -264,6 +264,9 @@ load_oru(patients)
 if ORU_HL7_DIR:
     load_oru_hl7(patients, os.path.join(ORU_HL7_DIR, '*.hl7'))
 patients = merge_by_person(patients)
+_bundle_names = bundle_patient_files(patients, CCD_DIR, ORU_HL7_DIR, TRN_DIR, VIEW_QE)
+for _i, _bn in enumerate(_bundle_names):
+    patients[_i]['_bundle'] = _bn
 
 options = ''.join(f'<option value="{i}">{E(P["family"].title())}, {E(P["given"])}  ({P["age"]}y)</option>'
                   for i, P in enumerate(patients))

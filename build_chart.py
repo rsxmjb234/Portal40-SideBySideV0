@@ -14,7 +14,7 @@ import html
 from ccda_parse import load_oru_hl7   # shared HL7 ORU loader + dedup rules
 from bug_widget import inject as inject_bug
 from research_dialog import inject as inject_research
-from download_data import inject as inject_download
+from download_data import inject as inject_download, bundle_patient_files
 from ccda_parse import med_extra, lab_extra, oru_extra, extra_attr, iso_date, result_status_badge
 
 V3 = 'urn:hl7-org:v3'
@@ -488,7 +488,7 @@ def render_patient(P, idx):
     _src = _aa.split('|')[1] if '|' in _aa else ''
     _mrns = ';'.join(f"{m['qe']}|{m['source']}:{m['mrn']}" for m in P.get('mrn_list', []))
     return f"""
-    <div class="patient" data-idx="{idx}" data-first="{E(P['given'])}" data-last="{E(P['family'])}" data-dob="{E(P['dob'])}" data-qe="{E(_qe)}" data-source="{E(_src)}" data-mrn="{E(P['mrn'])}" data-mrns="{E(_mrns)}"{style}>
+    <div class="patient" data-idx="{idx}" data-first="{E(P['given'])}" data-last="{E(P['family'])}" data-dob="{E(P['dob'])}" data-qe="{E(_qe)}" data-source="{E(_src)}" data-mrn="{E(P['mrn'])}" data-mrns="{E(_mrns)}" data-bundle="{E(P.get('_bundle',''))}"{style}>
       <div class="banner">
         <h1>{E(P['family'].upper())}, {E(P['given'])}</h1>
         <div class="sub"><b>{E(P['gender'])}</b> &nbsp; {P['age']}y &nbsp; {E(P['dob'])}
@@ -579,6 +579,9 @@ load_oru(patients)                                   # FHIR Observation ndjson (
 if ORU_HL7_DIR:
     load_oru_hl7(patients, os.path.join(ORU_HL7_DIR, '*.hl7'))   # genuine HL7 ORU
 patients = merge_by_person(patients)                 # one virtual record per person
+_bundle_names = bundle_patient_files(patients, CCD_DIR, ORU_HL7_DIR, TRN_DIR, VIEW_QE)
+for _i, _bn in enumerate(_bundle_names):
+    patients[_i]['_bundle'] = _bn
 
 options = ''
 for i, P in enumerate(patients):

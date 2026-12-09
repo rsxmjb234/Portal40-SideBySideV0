@@ -19,7 +19,7 @@ from ccda_parse import med_extra, lab_extra, oru_extra
 from ccda_parse import result_status_badge
 from bug_widget import inject as inject_bug
 from research_dialog import inject as inject_research
-from download_data import inject as inject_download
+from download_data import inject as inject_download, bundle_patient_files
 
 CCD_DIR = os.environ.get('CHART_CCD_DIR', 'ccds')
 OUT = os.environ.get('CHART_OUT', 'patient_chart_healtheconn.html')
@@ -426,7 +426,7 @@ def render_patient(P, idx):
     """
 
     return f"""
-    <div class="patient" data-idx="{idx}" data-first="{E(P['given'])}" data-last="{E(P.get('last', P.get('family','')))}" data-dob="{E(P['dob'])}" data-qe="{E(_qe)}" data-source="{E(_src)}" data-mrn="{E(P['mrn'])}" data-mrns="{E(_mrns)}"{style}>
+    <div class="patient" data-idx="{idx}" data-first="{E(P['given'])}" data-last="{E(P.get('last', P.get('family','')))}" data-dob="{E(P['dob'])}" data-qe="{E(_qe)}" data-source="{E(_src)}" data-mrn="{E(P['mrn'])}" data-mrns="{E(_mrns)}" data-bundle="{E(P.get('_bundle',''))}"{style}>
       <div class="hec-content">
         {sections}
       </div>
@@ -797,6 +797,9 @@ load_oru(patients)
 if ORU_HL7_DIR:
     load_oru_hl7(patients, os.path.join(ORU_HL7_DIR, '*.hl7'))
 patients = merge_by_person(patients)
+_bundle_names = bundle_patient_files(patients, CCD_DIR, ORU_HL7_DIR, TRN_DIR, VIEW_QE)
+for _i, _bn in enumerate(_bundle_names):
+    patients[_i]['_bundle'] = _bn
 
 # Add 'last' alias for family (build_bronx.py compat)
 for P in patients:
