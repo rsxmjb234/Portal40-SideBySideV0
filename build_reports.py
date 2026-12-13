@@ -47,6 +47,7 @@ SHARED_AA_LABELS = {
     'NHSUH': 'Northwell Health',
     'NSUH': 'Northwell Health',
     'NPP': 'Northwell Health',
+    'NSLIJHS': 'Northwell Health',
     'WHMC': 'Westchester Medical Center',
     'RGHS': 'Rochester General',
     'CHSEPI': 'Catholic Health System',
